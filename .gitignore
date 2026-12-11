@@ -1,0 +1,13 @@
+/target/
+__pycache__/
+*.py[cod]
+*.log
+/settings.json
+/credentials*
+*.dpapi
+/cookies*.txt
+/progress.txt
+/.session.json
+/runtime/
+.env
+*.dmp

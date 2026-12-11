@@ -1,0 +1,4238 @@
+{
+  "client_tick_rate": 60,
+  "server_tick_rate": 60,
+  "week_number": 456,
+  "heroes": [
+    {
+      "name": "Magmax",
+      "foregroundColor": "#ff0000",
+      "backgroundColor": "#ff0000",
+      "strokeColor": "#b60000",
+      "textColor": "#ff0000",
+      "abilities": [
+        "Flow",
+        "Harden"
+      ]
+    },
+    {
+      "name": "Rime",
+      "foregroundColor": "#3333ff",
+      "backgroundColor": "#3333ff",
+      "strokeColor": "#2626af",
+      "textColor": "#3333ff",
+      "abilities": [
+        "Warp",
+        "Paralysis"
+      ]
+    },
+    {
+      "name": "Morfe",
+      "foregroundColor": "#00dd00",
+      "backgroundColor": "#00dd00",
+      "strokeColor": "#007d00",
+      "textColor": "#00dd00",
+      "abilities": [
+        "Reverse",
+        "Minimize"
+      ]
+    },
+    {
+      "name": "Aurora",
+      "foregroundColor": "#ff7f00",
+      "backgroundColor": "#ff7f00",
+      "strokeColor": "#ba5600",
+      "textColor": "#ff7f00",
+      "abilities": [
+        "Distort",
+        "Energize"
+      ]
+    },
+    {
+      "name": "Necro",
+      "foregroundColor": "#FF00FF",
+      "backgroundColor": "#FF00FF",
+      "strokeColor": "#a900a9",
+      "textColor": "#FF00FF",
+      "abilities": [
+        "Resurrection",
+        "Reanimate"
+      ]
+    },
+    {
+      "name": "Brute",
+      "foregroundColor": "#9b5800",
+      "backgroundColor": "#9b5800",
+      "strokeColor": "#703f00",
+      "textColor": "#9b5800",
+      "abilities": [
+        "Stomp",
+        "Vigor"
+      ]
+    },
+    {
+      "name": "Nexus",
+      "foregroundColor": "#29FFC6",
+      "backgroundColor": "#29FFC6",
+      "strokeColor": "#1eac8d",
+      "textColor": "#29FFC6",
+      "abilities": [
+        "Barrier",
+        "Stream"
+      ]
+    },
+    {
+      "name": "Shade",
+      "foregroundColor": "#826565",
+      "backgroundColor": "#826565",
+      "strokeColor": "#423545",
+      "textColor": "#826565",
+      "abilities": [
+        "Night",
+        "Vengeance"
+      ]
+    },
+    {
+      "name": "Euclid",
+      "foregroundColor": "#5e4d66",
+      "backgroundColor": "#5e4d66",
+      "strokeColor": "#2e1d36",
+      "textColor": "#5e4d66",
+      "abilities": [
+        "Black Hole",
+        "Orbit"
+      ]
+    },
+    {
+      "name": "Chrono",
+      "foregroundColor": "#00b270",
+      "backgroundColor": "#00b270",
+      "strokeColor": "#009260",
+      "textColor": "#00b270",
+      "abilities": [
+        "Backtrack",
+        "Rewind"
+      ]
+    },
+    {
+      "name": "Reaper",
+      "foregroundColor": "#424a59",
+      "backgroundColor": "#424a59",
+      "strokeColor": "#222a39",
+      "textColor": "#424a59",
+      "abilities": [
+        "Atonement",
+        "Depart"
+      ]
+    },
+    {
+      "name": "Rameses",
+      "foregroundColor": "#989b4a",
+      "backgroundColor": "#989b4a",
+      "strokeColor": "#686b2a",
+      "textColor": "#989b4a",
+      "abilities": [
+        "Latch",
+        "Bandages"
+      ]
+    },
+    {
+      "name": "Jolt",
+      "foregroundColor": "#e1e100",
+      "backgroundColor": "#e1e100",
+      "strokeColor": "#b1b100",
+      "textColor": "#e1e100",
+      "abilities": [
+        "Spark",
+        "Charge"
+      ]
+    },
+    {
+      "name": "Ghoul",
+      "foregroundColor": "#bad7d8",
+      "backgroundColor": "#bad7d8",
+      "strokeColor": "#8aa7a8",
+      "textColor": "#bad7d8",
+      "abilities": [
+        "Shriek",
+        "Shadow"
+      ]
+    },
+    {
+      "name": "Cent",
+      "foregroundColor": "#727272",
+      "backgroundColor": "#727272",
+      "strokeColor": "#424242",
+      "textColor": "#727272",
+      "abilities": [
+        "Fusion",
+        "Mortar"
+      ]
+    },
+    {
+      "name": "Jötunn",
+      "foregroundColor": "#5cacff",
+      "backgroundColor": "#5cacff",
+      "strokeColor": "#3c8ccf",
+      "textColor": "#5cacff",
+      "abilities": [
+        "Decay",
+        "Shatter"
+      ]
+    },
+    {
+      "name": "Candy",
+      "foregroundColor": "#ff80bd",
+      "backgroundColor": "#ff80bd",
+      "strokeColor": "#cf609d",
+      "textColor": "#ff80bd",
+      "abilities": [
+        "Sugar Rush",
+        "Sweet Tooth"
+      ]
+    },
+    {
+      "name": "Mirage",
+      "foregroundColor": "#020fa2",
+      "backgroundColor": "#020fa2",
+      "strokeColor": "#000172",
+      "textColor": "#020fa2",
+      "abilities": [
+        "Shift",
+        "Obscure"
+      ]
+    },
+    {
+      "name": "Boldrock",
+      "foregroundColor": "#a18446",
+      "backgroundColor": "#a18446",
+      "strokeColor": "#714426",
+      "textColor": "#a18446",
+      "abilities": [
+        "Crumble",
+        "Earthquake"
+      ]
+    },
+    {
+      "name": "Glob",
+      "foregroundColor": "#14a300",
+      "backgroundColor": "#14a300",
+      "strokeColor": "#027300",
+      "textColor": "#14a300",
+      "abilities": [
+        "Radioactive Gloop",
+        "Sticky Coat"
+      ]
+    },
+    {
+      "name": "Magno",
+      "foregroundColor": "#ff005d",
+      "backgroundColor": "#ff005d",
+      "strokeColor": "#cf002d",
+      "textColor": "#ff005d",
+      "abilities": [
+        "Attract",
+        "Repel"
+      ]
+    },
+    {
+      "name": "Ignis",
+      "foregroundColor": "#cd501f",
+      "backgroundColor": "#cd501f",
+      "strokeColor": "#9d3000",
+      "textColor": "#cd501f",
+      "abilities": [
+        "Wildfire",
+        "Ember"
+      ]
+    },
+    {
+      "name": "Stella",
+      "foregroundColor": "#fffa86",
+      "backgroundColor": "#fffa86",
+      "strokeColor": "#bfba46",
+      "textColor": "#fffa86",
+      "abilities": [
+        "Wormhole",
+        "Supernova"
+      ]
+    },
+    {
+      "name": "Viola",
+      "foregroundColor": "#d9b130",
+      "backgroundColor": "#d9b130",
+      "strokeColor": "#a99100",
+      "textColor": "#d9b130",
+      "abilities": [
+        "Bloom",
+        "Pollinate"
+      ]
+    },
+    {
+      "name": "Mortuus",
+      "foregroundColor": "#7fb332",
+      "backgroundColor": "#7fb332",
+      "strokeColor": "#4f8302",
+      "textColor": "#7fb332",
+      "abilities": [
+        "Undead Infection",
+        "Gravekeeper"
+      ]
+    },
+    {
+      "name": "Cybot",
+      "foregroundColor": "#926be3",
+      "backgroundColor": "#926be3",
+      "strokeColor": "#623bb3",
+      "textColor": "#926be3",
+      "abilities": [
+        "Network Control",
+        "Robo Scanner"
+      ]
+    },
+    {
+      "name": "Echelon",
+      "foregroundColor": "#5786de",
+      "backgroundColor": "#5786de",
+      "strokeColor": "#2746ae",
+      "textColor": "#5786de",
+      "abilities": [
+        "Echo",
+        "Reduce"
+      ]
+    },
+    {
+      "name": "Demona",
+      "foregroundColor": "#7d3c9e",
+      "backgroundColor": "#7d3c9e",
+      "strokeColor": "#4d0c6e",
+      "textColor": "#7d3c9e",
+      "abilities": [
+        "Dash",
+        "Incinerate"
+      ]
+    },
+    {
+      "name": "Stheno",
+      "foregroundColor": "#cfa6ec",
+      "backgroundColor": "#cfa6ec",
+      "strokeColor": "#9f76bc",
+      "textColor": "#cfa6ec",
+      "abilities": [
+        "Petrify",
+        "Ictos"
+      ]
+    },
+    {
+      "name": "Factorb",
+      "foregroundColor": "#6e391e",
+      "backgroundColor": "#6e391e",
+      "strokeColor": "#3e0900",
+      "textColor": "#6e391e",
+      "abilities": [
+        "Mutatiorb",
+        "Explodiorb"
+      ]
+    },
+    {
+      "name": "Leono",
+      "foregroundColor": "#820b0d",
+      "backgroundColor": "#820b0d",
+      "strokeColor": "#5d1516",
+      "textColor": "#820b0d",
+      "abilities": [
+        "Parry",
+        "Slash"
+      ]
+    },
+    {
+      "name": "Veydris",
+      "foregroundColor": "#752656",
+      "backgroundColor": "#752656",
+      "strokeColor": "#4a012e",
+      "textColor": "#932a6a",
+      "abilities": [
+        "Voidborne",
+        "Umbrel"
+      ]
+    }
+  ],
+  "abilities": [
+    {
+      "name": "Flow",
+      "description": "Gain a {{speed|60/90/120/150/180}}\nspeed boost.\nCosts 1.5 energy per sec.",
+      "continuous": true,
+      "energy_cost": 1.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "boost": 60
+        },
+        {
+          "boost": 90
+        },
+        {
+          "boost": 120
+        },
+        {
+          "boost": 150
+        },
+        {
+          "boost": 180
+        }
+      ]
+    },
+    {
+      "name": "Harden",
+      "description": "Gain invulnerability, but\nalso stop movement.\n1.25/1/0.75/0.5/0.25 sec\ncooldown.\nCosts 12 energy per sec.",
+      "continuous": true,
+      "energy_cost": 12,
+      "total_cooldown": 1.25,
+      "levels": [
+        {
+          "total_cooldown": 1.25
+        },
+        {
+          "total_cooldown": 1
+        },
+        {
+          "total_cooldown": 0.75
+        },
+        {
+          "total_cooldown": 0.5
+        },
+        {
+          "total_cooldown": 0.25
+        }
+      ]
+    },
+    {
+      "name": "Warp",
+      "description": "Teleport 80/100/120/140/160\nrange forward.\n0.5 sec cooldown.\nCosts 3 energy.",
+      "energy_cost": 3,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5,
+          "distance": 80
+        },
+        {
+          "total_cooldown": 0.5,
+          "distance": 100
+        },
+        {
+          "total_cooldown": 0.5,
+          "distance": 120
+        },
+        {
+          "total_cooldown": 0.5,
+          "distance": 140
+        },
+        {
+          "total_cooldown": 0.5,
+          "distance": 160
+        }
+      ]
+    },
+    {
+      "name": "Paralysis",
+      "description": "Freeze enemies within\n130/145/160/175/190 range\nfor 2 sec.\nFrozen enemies can't\ndamage allies.\nCosts 10 energy.",
+      "energy_cost": 10,
+      "total_cooldown": 0.01,
+      "levels": [
+        {
+          "radius": 130
+        },
+        {
+          "radius": 145
+        },
+        {
+          "radius": 160
+        },
+        {
+          "radius": 175
+        },
+        {
+          "radius": 190
+        }
+      ]
+    },
+    {
+      "name": "Reverse",
+      "description": "Shoot 1/3/5/7/9 projectiles\nforward with 350 range that\nreverse enemies' movement.\nReversed enemies revive\nplayers for 4 sec.\n3 sec cooldown.\nCosts 10 energy.",
+      "energy_cost": 10,
+      "total_cooldown": 3,
+      "speed": 660,
+      "levels": [
+        {
+          "projectiles": 1
+        },
+        {
+          "projectiles": 3
+        },
+        {
+          "projectiles": 5
+        },
+        {
+          "projectiles": 7
+        },
+        {
+          "projectiles": 9
+        }
+      ]
+    },
+    {
+      "name": "Minimize",
+      "description": "Shoot 1/3/5/7/9 projectiles\nforward with 450 range that\nreduce enemies' size and\nspeed by 75% for 4 sec.\n1.5 sec cooldown.\nCosts 10 energy.",
+      "energy_cost": 10,
+      "total_cooldown": 1.5,
+      "speed": 660,
+      "levels": [
+        {
+          "projectiles": 1
+        },
+        {
+          "projectiles": 3
+        },
+        {
+          "projectiles": 5
+        },
+        {
+          "projectiles": 7
+        },
+        {
+          "projectiles": 9
+        }
+      ]
+    },
+    {
+      "name": "Distort",
+      "description": "Slow enemies within\n180/210/240/270/300 range\nby 30/35/40/45/50%.\nCosts 7 energy per sec.",
+      "continuous": true,
+      "energy_cost": 7,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 180,
+          "slow": 0.7
+        },
+        {
+          "radius": 210,
+          "slow": 0.65
+        },
+        {
+          "radius": 240,
+          "slow": 0.6
+        },
+        {
+          "radius": 270,
+          "slow": 0.55
+        },
+        {
+          "radius": 300,
+          "slow": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Energize",
+      "description": "Grant allies within\n200 range a 3 regen\nboost and 40% faster\ncooldowns while alive\nfor 3/4/5/6/7 sec.\n2 sec cooldown.",
+      "energy_cost": 0,
+      "total_cooldown": 2,
+      "radius": 200,
+      "levels": [
+        {
+          "duration": 3
+        },
+        {
+          "duration": 4
+        },
+        {
+          "duration": 5
+        },
+        {
+          "duration": 6
+        },
+        {
+          "duration": 7
+        }
+      ]
+    },
+    {
+      "name": "Resurrection",
+      "description": "Revive.\nCosts 75 pellets.",
+      "energy_cost": 0,
+      "pellet_powered": true,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "additional_uses": 1,
+          "total_cooldown": 75
+        }
+      ]
+    },
+    {
+      "name": "Reanimate",
+      "description": "Shoot 1/2/3/4/5 projectiles\nforward with 1280 range\nthat revive players.\n14/12/10/8/6 sec cooldown.\nCosts 30 energy.",
+      "energy_cost": 30,
+      "total_cooldown": 0,
+      "speed": 660,
+      "levels": [
+        {
+          "projectiles": 1,
+          "total_cooldown": 14
+        },
+        {
+          "projectiles": 2,
+          "total_cooldown": 12
+        },
+        {
+          "projectiles": 3,
+          "total_cooldown": 10
+        },
+        {
+          "projectiles": 4,
+          "total_cooldown": 8
+        },
+        {
+          "projectiles": 5,
+          "total_cooldown": 6
+        }
+      ]
+    },
+    {
+      "name": "Barrier",
+      "description": "Drop a 170 range barrier that\ngrants invulnerability to\nplayers and lasts for\n2.5/2.7/2.9/3.1/3.3 sec. While\ndowned, drop it on the\nnearest alive ally. Cools down\n2 times as fast if\nnot in any barrier.\nAfter it fades, get a\n6.7 sec cooldown.\nCosts 30 energy.",
+      "energy_cost": 30,
+      "total_cooldown": 6.7,
+      "levels": [
+        {
+          "duration": 2.5
+        },
+        {
+          "duration": 2.7
+        },
+        {
+          "duration": 2.9
+        },
+        {
+          "duration": 3.1
+        },
+        {
+          "duration": 3.3
+        }
+      ]
+    },
+    {
+      "name": "Stream",
+      "description": "Drop a 1400 range stream\nforward that lets players'\nenergy go sub-zero by up to\n100% of their max energy,\nprevents player slowdown and\nlasts for 7 sec. Gain a\n{{speed|0/37.5/75/112.5/150}} speed\nboost from the stream.\n2 sec cooldown.\nCosts 5 energy.",
+      "energy_cost": 5,
+      "total_cooldown": 2,
+      "length": 1400,
+      "levels": [
+        {
+          "speed_boost": 0
+        },
+        {
+          "speed_boost": 37.5
+        },
+        {
+          "speed_boost": 75
+        },
+        {
+          "speed_boost": 112.5
+        },
+        {
+          "speed_boost": 150
+        }
+      ]
+    },
+    {
+      "name": "Stomp",
+      "description": "Send enemies within\n130/145/160/175/190 range\nflying back and freeze them\nfor 4 sec.\nFrozen enemies can't\ndamage allies.\n1 sec cooldown.\nCosts 10 energy.",
+      "energy_cost": 10,
+      "total_cooldown": 1,
+      "stun_time": 4,
+      "levels": [
+        {
+          "radius": 130
+        },
+        {
+          "radius": 145
+        },
+        {
+          "radius": 160
+        },
+        {
+          "radius": 175
+        },
+        {
+          "radius": 190
+        }
+      ]
+    },
+    {
+      "name": "Vigor",
+      "description": "PASSIVE: Gain\n15/30/45/60/75% enemy effects\nreduction, but also increase\nsize by 14/14/28/28/44%. Gain\nan extra 25% enemy effects\nreduction if energy is full.",
+      "passive": true,
+      "energy_cost": 0,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "effects_multiplier": 0.85,
+          "radius_increase": 1
+        },
+        {
+          "effects_multiplier": 0.7,
+          "radius_increase": 0
+        },
+        {
+          "effects_multiplier": 0.55,
+          "radius_increase": 1
+        },
+        {
+          "effects_multiplier": 0.4,
+          "radius_increase": 0
+        },
+        {
+          "effects_multiplier": 0.25,
+          "radius_increase": 1
+        }
+      ]
+    },
+    {
+      "name": "Night",
+      "description": "Become undetected and gain\na {{speed|0/37.5/75/112.5/150}} speed\nboost for 7 sec. If damaged\nby an enemy during Night,\neffect ends and that enemy\nbecomes harmless for 2 sec.\n7 sec cooldown.\nCosts 25 energy.",
+      "energy_cost": 25,
+      "total_cooldown": 7,
+      "duration": 7,
+      "levels": [
+        {
+          "speed_boost": 0
+        },
+        {
+          "speed_boost": 37.5
+        },
+        {
+          "speed_boost": 75
+        },
+        {
+          "speed_boost": 112.5
+        },
+        {
+          "speed_boost": 150
+        }
+      ]
+    },
+    {
+      "name": "Vengeance",
+      "description": "Throw a 40/50/60/70/80 size\nball forward with 480 range\nthat returns, slowing enemies\nhit during departure by 75%\nand freezing enemies hit\nduring return for 6 sec.\nFrozen enemies can't\ndamage allies.\n3/2.5/2/1.5/1 sec cooldown.\nCosts 5 energy.",
+      "energy_cost": 5,
+      "total_cooldown": 3,
+      "speed": 1800,
+      "projectiles": 1,
+      "slow": 0.25,
+      "levels": [
+        {
+          "radius": 20,
+          "total_cooldown": 3
+        },
+        {
+          "radius": 25,
+          "total_cooldown": 2.5
+        },
+        {
+          "radius": 30,
+          "total_cooldown": 2
+        },
+        {
+          "radius": 35,
+          "total_cooldown": 1.5
+        },
+        {
+          "radius": 40,
+          "total_cooldown": 1
+        }
+      ]
+    },
+    {
+      "name": "Black Hole",
+      "description": "Create a black hole that sucks\nenemies within 250 range in,\nmakes them harmless to\nnon-Euclid players and\nlasts for 2 sec.\nAfter it disappears, get a\n10.5/9/7.5/6/4.5 sec cooldown.\nCosts 20 energy.",
+      "energy_cost": 20,
+      "total_cooldown": 10.5,
+      "duration": 2,
+      "levels": [
+        {
+          "total_cooldown": 10.5
+        },
+        {
+          "total_cooldown": 9
+        },
+        {
+          "total_cooldown": 7.5
+        },
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 4.5
+        }
+      ]
+    },
+    {
+      "name": "Orbit",
+      "description": "Revolve clockwise around\nthe nearest enemy with\ninvulnerability for 2 sec\nup to 1000 range.\nUse ability again to end\nthe effect early. Gain\n1 sec of invulnerability\nwhen effect ends.\nAfter invulnerability ends, get a\n4/3.5/3/2.5/2 sec cooldown.\nCosts 10 energy.",
+      "energy_cost": 10,
+      "total_cooldown": 4,
+      "duration": 2,
+      "levels": [
+        {
+          "total_cooldown": 4
+        },
+        {
+          "total_cooldown": 3.5
+        },
+        {
+          "total_cooldown": 3
+        },
+        {
+          "total_cooldown": 2.5
+        },
+        {
+          "total_cooldown": 2
+        }
+      ]
+    },
+    {
+      "name": "Backtrack",
+      "description": "Travel back in time 2.24 sec.\nCan use while downed.\n7.5/7/6.5/6/5.5 sec cooldown.\nCosts 30 energy.",
+      "energy_cost": 30,
+      "total_cooldown": 7.5,
+      "levels": [
+        {
+          "total_cooldown": 7.5
+        },
+        {
+          "total_cooldown": 7
+        },
+        {
+          "total_cooldown": 6.5
+        },
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 5.5
+        }
+      ]
+    },
+    {
+      "name": "Rewind",
+      "description": "Make enemies within\n100/115/130/145/160 range\ntravel back in time 2 sec and\nmake them harmless for 3 sec.\n7/6.5/6/5.5/5 sec cooldown.\nCosts 15 energy.",
+      "energy_cost": 15,
+      "total_cooldown": 6,
+      "levels": [
+        {
+          "total_cooldown": 7,
+          "radius": 100
+        },
+        {
+          "total_cooldown": 6.5,
+          "radius": 115
+        },
+        {
+          "total_cooldown": 6,
+          "radius": 130
+        },
+        {
+          "total_cooldown": 5.5,
+          "radius": 145
+        },
+        {
+          "total_cooldown": 5,
+          "radius": 160
+        }
+      ]
+    },
+    {
+      "name": "Atonement",
+      "description": "Revive allies within\n130/180/230/280/330 range\nand grant them the Night\neffect for 0.5 sec,\nbut also get damaged.\n6/5.5/5/4.5/4 sec cooldown.\nCosts 15 energy.",
+      "energy_cost": 15,
+      "total_cooldown": 6,
+      "levels": [
+        {
+          "total_cooldown": 6,
+          "radius": 130
+        },
+        {
+          "total_cooldown": 5.5,
+          "radius": 180
+        },
+        {
+          "total_cooldown": 5,
+          "radius": 230
+        },
+        {
+          "total_cooldown": 4.5,
+          "radius": 280
+        },
+        {
+          "total_cooldown": 4,
+          "radius": 330
+        }
+      ]
+    },
+    {
+      "name": "Depart",
+      "description": "Gain invulnerability, become\nundetected, ignore\npellets/enemy effects, phase\nthrough walls/teleporters\nand move with\n{{speed|270/285/300/315/330}} speed\nfor 2.7/2.9/3.1/3.3/3.5 sec.\nAfter effect ends, get a\n5.5 sec cooldown.\nCosts 25 energy.",
+      "energy_cost": 25,
+      "total_cooldown": 5.5,
+      "levels": [
+        {
+          "duration": 2.7,
+          "speed": 270
+        },
+        {
+          "duration": 2.9,
+          "speed": 285
+        },
+        {
+          "duration": 3.1,
+          "speed": 300
+        },
+        {
+          "duration": 3.3,
+          "speed": 315
+        },
+        {
+          "duration": 3.5,
+          "speed": 330
+        }
+      ]
+    },
+    {
+      "name": "Latch",
+      "description": "If bandages are applied, throw\na high-tech bandage forward\nwith 1120 range that teleports\nyou to the first ally it hits\nand grant that ally 1 sec\nof invulnerability. Prioritizes\nhoming in on downed allies.\n8/7.5/7/6.5/6 sec cooldown.\nCosts 20 energy.",
+      "energy_cost": 20,
+      "total_cooldown": 8,
+      "speed": 600,
+      "levels": [
+        {
+          "projectiles": 1,
+          "total_cooldown": 8
+        },
+        {
+          "projectiles": 1,
+          "total_cooldown": 7.5
+        },
+        {
+          "projectiles": 1,
+          "total_cooldown": 7
+        },
+        {
+          "projectiles": 1,
+          "total_cooldown": 6.5
+        },
+        {
+          "projectiles": 1,
+          "total_cooldown": 6
+        }
+      ]
+    },
+    {
+      "name": "Bandages",
+      "description": "Move 50% slower and\nwrap bandages over\n12/11/10/9/8 sec. If\ndamaged while bandages are\napplied, gain 1 sec of\ninvulnerability and lose\nbandages. Use ability in a safe\nzone to wrap 3 times faster.\nCosts 40 energy.",
+      "energy_cost": 40,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "slow": 0.5,
+          "total_cooldown": 12,
+          "duration": 12
+        },
+        {
+          "slow": 0.5,
+          "total_cooldown": 11,
+          "duration": 11
+        },
+        {
+          "slow": 0.5,
+          "total_cooldown": 10,
+          "duration": 10
+        },
+        {
+          "slow": 0.5,
+          "total_cooldown": 9,
+          "duration": 9
+        },
+        {
+          "slow": 0.5,
+          "total_cooldown": 8,
+          "duration": 8
+        }
+      ]
+    },
+    {
+      "name": "Spark",
+      "description": "Release 1/2/3/4/5 electrical\nsparks that bounce up to 3\ntimes between enemies,\ndisabling and stunning\nthem for 3 sec.\nStunned enemies can't\ndamage allies.\nAbility changes\nto Lightning if used.",
+      "energy_cost": 0,
+      "total_cooldown": 0,
+      "speed": 750,
+      "levels": [
+        {
+          "projectiles": 1
+        },
+        {
+          "projectiles": 2
+        },
+        {
+          "projectiles": 3
+        },
+        {
+          "projectiles": 4
+        },
+        {
+          "projectiles": 5
+        }
+      ]
+    },
+    {
+      "name": "Lightning",
+      "description": "Release 5/6/7/8/9 lightning\nshocks with 300 range that\nleave a trail behind for\n1 sec, bounce between enemies\nand stun them for 2 sec.\nStunned enemies can't\ndamage allies.\nAbility changes to Spark\nafter collecting 6 pellets.\n1 sec cooldown.\nCosts 20 energy.",
+      "energy_cost": 20,
+      "total_cooldown": 1,
+      "speed": 750,
+      "levels": [
+        {
+          "projectiles": 5
+        },
+        {
+          "projectiles": 6
+        },
+        {
+          "projectiles": 7
+        },
+        {
+          "projectiles": 8
+        },
+        {
+          "projectiles": 9
+        }
+      ]
+    },
+    {
+      "name": "Charge",
+      "description": "Pull pellets within\n100/125/150/175/200 range\ntowards you.",
+      "continuous": true,
+      "energy_cost": 0,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 100
+        },
+        {
+          "radius": 125
+        },
+        {
+          "radius": 150
+        },
+        {
+          "radius": 175
+        },
+        {
+          "radius": 200
+        }
+      ]
+    },
+    {
+      "name": "Shriek",
+      "description": "Shriek at enemies within\n130/160/190/220/250 range,\nscaring them away from\nplayers within 250 range\nof them for 3 sec or until\nthey damage a player. Scared\nenemies become harmless for\n1 sec after effect ends.\n5 sec cooldown.\nCosts 15 energy.",
+      "energy_cost": 15,
+      "total_cooldown": 5,
+      "duration": 3,
+      "levels": [
+        {
+          "radius": 130
+        },
+        {
+          "radius": 160
+        },
+        {
+          "radius": 190
+        },
+        {
+          "radius": 220
+        },
+        {
+          "radius": 250
+        }
+      ]
+    },
+    {
+      "name": "Shadow",
+      "description": "Drop a shadow that\nbriefly draws the attention\nof 1/2/3/4/5 nearby\nenemies while making\nthem harmless and\nlasts for 15 sec.\nEnemies that target\nplayers will prioritize\ntargeting the shadow instead.\n3 sec cooldown.\nCosts 10 energy.",
+      "energy_cost": 10,
+      "total_cooldown": 3,
+      "duration": 15,
+      "levels": [
+        {
+          "maximum_targets": 1
+        },
+        {
+          "maximum_targets": 2
+        },
+        {
+          "maximum_targets": 3
+        },
+        {
+          "maximum_targets": 4
+        },
+        {
+          "maximum_targets": 5
+        }
+      ]
+    },
+    {
+      "name": "Fusion",
+      "description": "Become a thick paste that\ncan pass through enemies,\nmove 30% slower and gain\n0.7 sec of invulnerability.\nAfter effect ends, get a\n0.5/0.45/0.4/0.35/0.3 sec\ncooldown.",
+      "energy_cost": 0,
+      "total_cooldown": 0.5,
+      "slow": 0.7,
+      "levels": [
+        {
+          "duration": 0.7,
+          "total_cooldown": 0.5
+        },
+        {
+          "duration": 0.7,
+          "total_cooldown": 0.45
+        },
+        {
+          "duration": 0.7,
+          "total_cooldown": 0.4
+        },
+        {
+          "duration": 0.7,
+          "total_cooldown": 0.35
+        },
+        {
+          "duration": 0.7,
+          "total_cooldown": 0.3
+        }
+      ]
+    },
+    {
+      "name": "Mortar",
+      "description": "If damaged or ability is\nused, explode into invulnerable\nsmall pieces that come back\ntogether in 4 sec. Use Fusion to\ninstantly recombine yourself.\nAfter effect ends, get a\n14/12/10/8/6 sec cooldown.\nCosts 40 energy.",
+      "energy_cost": 40,
+      "total_cooldown": 13,
+      "levels": [
+        {
+          "duration": 4,
+          "total_cooldown": 14
+        },
+        {
+          "duration": 4,
+          "total_cooldown": 12
+        },
+        {
+          "duration": 4,
+          "total_cooldown": 10
+        },
+        {
+          "duration": 4,
+          "total_cooldown": 8
+        },
+        {
+          "duration": 4,
+          "total_cooldown": 6
+        }
+      ]
+    },
+    {
+      "name": "Decay",
+      "description": "PASSIVE: Radiate an aura of\ndecay, slowing enemies within\n170 range by 0/10/20/30/40%.",
+      "energy_cost": 0,
+      "total_cooldown": 0,
+      "passive": true,
+      "radius": 170,
+      "levels": [
+        {
+          "slow": 1
+        },
+        {
+          "slow": 0.9
+        },
+        {
+          "slow": 0.8
+        },
+        {
+          "slow": 0.7
+        },
+        {
+          "slow": 0.6
+        }
+      ]
+    },
+    {
+      "name": "Shatter",
+      "description": "Shatter decayed enemies\ninto harmless shards that\ncome back together in 4 sec.\n9/8/7/6/5 sec cooldown.\nCosts 30 energy.",
+      "energy_cost": 30,
+      "total_cooldown": 9,
+      "duration": 4,
+      "levels": [
+        {
+          "total_cooldown": 9
+        },
+        {
+          "total_cooldown": 8
+        },
+        {
+          "total_cooldown": 7
+        },
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 5
+        }
+      ]
+    },
+    {
+      "name": "Sugar Rush",
+      "description": "Gain an aura with\n100 range that freezes\nenemies for 2 sec\nand lasts for 1.5 sec.\nFrozen enemies can't\ndamage allies.\nGain more aura range\nthe faster you move.\nAfter aura disappears, get a\n4.5/4/3.5/3/2.5 sec cooldown.\nCosts 15 energy.",
+      "energy_cost": 15,
+      "radius": 100,
+      "total_cooldown": 4.5,
+      "duration": 1.5,
+      "levels": [
+        {
+          "total_cooldown": 4.5
+        },
+        {
+          "total_cooldown": 4
+        },
+        {
+          "total_cooldown": 3.5
+        },
+        {
+          "total_cooldown": 3
+        },
+        {
+          "total_cooldown": 2.5
+        }
+      ]
+    },
+    {
+      "name": "Sweet Tooth",
+      "description": "Drop a candy that can be\nconsumed by any player to\nrecover 50% of their max\nenergy and gain a\n{{speed|30/60/90/120/150}} speed boost\nand a 1/2/3/4/5 regen boost\nfor 15 sec.\n5 sec cooldown.\nCosts 5 energy.",
+      "energy_cost": 5,
+      "total_cooldown": 5,
+      "duration": 15,
+      "levels": [
+        {
+          "stat_boost": 30
+        },
+        {
+          "stat_boost": 60
+        },
+        {
+          "stat_boost": 90
+        },
+        {
+          "stat_boost": 120
+        },
+        {
+          "stat_boost": 150
+        }
+      ]
+    },
+    {
+      "name": "Shift",
+      "description": "Teleport to the last\nsafe zone touched.\nCan use while downed.\n26/23/20/17/14 sec cooldown\nwhile downed.\nCosts 5 energy.",
+      "energy_cost": 5,
+      "total_cooldown": 26,
+      "levels": [
+        {
+          "total_cooldown": 26
+        },
+        {
+          "total_cooldown": 23
+        },
+        {
+          "total_cooldown": 20
+        },
+        {
+          "total_cooldown": 17
+        },
+        {
+          "total_cooldown": 14
+        }
+      ]
+    },
+    {
+      "name": "Obscure",
+      "description": "Shoot a projectile forward with\n640 range that teleports you to\nthe first enemy it hits. If it hits,\ngain 1 sec of invulnerability\nand pause ability\ncooldown for 1 sec.\n3.5/3/2.5/2/1.5 sec cooldown.\nCosts 15 energy.",
+      "energy_cost": 15,
+      "total_cooldown": 3.5,
+      "speed": 1500,
+      "levels": [
+        {
+          "total_cooldown": 3.5
+        },
+        {
+          "total_cooldown": 3
+        },
+        {
+          "total_cooldown": 2.5
+        },
+        {
+          "total_cooldown": 2
+        },
+        {
+          "total_cooldown": 1.5
+        }
+      ]
+    },
+    {
+      "name": "Crumble",
+      "description": "Reduce size by 6 and\ncrumble yourself into 6\npieces. Spread 5 of them\noutwards that each grant 1 sec\nof invulnerability if hit by\nan enemy and last for 3 sec.\nIf damaged, restore size by 2.\nCosts 9/8/7/6/5 pellets.",
+      "energy_cost": 0,
+      "pellet_powered": true,
+      "total_cooldown": 9,
+      "speed": 720,
+      "levels": [
+        {
+          "total_cooldown": 9
+        },
+        {
+          "total_cooldown": 8
+        },
+        {
+          "total_cooldown": 7
+        },
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 5
+        }
+      ]
+    },
+    {
+      "name": "Earthquake",
+      "description": "Split open enemies within\n100/120/140/160/180 range,\nreducing their speed and size\nby 75% for 6 sec. Split enemies\nleave behind a harmless\nrocky residue that reduces\nCrumble cooldown by 2 and\nlasts for 3 sec.\n2 sec cooldown.\nCosts 15 energy.",
+      "energy_cost": 15,
+      "total_cooldown": 2,
+      "levels": [
+        {
+          "radius": 100
+        },
+        {
+          "radius": 120
+        },
+        {
+          "radius": 140
+        },
+        {
+          "radius": 160
+        },
+        {
+          "radius": 180
+        }
+      ]
+    },
+    {
+      "name": "Radioactive Gloop",
+      "description": "For 4 sec, melt into 60\nunstable gloops, 59 of which\nignore all effects and\nprojectiles. If the last\nremaining gloop is damaged\nor the center gloop is\ndamaged by a projectile,\nbecome downed.\nAfter effect ends, get a\n4/3.5/3/2.5/2 sec cooldown.\nCosts 20 energy.",
+      "energy_cost": 20,
+      "radius": 3,
+      "total_cooldown": 4,
+      "levels": [
+        {
+          "total_cooldown": 4
+        },
+        {
+          "total_cooldown": 3.5
+        },
+        {
+          "total_cooldown": 3
+        },
+        {
+          "total_cooldown": 2.5
+        },
+        {
+          "total_cooldown": 2
+        }
+      ]
+    },
+    {
+      "name": "Sticky Coat",
+      "description": "PASSIVE: Allow up to 2\nallies (or 1 Glob ally) to cling\nto you, letting you carry\nthem. Clinging allies\nhave 40% less ability\nrange, but are\ninvulnerable and have\n20/25/30/35/40% reduced\nenergy costs. Move 20%\nslower if carrying allies. Use\nability to toggle it on or off.",
+      "energy_cost": 0,
+      "radius": 100,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "energy_cost_reduction": 0.8
+        },
+        {
+          "energy_cost_reduction": 0.75
+        },
+        {
+          "energy_cost_reduction": 0.7
+        },
+        {
+          "energy_cost_reduction": 0.65
+        },
+        {
+          "energy_cost_reduction": 0.6
+        }
+      ]
+    },
+    {
+      "name": "Attract",
+      "description": "PASSIVE: Within\n150/180/210/240/270 range,\nmove towards the nearest\nalive ally while downed or\nmove the nearest downed\nally towards you while alive\nwith a force of {{speed|375}} speed.\nCosts 20 energy per sec.",
+      "energy_cost": 20,
+      "total_cooldown": 0,
+      "passive": true,
+      "radius": 150,
+      "levels": [
+        {
+          "radius": 150
+        },
+        {
+          "radius": 180
+        },
+        {
+          "radius": 210
+        },
+        {
+          "radius": 240
+        },
+        {
+          "radius": 270
+        }
+      ]
+    },
+    {
+      "name": "Repel",
+      "description": "PASSIVE: If damaged by an\nenemy, repel away and avoid\ndamage from it for 1 sec.\n6/5.5/5/4.5/4 sec cooldown.",
+      "energy_cost": 0,
+      "total_cooldown": 6,
+      "passive": true,
+      "levels": [
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 5.5
+        },
+        {
+          "total_cooldown": 5
+        },
+        {
+          "total_cooldown": 4.5
+        },
+        {
+          "total_cooldown": 4
+        }
+      ]
+    },
+    {
+      "name": "Wildfire",
+      "description": "Set enemies within 450\nrange ablaze, with nearer\nand faster enemies catching\nfire first. Burning enemies\nstop burning after 0.5 sec\nbecome harmless for 3 sec.\n6/5.5/5/4.5/4 sec cooldown.\nCosts 30 energy.",
+      "energy_cost": 30,
+      "radius": 450,
+      "total_cooldown": 6,
+      "levels": [
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 5.5
+        },
+        {
+          "total_cooldown": 5
+        },
+        {
+          "total_cooldown": 4.5
+        },
+        {
+          "total_cooldown": 4
+        }
+      ]
+    },
+    {
+      "name": "Ember",
+      "description": "PASSIVE: If damaged, gain\n1.2/1.4/1.6/1.8/2 sec of\ninvulnerability, but also\nbecome downed afterwards.\nEffect can be canceled\nby touching an alive ally.\nAfter effect ends, get\na 1 sec cooldown.",
+      "passive": true,
+      "energy_cost": 0,
+      "total_cooldown": 1,
+      "levels": [
+        {
+          "duration": 1.2
+        },
+        {
+          "duration": 1.4
+        },
+        {
+          "duration": 1.6
+        },
+        {
+          "duration": 1.8
+        },
+        {
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "name": "Wormhole",
+      "description": "Within 500 range, teleport to\nthe nearest downed ally\nwhile alive or the nearest\nalive ally while downed\nand gain 1 sec of\ninvulnerability, but also stop\nmovement for 0.5 sec.\nTeleport back after 0.5 sec.\nAfter invulnerability ends, get a\n9/8/7/6/5 sec cooldown.\nCosts 15 energy.",
+      "energy_cost": 15,
+      "total_cooldown": 9,
+      "levels": [
+        {
+          "total_cooldown": 9
+        },
+        {
+          "total_cooldown": 8
+        },
+        {
+          "total_cooldown": 7
+        },
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 5
+        }
+      ]
+    },
+    {
+      "name": "Supernova",
+      "description": "Destroy enemies within\n130/150/170/190/210 range\nfor 3 min, but also get\ndestroyed for 0.5 sec.\nRecreate enemies destroyed\nby the last Supernova.\n4 sec cooldown.\nCosts 20 energy.",
+      "energy_cost": 20,
+      "total_cooldown": 4,
+      "levels": [
+        {
+          "radius": 130
+        },
+        {
+          "radius": 150
+        },
+        {
+          "radius": 170
+        },
+        {
+          "radius": 190
+        },
+        {
+          "radius": 210
+        }
+      ]
+    },
+    {
+      "name": "Bloom",
+      "description": "Grow 5 petals. Enemies hit\nby them get flung away and\nbecome harmless for 1 sec.\n15/13.5/12/10.5/9 sec\nregrowth time.\nCosts 30 energy.",
+      "energy_cost": 30,
+      "total_cooldown": 0.5,
+      "speed": 0,
+      "levels": [
+        {
+          "growth_boost": 1
+        },
+        {
+          "growth_boost": 0.9
+        },
+        {
+          "growth_boost": 0.8
+        },
+        {
+          "growth_boost": 0.7
+        },
+        {
+          "growth_boost": 0.6
+        }
+      ]
+    },
+    {
+      "name": "Pollinate",
+      "description": "Create a new Viola that\nignores all effects and\nprojectiles. Control it with\nyour primary or secondary\nmovement bindings.\nIts death timer becomes\nyour cooldown if you\nleave an area. Use ability\nagain to swap controls.\n0.5 sec cooldown.",
+      "energy_cost": 0,
+      "total_cooldown": 0.5,
+      "levels": [
+        {}
+      ]
+    },
+    {
+      "name": "Undead Infection",
+      "description": "PASSIVE: If damaged,\nattempt to revive the nearest\ndowned ally within 350 range.\nTouch an ally to grant\nthem this passive until\nthey next become downed.\n6/5/4/3/2 sec cooldown.",
+      "energy_cost": 0,
+      "total_cooldown": 6,
+      "radius": 350,
+      "passive": true,
+      "levels": [
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 5
+        },
+        {
+          "total_cooldown": 4
+        },
+        {
+          "total_cooldown": 3
+        },
+        {
+          "total_cooldown": 2
+        }
+      ]
+    },
+    {
+      "name": "Gravekeeper",
+      "description": "Drop a tombstone.\nDowned players within\n400/450/500/550/600 range\nof it will gain the Grave\nability. Use ability again to\nremove the tombstone and\nget a 1.5 sec cooldown.\nCosts 7 energy.",
+      "energy_cost": 7,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 400
+        },
+        {
+          "radius": 450
+        },
+        {
+          "radius": 500
+        },
+        {
+          "radius": 550
+        },
+        {
+          "radius": 600
+        }
+      ]
+    },
+    {
+      "name": "Network Control",
+      "description": "PASSIVE: Send out a disarming\nsignal every 6 sec, making\nenemies within 565 range\nharmless for 2 sec.",
+      "passive": true,
+      "energy_cost": 0,
+      "total_cooldown": 6,
+      "levels": [
+        {
+          "radius": 565
+        }
+      ]
+    },
+    {
+      "name": "Robo Scanner",
+      "description": "Scan the nearest enemy.\nIf enemy is an aura/sniper,\ncopy its ability and disable it\nfor 6 sec. If enemy is a ghost,\ncopy its ability. Use ability again\nto lose the gained ability.\n6/5/4/3/2 sec cooldown.",
+      "energy_cost": 0,
+      "total_cooldown": 6,
+      "levels": [
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 5
+        },
+        {
+          "total_cooldown": 4
+        },
+        {
+          "total_cooldown": 3
+        },
+        {
+          "total_cooldown": 2
+        }
+      ]
+    },
+    {
+      "name": "Slowing",
+      "description": "Slow enemies within\n150 range by 30%.\nCosts 4.5 energy per sec.\nPASSIVE: Slowing\naura immunity.",
+      "continuous": true,
+      "energy_cost": 4.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Draining",
+      "description": "Drain 15 energy per sec\nfrom enemies within 150 range.\nCosts 4.5 energy per sec.\nPASSIVE: Draining\naura immunity.",
+      "continuous": true,
+      "energy_cost": 4.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Gravity",
+      "description": "Pull enemies within\n150 range towards you.\nCosts 1.5 energy per sec.\nPASSIVE: Gravity\naura and gravity ghost\nimmunity.",
+      "continuous": true,
+      "energy_cost": 1.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Repelling",
+      "description": "Push enemies within\n150 range away from you.\nCosts 7.5 energy per sec.\nPASSIVE: Repelling\naura and repelling ghost\nimmunity.",
+      "continuous": true,
+      "energy_cost": 7.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Freezing",
+      "description": "Slow enemies within\n100 range by 85%.\nCosts 12 energy per sec.\nPASSIVE: Freezing\naura immunity.",
+      "continuous": true,
+      "energy_cost": 12,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 100
+        }
+      ]
+    },
+    {
+      "name": "Slippery",
+      "description": "Prevent enemies\nwithin 165 range from\nchanging directions.\nCan't hold enemies\nagainst a wall for\nmore than 10 sec\nat a time.\nCosts 3 energy per sec.\nPASSIVE: Slippery\naura immunity.",
+      "continuous": true,
+      "energy_cost": 3,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 165
+        }
+      ]
+    },
+    {
+      "name": "Disabling",
+      "description": "Disable enemies within\n150 range.\nCosts 4.5 energy per sec.\nPASSIVE: Disabling\naura and disabling ghost\nimmunity.",
+      "continuous": true,
+      "energy_cost": 4.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Enlarging",
+      "description": "Shrink enemies within\n150 range by 88%.\nCosts 6 energy per sec.\nPASSIVE: Enlarging\naura immunity.",
+      "continuous": true,
+      "energy_cost": 6,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Toxic",
+      "description": "Reduce the energy of\nenemies within 150 range\n by 30% of their maximum.\nCosts 3 energy per sec.\nPASSIVE: Toxic\naura immunity.",
+      "continuous": true,
+      "energy_cost": 3,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Magnetic Reduction",
+      "description": "Slow vertical movement\nof enemies within\n125 range by 50%.\nCosts 1.5 energy per sec.\nPASSIVE: Magnetic Reduction\naura immunity.",
+      "continuous": true,
+      "energy_cost": 1.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 125
+        }
+      ]
+    },
+    {
+      "name": "Magnetic Nullification",
+      "description": "Stop vertical movement\nof enemies within\n125 range.\nCosts 7.5 energy per sec.\nPASSIVE: Magnetic Nullification\naura immunity.",
+      "continuous": true,
+      "energy_cost": 7.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 125
+        }
+      ]
+    },
+    {
+      "name": "Lava",
+      "description": "Make enemies within\n150 range with full\nenergy 95% slower\nfor 1.5 sec and decrease\ntheir energy to 0.\nGrant enemies 8 regen.\nCosts 15 energy per sec.\nPASSIVE: Lava aura\nimmunity.",
+      "continuous": true,
+      "energy_cost": 15,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Quicksand",
+      "description": "Push enemies within\n150 range towards\nthe direction you are\nfacing with a force\nof {{speed|105}} speed.\nCosts 1.5 energy per sec.\nPASSIVE: Quicksand\naura immunity.",
+      "continuous": true,
+      "energy_cost": 1.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Radar",
+      "description": "Rapidly shoot a barrage\nof projectiles at the\nnearest harmful moving\nenemy within 150 range.\nProjectiles make enemies\nharmless for 3 sec and\ngain more speed the\nfaster you move.\nCosts 7.5 energy per sec.\nPASSIVE: Radar\naura and projectile immunity.",
+      "continuous": true,
+      "energy_cost": 7.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Shield",
+      "description": "Grant players within\n100 range invulnerability.\nCosts 15 energy per sec.\nPASSIVE: Shield\naura immunity, gain\n20 energy per newly\ndiscovered area (gain\nless for each Cybot\nally with this ability\nin the previous area)\nand can't gain energy\nor buffs from\nother sources.",
+      "continuous": true,
+      "energy_cost": 15,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 100
+        }
+      ]
+    },
+    {
+      "name": "Sniper",
+      "description": "Shoot a projectile\nforward with 2080 range\nthat makes enemies\nharmless for 3 sec. Destroy\nthe last projectile shot.\n0.5 sec cooldown.\nCosts 6 energy.\nPASSIVE: Sniper\nprojectile immunity.",
+      "energy_cost": 6,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Ice Sniper",
+      "description": "Shoot a projectile\nforward with 2080 range\nthat freezes enemies\nfor 1 sec.\nFrozen enemies can't\ndamage allies.\n0.5 sec cooldown.\nCosts 4.5 energy.\nPASSIVE: Ice Sniper\nprojectile and ice ghost\nimmunity.",
+      "energy_cost": 4.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Speed Sniper",
+      "description": "Shoot a projectile\nforward with 2080 range\nthat decreases enemies'\nspeed by {{speed|30}}.\nCan't decrease enemy\nspeed below {{speed|30}}.\n0.5 sec cooldown.\nCosts 6 energy.\nPASSIVE: Speed Sniper\nprojectile and speed ghost\nimmunity.",
+      "energy_cost": 6,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Regen Sniper",
+      "description": "Shoot a projectile\nforward with 2080 range\nthat decreases enemies'\nregen by 0.4.\n0.5 sec cooldown.\nCosts 1.5 energy.\nPASSIVE: Regen Sniper\nprojectile and regen ghost\nimmunity.",
+      "energy_cost": 1.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Radiating Bullets",
+      "description": "Shoot 8 projectiles\nwith 700 range that make\nenemies harmless for 3 sec.\n0.5 sec cooldown.\nCosts 7.5 energy.\nPASSIVE: Radiating Bullets\nprojectile immunity.",
+      "energy_cost": 7.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Tree",
+      "description": "If you can move,\nshoot from 2 to 8\nprojectiles with 300 range\nthat make enemies\nharmless for 3 sec.\n0.5 sec cooldown.\nCosts 3 energy.\nPASSIVE: Tree\nleaf immunity.",
+      "energy_cost": 3,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Corrosive Sniper",
+      "description": "Shoot a projectile\nforward with 2080 range\nthat makes enemies\nharmless for 3 sec,\nincluding all types of\nimmune enemies. Destroy\nthe last projectile shot.\n0.5 sec cooldown.\nCosts 7.5 energy.\nPASSIVE: Corrosive Sniper\nprojectile immunity.",
+      "energy_cost": 7.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Poison Sniper",
+      "description": "Shoot a projectile\nforward with 2080 range\nthat makes enemies 3\ntimes slower for 1 sec.\n0.5 sec cooldown.\nCosts 3 energy.\nPASSIVE: Poison Sniper\nprojectile and poison ghost\nimmunity.",
+      "energy_cost": 3,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Positive Sniper",
+      "description": "Shoot a projectile\nforward with 2080 range\nthat forces enemies\nupwards for 1 sec.\n0.5 sec cooldown.\nCosts 1.5 energy.\nPASSIVE: Positive sniper\nprojectile and positive ghost\nimmunity.",
+      "energy_cost": 1.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Negative Sniper",
+      "description": "Shoot a projectile\nforward with 2080 range\nthat forces enemies\ndownwards for 1 sec.\n0.5 sec cooldown.\nCosts 1.5 energy.\nPASSIVE: Negative Sniper\nprojectile and negative ghost\nimmunity.",
+      "energy_cost": 1.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Wind Sniper",
+      "description": "Shoot a projectile\nforward with 2080 range\nthat pushes enemies\naway from it.\n0.5 sec cooldown.\nCosts 1.5 energy.\nPASSIVE: Wind Sniper\nprojectile and wind ghost\nimmunity.",
+      "energy_cost": 1.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Prediction Sniper",
+      "description": "Automatically aim and\nshoot a projectile with\n2080 range that makes\nenemies harmless for 3 sec.\n0.5 sec cooldown.\nCosts 9 energy.\nPASSIVE: Prediction Sniper\nprojectile immunity.",
+      "energy_cost": 9,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Lead Sniper",
+      "description": "Shoot a projectile\nforward with 2080 range\nthat causes enemies to\nexplode into harmless\npieces for 4 sec. Destroy\nthe last projectile shot.\n0.5 sec cooldown.\nCosts 7.5 energy.\nPASSIVE: Lead Sniper\nprojectile immunity.",
+      "energy_cost": 7.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Reducing",
+      "description": "Shrink enemies within\n150 range gradually.\nAt 0% size, enemies become\nharmless for 3 sec.\nCosts 6 energy per sec.\nPASSIVE: Reducing\naura immunity.",
+      "continuous": true,
+      "energy_cost": 6,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Experience Drain",
+      "description": "Gain experience if an\nenemy is within 150 range.\nCosts 4.5 energy per sec.\nPASSIVE: Experience Drain\naura immunity.",
+      "continuous": true,
+      "energy_cost": 4.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Blocking",
+      "description": "Players within 150 range\nwill ignore enemy effects.\nCosts 9 energy per sec.\nPASSIVE: Blocking\naura immunity.",
+      "continuous": true,
+      "energy_cost": 9,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Force A",
+      "description": "Shoot a projectile\nforward with 1080 range\nthat forces enemies to\nuse their aura ability.\n0.5 sec cooldown.\nCosts 6 energy.\nPASSIVE: Force Sniper A\nprojectile immunity.",
+      "energy_cost": 4.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Force B",
+      "description": "Shoot a projectile\nforward with 1080 range\nthat forces enemies to\nuse their projectile ability.\n0.5 sec cooldown.\nCosts 6 energy.\nPASSIVE: Force Sniper B\nprojectile immunity.",
+      "energy_cost": 4.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Flower",
+      "description": "Gain 5 petals that\nmake enemies harmless\nfor 3 sec. Petals\nshrink if harmful\nenemies are near and\ngrow back to their\nregular size otherwise.\n0.5 sec cooldown.\nCosts 21 energy.\nPASSIVE: Flower\npetal immunity.",
+      "energy_cost": 21,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Frost Giant",
+      "description": "Shoot various\nprojectiles that make\nenemies harmless for 3 sec.\nCosts 1 energy per projectile.\nPASSIVE: Frost Giant\nprojectile immunity.",
+      "continuous": true,
+      "energy_cost": 1,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "total_cooldown": 0
+        }
+      ]
+    },
+    {
+      "name": "Ninja Star Sniper",
+      "description": "Shoot three ninja\nstars that make enemies\nharmless for 3 sec.\nDestroy the last round\nof projectiles shot.\n0.5 sec cooldown.\nCosts 12 energy.\nPASSIVE: Ninja Star\nprojectile immunity.",
+      "energy_cost": 12,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Fire Trail",
+      "description": "While moving, leave\na trail of projectiles\nbehind for 1 sec\nthat make enemies\nharmless for 3 sec.\n0.5 sec cooldown.\nCosts 6 energy per sec.\nPASSIVE: Fire Trail\ntrail immunity.",
+      "continuous": true,
+      "energy_cost": 6,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Grass",
+      "description": "Fade in over 1 sec\nand become dangerous\ngrass. If damaged by\nan enemy while dangerous\ngrass, make that enemy\nharmless for 3 sec and\nall Cybot players with\nthis ability in the\narea become safe grass.\n5 sec cooldown.\nCosts 27 energy.\nPASSIVE: Grass\nenemy immunity.",
+      "energy_cost": 27,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "total_cooldown": 0
+        }
+      ]
+    },
+    {
+      "name": "Crumbling",
+      "description": "PASSIVE: If a wall\nis touched, crumble,\nreducing speed by\n50% and size by 75%\nfor 3 sec. If crumbled,\nleave behind a rocky\nresidue for 3 sec\nthat makes enemies\nharmless for 3 sec\nand reduces the\nCrumble cooldown of a\nBoldrock player by 2.\n0.5 sec cooldown.\nCosts 1.5 energy.\nPASSIVE: Crumbling\nresidue immunity.",
+      "energy_cost": 1.5,
+      "total_cooldown": 0.5,
+      "passive": true,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Stalactite",
+      "description": "Gain invulnerability,\nbut also stop movement.\nMove towards the nearest\nwall. If you hit it,\nshorten invulnerability to\n0.5 sec and leave\nbehind a residue\nthat makes enemies\nharmless for 3 sec.\nAfter invulnerability ends, get a\n1 sec cooldown.\nCosts 12 energy.\nPASSIVE: Stalactite\nprojectile immunity.",
+      "energy_cost": 12,
+      "total_cooldown": 1,
+      "levels": [
+        {
+          "total_cooldown": 1
+        }
+      ]
+    },
+    {
+      "name": "Confectioner",
+      "description": "Drop a sour candy\nthat can be consumed\nby any enemy to\nlose 50% of their\nmax energy and decrease\ntheir speed by {{speed|150}} and\ntheir regen by 5\nfor 5 sec.\n0.5 sec cooldown.\nCosts 1.5 energy.\nPASSIVE: Confectioner sour\ncandy immunity.",
+      "energy_cost": 1.5,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Summoner",
+      "description": "PASSIVE: Invulnerable.\nIf damaged, summon 3\nharmless blind enemies\nthat make other moving\nenemies harmless for\n3 sec and remove this\nability 0.5 sec later.\nPASSIVE: Summoner enemy\nimmunity.",
+      "energy_cost": 0,
+      "total_cooldown": 2,
+      "passive": true,
+      "levels": [
+        {
+          "total_cooldown": 2
+        }
+      ]
+    },
+    {
+      "name": "Sparking",
+      "description": "Shoot 2 projectiles\nbackwards that make\nenemies harmless\nfor 3 sec.\n0.4 sec cooldown.\nCosts 1.5 energy.\nPASSIVE: Sparking\nprojectile immunity.",
+      "energy_cost": 1.5,
+      "total_cooldown": 0.4,
+      "levels": [
+        {
+          "total_cooldown": 0.4
+        }
+      ]
+    },
+    {
+      "name": "Void Drain",
+      "description": "Enemies within 150 range\nfor 2.5s continuously\nbecome harmless and\ndisabled for 3 sec.\nCosts 4.5 energy per sec.\nPASSIVE: Void Drain\naura immunity.",
+      "continuous": true,
+      "energy_cost": 4.5,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 150
+        }
+      ]
+    },
+    {
+      "name": "Void Sniper",
+      "description": "Shoot a growing projectile\nforward with 1040 range\nthat makes enemies\nharmless and disabled\nfor 3 sec. Destroy\nthe last projectile shot.\n4 sec cooldown.\nCosts 15 energy.\nPASSIVE: Void Sniper\nprojectile immunity.",
+      "energy_cost": 15,
+      "total_cooldown": 4,
+      "levels": [
+        {
+          "total_cooldown": 4
+        }
+      ]
+    },
+    {
+      "name": "Void Swarm",
+      "description": "Shoot a barrage of homing\nprojectiles with 945 range\nthat make enemies\nharmless and disabled\nfor 3 sec. Destroy\nthe last projectile barrage.\n1 sec cooldown.\nCosts 15 energy.\nPASSIVE: Void Swarm\nprojectile immunity.",
+      "energy_cost": 15,
+      "total_cooldown": 1,
+      "levels": [
+        {
+          "total_cooldown": 1
+        }
+      ]
+    },
+    {
+      "name": "Crystal Giant",
+      "description": "Fire a crystal laser\nforward using the scanned\nenemy's beam pattern.\nEnemies hit become\nharmless for 3 sec.\nReplaces your last beam.\n2 sec cooldown.\nCosts 12 energy.\nPASSIVE: Crystal Giant\nlaser immunity.",
+      "energy_cost": 12,
+      "total_cooldown": 2,
+      "levels": [
+        {
+          "total_cooldown": 2
+        }
+      ]
+    },
+    {
+      "name": "Crystal Ghost",
+      "description": "Release a radial burst\nof crystal lasers using\nthe scanned ghost's pattern.\nEnemies hit become\nharmless for 3 sec.\nReplaces your last burst.\n4 sec cooldown.\nCosts 24 energy.\nPASSIVE: Does not trigger\nCrystal Ghosts.",
+      "energy_cost": 24,
+      "total_cooldown": 4,
+      "levels": [
+        {
+          "total_cooldown": 4
+        }
+      ]
+    },
+    {
+      "name": "Withering",
+      "description": "Within 100 range,\nslow enemies by 20%\nand drain 12 energy\nper sec from them.\nCosts 6 energy per sec.\nPASSIVE: Withering\naura immunity.",
+      "continuous": true,
+      "energy_cost": 6,
+      "total_cooldown": 0,
+      "levels": [
+        {
+          "radius": 100
+        }
+      ]
+    },
+    {
+      "name": "Enforcing",
+      "description": "Shoot 4 alternating projectiles\nwith 550 range that make\nenemies harmless for 3 sec.\n0.25 sec cooldown.\nCosts 4 energy.\nPASSIVE: Enforcing\nprojectile immunity.",
+      "energy_cost": 4,
+      "total_cooldown": 0.25,
+      "levels": [
+        {
+          "total_cooldown": 0.25
+        }
+      ]
+    },
+    {
+      "name": "Trisniper",
+      "description": "Shoot 3 projectiles\nforward with 1040 range\nthat makes enemies\nharmless for 3 sec. Destroy\nthe last projectiles shot.\n0.5 sec cooldown.\nCosts 8 energy.\nPASSIVE: Trisniper\nprojectile immunity.",
+      "energy_cost": 8,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Multisniper",
+      "description": "Shoot a projectile\nat each enemy within 400 range\nthat makes enemies\nharmless for 3 sec.\n0.5 sec cooldown.\n0.1 sec extra cooldown for\neach projectile.\nCosts 15 energy.\nPASSIVE: Multisniper\nprojectile immunity.",
+      "energy_cost": 15,
+      "total_cooldown": 0.5,
+      "levels": [
+        {
+          "total_cooldown": 0.5
+        }
+      ]
+    },
+    {
+      "name": "Echo",
+      "description": "Generate 1/2/3/4/5 trailing\nprojectiles that revive\ndowned players and grant\nthem 0.5 sec of invulnerability.\nUse ability again to\ntemporarily release them.\nCatching projectiles reduces\ncooldown by 4 sec. Allies can\ntouch projectiles to revive you.\n14/13/12/11/10 sec cooldown.\nCosts 10 energy.",
+      "energy_cost": 10,
+      "total_cooldown": 14,
+      "number_of_projectiles": 1,
+      "levels": [
+        {
+          "total_cooldown": 14,
+          "number_of_projectiles": 1
+        },
+        {
+          "total_cooldown": 13,
+          "number_of_projectiles": 2
+        },
+        {
+          "total_cooldown": 12,
+          "number_of_projectiles": 3
+        },
+        {
+          "total_cooldown": 11,
+          "number_of_projectiles": 4
+        },
+        {
+          "total_cooldown": 10,
+          "number_of_projectiles": 5
+        }
+      ]
+    },
+    {
+      "name": "Reduce",
+      "description": "Reduce the stats and\neffects of enemies within\n100/140/180/220/260 range\nby 50% for 3.3 sec.\nRestore an Echelon projectile,\nup to double your projectile\nlimit. Each enemy affected\nreduces cooldown by 0.2 sec.\n9/8/7/6/5 sec cooldown.\nCosts 20 energy.",
+      "energy_cost": 20,
+      "radius": 100,
+      "total_cooldown": 9,
+      "stat_reduction": 0.5,
+      "reduction_time": 3300,
+      "levels": [
+        {
+          "radius": 100,
+          "total_cooldown": 9
+        },
+        {
+          "radius": 140,
+          "total_cooldown": 8
+        },
+        {
+          "radius": 180,
+          "total_cooldown": 7
+        },
+        {
+          "radius": 220,
+          "total_cooldown": 6
+        },
+        {
+          "radius": 260,
+          "total_cooldown": 5
+        }
+      ]
+    },
+    {
+      "name": "Dash",
+      "description": "Gain a burst of speed forwards.\nGrants invulnerability to you\nand your Incinerate projectiles.\nAfter effect ends, get a\n1/0.8/0.6/0.4/0.2 sec cooldown.\nCosts 5 energy.",
+      "energy_cost": 5,
+      "total_cooldown": 1,
+      "dash_distance": 32,
+      "levels": [
+        {
+          "total_cooldown": 1
+        },
+        {
+          "total_cooldown": 0.8
+        },
+        {
+          "total_cooldown": 0.6
+        },
+        {
+          "total_cooldown": 0.4
+        },
+        {
+          "total_cooldown": 0.2
+        }
+      ]
+    },
+    {
+      "name": "Incinerate",
+      "description": "Create a rotating ring of\n9 projectiles that make\nenemies harmless for 2 sec\nand last for 3/3.5/4/4.5/5 sec.\nIf they hit an enemy, their\nduration is reduced to 1 sec.\n6 sec cooldown.\nCosts 15 energy.",
+      "energy_cost": 15,
+      "total_cooldown": 6,
+      "projectile_duration": 3,
+      "projectile_count": 9,
+      "levels": [
+        {
+          "projectile_duration": 3
+        },
+        {
+          "projectile_duration": 3.5
+        },
+        {
+          "projectile_duration": 4
+        },
+        {
+          "projectile_duration": 4.5
+        },
+        {
+          "projectile_duration": 5
+        }
+      ]
+    },
+    {
+      "name": "Petrify",
+      "description": "Shoot 2 petrifying beams\nof 10 projectiles forward\nwith 8000 range that\nmake enemies harmless\nfor 1.5 sec and\nfrozen for 2.5 sec.\nFrozen enemies can't\ndamage allies.\nDisables Ictos for 4 sec.\n14/12/10/8/6 sec cooldown.\nCosts 35 energy.",
+      "energy_cost": 35,
+      "total_cooldown": 14,
+      "levels": [
+        {
+          "total_cooldown": 14
+        },
+        {
+          "total_cooldown": 12
+        },
+        {
+          "total_cooldown": 10
+        },
+        {
+          "total_cooldown": 8
+        },
+        {
+          "total_cooldown": 6
+        }
+      ]
+    },
+    {
+      "name": "Ictos",
+      "description": "PASSIVE: If damaged,\ndrop a field with\n75 range that grants\ninvulnerability and\nlasts for 2 sec.\nDisables Petrify for 4 sec.\nAfter it disappears, get a\n16/14/12/10/8 sec cooldown.\nCosts 5 energy.",
+      "energy_cost": 5,
+      "total_cooldown": 16,
+      "passive": true,
+      "levels": [
+        {
+          "total_cooldown": 16
+        },
+        {
+          "total_cooldown": 14
+        },
+        {
+          "total_cooldown": 12
+        },
+        {
+          "total_cooldown": 10
+        },
+        {
+          "total_cooldown": 8
+        }
+      ]
+    },
+    {
+      "name": "Mutatiorb",
+      "description": "PASSIVE: Grant passive\neffects to all players in the\narea (except Factorb allies)\nbased on the number\nof pellets collected.\n30: 2 speed.\n60: 50% longer death timer.\n90: 40% effects reduction.\n120: 0.125 levels per sec.\n150: 300% saving reach.\n180: 40% pellet cost reduction.\nEvery 30: 50% front shield.\nPassive Mutatiorb effects on\nyou are 50% stronger.\nCan work while downed.",
+      "energy_cost": 0,
+      "total_cooldown": 30,
+      "passive": true,
+      "pellet_powered": true,
+      "levels": [
+        {}
+      ]
+    },
+    {
+      "name": "Explodiorb",
+      "description": "Produce a mine made from\npellets. Use ability again\nto detonate the mine,\ncreating an explosion\nthat makes enemies harmless\nfor 3 sec. Mine gains\nup to 300 explosion\nrange over 1.5 sec.\n6/5.5/5/4.5/4 sec cooldown.\nCosts 30 energy.",
+      "energy_cost": 0,
+      "total_cooldown": 6,
+      "levels": [
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 5.5
+        },
+        {
+          "total_cooldown": 5
+        },
+        {
+          "total_cooldown": 4.5
+        },
+        {
+          "total_cooldown": 4
+        }
+      ]
+    },
+    {
+      "name": "Parry",
+      "description": "For 0.2 sec, the first enemy\nyou hit explodes, making itself\nand enemies within 80px of you\nharmless for 2 sec. Successful\nparries return 4 energy and\nreduce the cooldown of\nboth abilities by 2 sec.\n4.5/4/3.5/3/2.5 sec cooldown.\nCosts 8 energy.",
+      "energy_cost": 8,
+      "total_cooldown": 7,
+      "radius": 80,
+      "duration": 0.2,
+      "levels": [
+        {
+          "duration": 0.2,
+          "total_cooldown": 4.5
+        },
+        {
+          "duration": 0.2,
+          "total_cooldown": 4
+        },
+        {
+          "duration": 0.2,
+          "total_cooldown": 3.5
+        },
+        {
+          "duration": 0.2,
+          "total_cooldown": 3
+        },
+        {
+          "duration": 0.2,
+          "total_cooldown": 2.5
+        }
+      ]
+    },
+    {
+      "name": "Slash",
+      "description": "Slash twice, targeting the\nnearest enemy or downed\nally you are facing. Each\nslash grants invulnerability\nand makes enemies\nharmless for 2 sec. Press\nSpace at the start of a\nslash to change targeting to\nonly downed allies. If there\nare no targets within\n500 range, slash in the\ndirection you are facing.\n16/14/12/10/8 sec cooldown.\nCosts 20 energy.",
+      "energy_cost": 20,
+      "total_cooldown": 8,
+      "levels": [
+        {
+          "duration": 4,
+          "total_cooldown": 16
+        },
+        {
+          "duration": 4,
+          "total_cooldown": 14
+        },
+        {
+          "duration": 4,
+          "total_cooldown": 12
+        },
+        {
+          "duration": 4,
+          "total_cooldown": 10
+        },
+        {
+          "duration": 4,
+          "total_cooldown": 8
+        }
+      ]
+    },
+    {
+      "name": "Voidborne",
+      "description": "Revive in Voidborne.\nPass it to return with\n0.8/1.1/1.4/1.7/2 sec of\ninvulnerability. Fail\nit to return downed.\nEach ability use\nincreases the difficulty\nof Voidborne. Each\nnewly discovered victory\nzone reduces the difficulty\nof Voidborne.\nCooldown if failed: 1\nnewly discovered area.\nCosts 5 energy.",
+      "energy_cost": 5,
+      "total_cooldown": 20,
+      "levels": [
+        {
+          "duration": 0.8
+        },
+        {
+          "duration": 1.1
+        },
+        {
+          "duration": 1.4
+        },
+        {
+          "duration": 1.7
+        },
+        {
+          "duration": 2
+        }
+      ]
+    },
+    {
+      "name": "Umbrel",
+      "description": "Grow a dark projectile over\n1.2 sec. If it\nhits its maximum size, it\ndestroys itself and slows you\nby 80% for 2 sec. Use\nability again to stop\ngrowing it and throw it\nforward, enabling it to\nmake enemies harmless for\n2 sec. Can't be used\nin Voidborne.\nAfter it disappears, get a\n7/6/5/4/3 sec cooldown.\nCosts 25 energy.",
+      "energy_cost": 25,
+      "total_cooldown": 7,
+      "speed": 660,
+      "levels": [
+        {
+          "total_cooldown": 7
+        },
+        {
+          "total_cooldown": 6
+        },
+        {
+          "total_cooldown": 5
+        },
+        {
+          "total_cooldown": 4
+        },
+        {
+          "total_cooldown": 3
+        }
+      ]
+    },
+    {
+      "name": "Snowball",
+      "description": "Throw a snowball\nforward with 3200 range\nthat freezes and disables\nplayers for 2.5 sec.\n2 sec cooldown.\nCosts 30 energy.",
+      "energy_cost": 30,
+      "total_cooldown": 2,
+      "speed": 780,
+      "levels": [
+        {
+          "projectiles": 1,
+          "total_cooldown": 2
+        }
+      ]
+    },
+    {
+      "name": "Flashlight",
+      "description": "Shine a flashlight\nforward with 500 range.\nCosts 1 energy per sec.",
+      "energy_cost": 1,
+      "continuous": true,
+      "total_cooldown": 0,
+      "levels": [
+        {}
+      ]
+    },
+    {
+      "name": "Lantern",
+      "description": "Hold a lantern to\nemit light in all\ndirections with 250 range.\nCosts 2 energy per sec.",
+      "energy_cost": 2,
+      "continuous": true,
+      "total_cooldown": 0,
+      "levels": [
+        {}
+      ]
+    },
+    {
+      "name": "Magnetism Down",
+      "description": "Reverse your magnetism.\nCosts 1 energy.",
+      "energy_cost": 1,
+      "total_cooldown": 0,
+      "levels": [
+        {}
+      ]
+    },
+    {
+      "name": "Magnetism Up",
+      "description": "Reverse your magnetism.\nCosts 1 energy.",
+      "energy_cost": 1,
+      "total_cooldown": 0,
+      "levels": [
+        {}
+      ]
+    },
+    {
+      "name": "Mystery Keycard",
+      "description": "Allows you to use\nthe purple teleporter\nin Security Gate B.\nGreat danger awaits you\non the other side...\nAlso passively grants\nyou experience while alive.",
+      "energy_cost": 0,
+      "passive": true,
+      "total_cooldown": 0,
+      "levels": [
+        {}
+      ]
+    },
+    {
+      "name": "Grave",
+      "description": "Revive at the\nnearest tombstone. Gain\n1 sec of invulnerability\nand 1.5 sec of disabled\nabilities. After invulnerability\nends, tombstone creator\ngets a 2 sec cooldown.",
+      "energy_cost": 0,
+      "total_cooldown": 0,
+      "levels": [
+        {}
+      ]
+    },
+    {
+      "name": "Mouse Control",
+      "description": "Testing ability.",
+      "energy_cost": 0,
+      "continuous": true,
+      "total_cooldown": 0,
+      "levels": [
+        {}
+      ]
+    }
+  ],
+  "effects": [
+    {
+      "type": 0,
+      "name": "Flow",
+      "internal": true,
+      "fillColor": "rgb(255, 80, 10)"
+    },
+    {
+      "type": 1,
+      "name": "Harden",
+      "internal": true,
+      "fillColor": "rgb(200, 70, 0)"
+    },
+    {
+      "type": 2,
+      "name": "Paralysis",
+      "fillColor": "rgba(77, 233, 242, 0.2)"
+    },
+    {
+      "type": 3,
+      "name": "Distort",
+      "fillColor": "rgba(255, 0, 0, 0.2)"
+    },
+    {
+      "type": 4,
+      "name": "Energize",
+      "fillColor": "rgba(255, 255, 0, 0.2)"
+    },
+    {
+      "type": 5,
+      "name": "Stomp",
+      "fillColor": "rgba(153, 62, 6, 0.2)"
+    },
+    {
+      "type": 6,
+      "name": "Rewind",
+      "fillColor": "rgba(76, 240, 161, 0.25)",
+      "strokeColor": "rgba(51, 161, 118, 0.25)"
+    },
+    {
+      "type": 7,
+      "name": "Atonement",
+      "fillColor": "rgba(142, 129, 38, 0.15)",
+      "strokeColor": "rgba(104, 95, 28, 0.15)"
+    },
+    {
+      "type": 8,
+      "name": "Orbit",
+      "fillColor": "rgba(174, 137, 185, 0.25)"
+    },
+    {
+      "type": 9,
+      "name": "Charge",
+      "fillColor": "rgba(225, 225, 0, 0.1)"
+    },
+    {
+      "type": 10,
+      "name": "Shriek",
+      "fillColor": "rgba(0, 0, 0, 0.2)"
+    },
+    {
+      "type": 11,
+      "name": "Decay",
+      "fillColor": null
+    },
+    {
+      "type": 12,
+      "name": "Shatter",
+      "fillColor": null
+    },
+    {
+      "type": 13,
+      "name": "Sugar Rush",
+      "fillColor": "rgba(255, 128, 189, 0.25)"
+    },
+    {
+      "type": 14,
+      "name": "Earthquake",
+      "fillColor": "rgba(161, 132, 70, 0.2)"
+    },
+    {
+      "type": 15,
+      "name": "Sticky Coat",
+      "fillColor": null
+    },
+    {
+      "type": 16,
+      "name": "Attract",
+      "fillColor": "rgba(109, 109, 255, 0.2)"
+    },
+    {
+      "type": 17,
+      "name": "Wildfire",
+      "fillColor": null
+    },
+    {
+      "type": 18,
+      "name": "Supernova",
+      "fillColor": "rgba(255, 250, 134, 0.15)"
+    },
+    {
+      "type": 19,
+      "name": "Network Control",
+      "fillColor": "rgba(146, 107, 227, 0.15)"
+    },
+    {
+      "type": 20,
+      "name": "Gravekeeper",
+      "fillColor": "rgba(97, 97, 97, 0.2)"
+    },
+    {
+      "type": 21,
+      "name": "Parry",
+      "fillColor": "rgba(228, 0, 0, 0.15)"
+    },
+    {
+      "type": 22,
+      "name": "Slowing",
+      "fillColor": "rgba(254, 0, 0, 0.15)"
+    },
+    {
+      "type": 23,
+      "name": "Draining",
+      "fillColor": "rgba(0, 0, 254, 0.15)"
+    },
+    {
+      "type": 24,
+      "name": "Gravity",
+      "fillColor": "rgba(60, 0, 114, 0.15)"
+    },
+    {
+      "type": 25,
+      "name": "Repelling",
+      "fillColor": "rgba(210, 228, 238, 0.2)"
+    },
+    {
+      "type": 26,
+      "name": "Freezing",
+      "fillColor": "rgba(58, 116, 112, 0.3)"
+    },
+    {
+      "type": 27,
+      "name": "Slippery",
+      "fillColor": "rgba(33, 161, 164, 0.3)"
+    },
+    {
+      "type": 28,
+      "name": "Disabling",
+      "fillColor": "rgba(254, 191, 206, 0.5)"
+    },
+    {
+      "type": 29,
+      "name": "Enlarging",
+      "fillColor": "rgba(77, 1, 98, 0.3)"
+    },
+    {
+      "type": 30,
+      "name": "Toxic",
+      "fillColor": "rgba(0, 198, 0, 0.2)"
+    },
+    {
+      "type": 31,
+      "name": "Magnetic Reduction",
+      "fillColor": "rgba(189, 103, 209, 0.25)"
+    },
+    {
+      "type": 32,
+      "name": "Magnetic Nullification",
+      "fillColor": "rgba(100, 35, 115, 0.3)"
+    },
+    {
+      "type": 33,
+      "name": "Lava",
+      "fillColor": "rgba(246, 131, 6, 0.3)"
+    },
+    {
+      "type": 34,
+      "name": "Quicksand",
+      "fillColor": "rgba(107, 84, 30, 0.3)"
+    },
+    {
+      "type": 35,
+      "name": "Radar",
+      "fillColor": "rgba(152, 153, 153, 0.2)"
+    },
+    {
+      "type": 36,
+      "name": "Shield",
+      "fillColor": "rgba(41, 254, 198, 0.3)"
+    },
+    {
+      "type": 37,
+      "name": "Reducing",
+      "fillColor": "rgba(45, 50, 54, 0.15)"
+    },
+    {
+      "type": 38,
+      "name": "Experience Drain",
+      "fillColor": "rgba(59, 0, 0, 0.2)"
+    },
+    {
+      "type": 39,
+      "name": "Blocking",
+      "fillColor": "rgba(190, 82, 19, 0.3)"
+    },
+    {
+      "type": 40,
+      "name": "Fire Trail",
+      "fillColor": null
+    },
+    {
+      "type": 41,
+      "name": "Void Drain",
+      "fillColor": "rgba(38, 18, 53, 0.15)"
+    },
+    {
+      "type": 42,
+      "name": "Withering",
+      "fillColor": "rgba(117, 38, 86, 0.15)"
+    },
+    {
+      "type": 43,
+      "name": "Reduce",
+      "fillColor": "rgba(60, 189, 152, 0.2)"
+    },
+    {
+      "type": 44,
+      "name": "Ictos",
+      "fillColor": "rgba(207, 166, 236, 0.25)"
+    },
+    {
+      "type": 45,
+      "name": "Enemy Boss",
+      "fillColor": "rgba(99, 93, 110, 0.35)"
+    },
+    {
+      "type": 46,
+      "name": "Mutatiorb Revive",
+      "fillColor": "rgba(110, 57, 30, 0.15)"
+    },
+    {
+      "type": 47,
+      "name": "Lightning Charge",
+      "fillColor": "rgba(0, 225, 225, 0.1)"
+    },
+    {
+      "type": 48,
+      "name": "Enemy Slowing",
+      "fillColor": "rgba(255, 0, 0, 0.15)"
+    },
+    {
+      "type": 49,
+      "name": "Enemy Draining",
+      "fillColor": "rgba(0, 0, 255, 0.15)"
+    },
+    {
+      "type": 50,
+      "name": "Enemy Gravity",
+      "fillColor": "rgba(60, 0, 115, 0.15)"
+    },
+    {
+      "type": 51,
+      "name": "Enemy Repelling",
+      "fillColor": "rgba(210, 228, 239, 0.2)"
+    },
+    {
+      "type": 52,
+      "name": "Enemy Freezing",
+      "fillColor": "rgba(58, 117, 112, 0.3)"
+    },
+    {
+      "type": 53,
+      "name": "Enemy Slippery",
+      "fillColor": "rgba(33, 161, 165, 0.3)"
+    },
+    {
+      "type": 54,
+      "name": "Enemy Disabling",
+      "fillColor": "rgba(255, 191, 206, 0.5)"
+    },
+    {
+      "type": 55,
+      "name": "Enemy Experience Drain",
+      "fillColor": "rgba(60, 0, 0, 0.2)"
+    },
+    {
+      "type": 56,
+      "name": "Enemy Enlarging",
+      "fillColor": "rgba(77, 1, 99, 0.3)"
+    },
+    {
+      "type": 57,
+      "name": "Enemy Toxic",
+      "fillColor": "rgba(0, 199, 0, 0.2)"
+    },
+    {
+      "type": 58,
+      "name": "Enemy Magnetic Reduction",
+      "fillColor": "rgba(189, 103, 210, 0.25)"
+    },
+    {
+      "type": 59,
+      "name": "Enemy Magnetic Nullification",
+      "fillColor": "rgba(100, 35, 116, 0.3)"
+    },
+    {
+      "type": 60,
+      "name": "Enemy Lava",
+      "fillColor": "rgba(247, 131, 6, 0.3)"
+    },
+    {
+      "type": 61,
+      "name": "Enemy Cybot",
+      "fillColor": "rgba(146, 107, 227, 0.3)"
+    },
+    {
+      "type": 62,
+      "name": "Enemy Cybot Shield",
+      "fillColor": "rgba(214, 0, 57, 0.3)"
+    },
+    {
+      "type": 63,
+      "name": "Enemy Quicksand",
+      "fillColor": "rgba(108, 84, 30, 0.3)"
+    },
+    {
+      "type": 64,
+      "name": "Enemy Radar",
+      "fillColor": "rgba(153, 153, 153, 0.2)"
+    },
+    {
+      "type": 65,
+      "name": "Enemy Barrier",
+      "fillColor": "rgba(41, 255, 198, 0.3)"
+    },
+    {
+      "type": 66,
+      "name": "Enemy Reducing",
+      "fillColor": "rgba(45, 50, 55, 0.15)"
+    },
+    {
+      "type": 67,
+      "name": "Enemy Blocking",
+      "fillColor": "rgba(191, 82, 19, 0.3)"
+    },
+    {
+      "type": 68,
+      "name": "Enemy Flaming",
+      "fillColor": "rgba(170, 47, 47, 0.48)"
+    },
+    {
+      "type": 69,
+      "name": "Enemy Disarming",
+      "fillColor": "rgba(70, 65, 66, 0.17)"
+    },
+    {
+      "type": 70,
+      "name": "Enemy Withering",
+      "fillColor": "rgba(117, 38, 86, 0.15)"
+    },
+    {
+      "type": 71,
+      "name": "Enemy Void Drain",
+      "fillColor": "rgba(38, 18, 53, 0.15)"
+    },
+    {
+      "type": 72,
+      "name": "Flashlight",
+      "hasLight": true,
+      "cone": {
+        "innerAngle": 35,
+        "distance": 500
+      },
+      "fillColor": "rgba(255, 128, 0, 0.15)"
+    },
+    {
+      "type": 73,
+      "name": "Lantern",
+      "hasLight": true,
+      "circle": {
+        "radius": 250
+      },
+      "fillColor": "rgba(0, 255, 0, 0.6)"
+    }
+  ],
+  "defaults": {
+    "ability": {
+      "cooldown": 0,
+      "locked": true,
+      "level": 0,
+      "max_level": 5,
+      "disabled": false,
+      "is_pellet_ability": false
+    },
+    "area": {
+      "has_previous": true,
+      "has_next": true
+    },
+    "wall_enemy": {
+      "radius": 30,
+      "color": "#222222"
+    },
+    "normal_enemy": {
+      "radius": 18,
+      "color": "#939393"
+    },
+    "homing_enemy": {
+      "radius": 18,
+      "color": "#966e14"
+    },
+    "homing_switch_enemy": {
+      "radius": 18,
+      "color": "#694d0e"
+    },
+    "dasher_enemy": {
+      "radius": 18,
+      "color": "#003c66"
+    },
+    "dasher_switch_enemy": {
+      "radius": 18,
+      "color": "#00243d"
+    },
+    "slowing_enemy": {
+      "radius": 18,
+      "color": "#ff0000"
+    },
+    "experience_drain_enemy": {
+      "radius": 18,
+      "color": "#b19cd9"
+    },
+    "enlarging_enemy": {
+      "radius": 18,
+      "color": "#4d0163"
+    },
+    "draining_enemy": {
+      "radius": 18,
+      "color": "#0000ff"
+    },
+    "withering_enemy": {
+      "radius": 18,
+      "color": "#752656"
+    },
+    "void_drain_enemy": {
+      "radius": 18,
+      "color": "#261235"
+    },
+    "gravity_enemy": {
+      "radius": 18,
+      "color": "#78148c"
+    },
+    "repelling_enemy": {
+      "radius": 18,
+      "color": "#7b9db2"
+    },
+    "turning_enemy": {
+      "radius": 18,
+      "color": "#336600"
+    },
+    "sizing_enemy": {
+      "radius": 35,
+      "color": "#f27743"
+    },
+    "sniper_enemy": {
+      "radius": 18,
+      "color": "#a05353"
+    },
+    "freezing_enemy": {
+      "radius": 2,
+      "color": "#64c1b9"
+    },
+    "teleporting_enemy": {
+      "radius": 18,
+      "color": "#ecc4ef"
+    },
+    "wavy_enemy": {
+      "radius": 18,
+      "color": "#dd2606"
+    },
+    "wavy_switch_enemy": {
+      "radius": 18,
+      "color": "#fa5336"
+    },
+    "zigzag_enemy": {
+      "radius": 18,
+      "color": "#b371f2"
+    },
+    "zigzag_switch_enemy": {
+      "radius": 18,
+      "color": "#e0c6f9"
+    },
+    "confectioner_enemy": {
+      "radius": 18,
+      "color": "#8771f2"
+    },
+    "confectioner_switch_enemy": {
+      "radius": 18,
+      "color": "#cfc6f9"
+    },
+    "zoning_enemy": {
+      "radius": 18,
+      "color": "#a03811"
+    },
+    "zoning_switch_enemy": {
+      "radius": 18,
+      "color": "#b35f40"
+    },
+    "spiral_enemy": {
+      "radius": 18,
+      "color": "#e8b500"
+    },
+    "spiral_switch_enemy": {
+      "radius": 18,
+      "color": "#f5e199"
+    },
+    "oscillating_enemy": {
+      "radius": 18,
+      "color": "#869e0f"
+    },
+    "oscillating_switch_enemy": {
+      "radius": 18,
+      "color": "#b6c46f"
+    },
+    "switch_enemy": {
+      "radius": 18,
+      "color": "#565656"
+    },
+    "dorito_enemy": {
+      "radius": 18,
+      "color": "#05dad1"
+    },
+    "dorito_switch_enemy": {
+      "radius": 18,
+      "color": "#9bf0ec"
+    },
+    "penny_enemy": {
+      "radius": 18,
+      "color": "#c38b32"
+    },
+    "penny_switch_enemy": {
+      "radius": 18,
+      "color": "#d9b67f"
+    },
+    "infinity_enemy": {
+      "radius": 18,
+      "color": "#ff69c5"
+    },
+    "infinity_switch_enemy": {
+      "radius": 18,
+      "color": "#ffb4e2"
+    },
+    "liquid_enemy": {
+      "radius": 18,
+      "color": "#6789ef"
+    },
+    "icicle_enemy": {
+      "radius": 18,
+      "color": "#adf8ff"
+    },
+    "slippery_enemy": {
+      "radius": 5,
+      "color": "#1aacbf"
+    },
+    "ice_sniper_enemy": {
+      "radius": 18,
+      "color": "#8300ff"
+    },
+    "disabling_enemy": {
+      "radius": 18,
+      "color": "#a87c86"
+    },
+    "speed_sniper_enemy": {
+      "radius": 18,
+      "color": "#ff9000"
+    },
+    "regen_sniper_enemy": {
+      "radius": 18,
+      "color": "#00cc8e"
+    },
+    "radiating_bullets_enemy": {
+      "radius": 18,
+      "color": "#d3134f"
+    },
+    "immune_enemy": {
+      "radius": 18,
+      "color": "#000000"
+    },
+    "pumpkin_enemy": {
+      "radius": 18,
+      "color": "#e26110"
+    },
+    "tree_enemy": {
+      "radius": 18,
+      "color": "#4e2700"
+    },
+    "frost_giant_enemy": {
+      "radius": 30,
+      "color": "#7e7cd6"
+    },
+    "snowman_enemy": {
+      "radius": 18,
+      "color": "#ffffff"
+    },
+    "corrosive_enemy": {
+      "radius": 18,
+      "color": "#00eb00"
+    },
+    "toxic_enemy": {
+      "radius": 18,
+      "color": "#00c700"
+    },
+    "corrosive_sniper_enemy": {
+      "radius": 18,
+      "color": "#61ff61"
+    },
+    "poison_sniper_enemy": {
+      "radius": 18,
+      "color": "#8c01b7"
+    },
+    "magnetic_reduction_enemy": {
+      "radius": 18,
+      "color": "#bd67d2"
+    },
+    "magnetic_nullification_enemy": {
+      "radius": 18,
+      "color": "#642374"
+    },
+    "positive_magnetic_sniper_enemy": {
+      "radius": 18,
+      "color": "#ff3852"
+    },
+    "negative_magnetic_sniper_enemy": {
+      "radius": 18,
+      "color": "#a496ff"
+    },
+    "residue_enemy": {
+      "radius": 18,
+      "color": "#675327"
+    },
+    "fire_trail_enemy": {
+      "radius": 18,
+      "color": "#cf5504"
+    },
+    "ice_ghost_enemy": {
+      "radius": 18,
+      "color": "#be89ff"
+    },
+    "poison_ghost_enemy": {
+      "radius": 18,
+      "color": "#590174"
+    },
+    "positive_magnetic_ghost_enemy": {
+      "radius": 18,
+      "color": "#e3001e"
+    },
+    "negative_magnetic_ghost_enemy": {
+      "radius": 18,
+      "color": "#6f59ff"
+    },
+    "wind_ghost_enemy": {
+      "radius": 18,
+      "color": "#9de3c6"
+    },
+    "lunging_enemy": {
+      "radius": 18,
+      "color_change": 55,
+      "color": "#c88250"
+    },
+    "lava_enemy": {
+      "radius": 18,
+      "color": "#f78306"
+    },
+    "gravity_ghost_enemy": {
+      "radius": 18,
+      "color": "#78148c"
+    },
+    "repelling_ghost_enemy": {
+      "radius": 18,
+      "color": "#7b9db2"
+    },
+    "star_enemy": {
+      "radius": 18,
+      "color": "#faf46e"
+    },
+    "grass_enemy": {
+      "radius": 18,
+      "color": "#75eb26"
+    },
+    "seedling_enemy": {
+      "radius": 18,
+      "color": "#259c55"
+    },
+    "flower_enemy": {
+      "radius": 18,
+      "color": "#e8e584"
+    },
+    "disabling_ghost_enemy": {
+      "radius": 60,
+      "color": "rgba(255, 191, 206, 0.5)"
+    },
+    "glowy_enemy": {
+      "radius": 18,
+      "color": "#ede658"
+    },
+    "firefly_enemy": {
+      "radius": 18,
+      "color": "#f0841f"
+    },
+    "mist_enemy": {
+      "radius": 18,
+      "color": "#b686db"
+    },
+    "phantom_enemy": {
+      "radius": 18,
+      "color": "#86d7db"
+    },
+    "cybot_enemy": {
+      "radius": 15,
+      "color": "#926be3"
+    },
+    "eabot_enemy": {
+      "radius": 30,
+      "color": "#b07331"
+    },
+    "wabot_enemy": {
+      "radius": 30,
+      "color": "#319bb0"
+    },
+    "fibot_enemy": {
+      "radius": 30,
+      "color": "#e88409"
+    },
+    "aibot_enemy": {
+      "radius": 30,
+      "color": "#00b585"
+    },
+    "wind_sniper_enemy": {
+      "radius": 18,
+      "color": "#9de3c6"
+    },
+    "sand_enemy": {
+      "radius": 18,
+      "color": "#d5ae7f"
+    },
+    "sandrock_enemy": {
+      "radius": 18,
+      "color": "#a57a6d"
+    },
+    "quicksand_enemy": {
+      "radius": 18,
+      "color": "#6c541e"
+    },
+    "crumbling_enemy": {
+      "radius": 18,
+      "color": "#bd9476"
+    },
+    "radar_enemy": {
+      "radius": 18,
+      "color": "#c90000"
+    },
+    "barrier_enemy": {
+      "radius": 18,
+      "color": "#29ffc6"
+    },
+    "speed_ghost_enemy": {
+      "radius": 18,
+      "color": "#fca330"
+    },
+    "regen_ghost_enemy": {
+      "radius": 18,
+      "color": "#32e3ae"
+    },
+    "cactus_enemy": {
+      "radius": 18,
+      "color": "#5b8e28"
+    },
+    "cycling_enemy": {
+      "radius": 18,
+      "color": "#91bbff"
+    },
+    "icbot_enemy": {
+      "radius": 30,
+      "color": "#1bc8e3"
+    },
+    "elbot_enemy": {
+      "radius": 30,
+      "color": "#daff1f"
+    },
+    "plbot_enemy": {
+      "radius": 30,
+      "color": "#18ed3f"
+    },
+    "mebot_enemy": {
+      "radius": 30,
+      "color": "#b55b31"
+    },
+    "libot_enemy": {
+      "radius": 30,
+      "color": "#fff9bd"
+    },
+    "dabot_enemy": {
+      "radius": 30,
+      "color": "#3d006e"
+    },
+    "sparking_enemy": {
+      "radius": 18,
+      "color": "#ffbe6e"
+    },
+    "thunderbolt_enemy": {
+      "radius": 18,
+      "color": "#f4ff8c"
+    },
+    "static_enemy": {
+      "radius": 18,
+      "color": "#f5a462"
+    },
+    "electrical_enemy": {
+      "radius": 18,
+      "color": "#2fded7"
+    },
+    "powered_enemy": {
+      "radius": 18,
+      "color": "#c2c2c2"
+    },
+    "prediction_sniper_enemy": {
+      "radius": 18,
+      "color": "#d14f84"
+    },
+    "ring_sniper_enemy": {
+      "radius": 18,
+      "color": "#b5deeb"
+    },
+    "charging_enemy": {
+      "radius": 18,
+      "color": "#374037"
+    },
+    "reducing_enemy": {
+      "radius": 18,
+      "color": "rgb(45, 50, 55)"
+    },
+    "lead_sniper_enemy": {
+      "radius": 18,
+      "color": "#788898"
+    },
+    "stalactite_enemy": {
+      "radius": 18,
+      "color": "#302519"
+    },
+    "blocking_enemy": {
+      "radius": 18,
+      "color": "#bf5213"
+    },
+    "force_sniper_a_enemy": {
+      "radius": 18,
+      "color": "#0a5557"
+    },
+    "force_sniper_b_enemy": {
+      "radius": 18,
+      "color": "#914d83"
+    },
+    "wacky_wall_enemy": {
+      "radius": 18,
+      "color": "#332233"
+    },
+    "flaming_enemy": {
+      "radius": 18,
+      "color": "#aa2f2f"
+    },
+    "stumbling_enemy": {
+      "radius": 18,
+      "color": "#7d487f"
+    },
+    "disarming_enemy": {
+      "radius": 18,
+      "color": "#a377a3"
+    },
+    "lurching_enemy": {
+      "radius": 18,
+      "color": "#5d4d5d"
+    },
+    "infectious_enemy": {
+      "radius": 18,
+      "color": "#eb00eb"
+    },
+    "mutating_enemy": {
+      "radius": 8,
+      "color": "#211513"
+    },
+    "vengeful_soul_enemy": {
+      "radius": 18,
+      "color": "#96b1b3"
+    },
+    "lost_soul_enemy": {
+      "radius": 18,
+      "color": "#bed0d1"
+    },
+    "blind_enemy": {
+      "radius": 18,
+      "color": "#96c6ec"
+    },
+    "ninja_star_sniper_enemy": {
+      "radius": 18,
+      "color": "#dedede"
+    },
+    "summoner_enemy": {
+      "radius": 18,
+      "color": "#91bbff"
+    },
+    "slasher_enemy": {
+      "radius": 18,
+      "color": "#363636"
+    },
+    "lotus_flower_enemy": {
+      "radius": 18,
+      "color": "#dedede"
+    },
+    "void_crawler_enemy": {
+      "radius": 18,
+      "color": "#1c0a2d"
+    },
+    "void_swarm_enemy": {
+      "radius": 18,
+      "color": "#393042"
+    },
+    "void_sniper_enemy": {
+      "radius": 18,
+      "color": "#40144b"
+    },
+    "dripping_enemy": {
+      "radius": 18,
+      "color": "#100812"
+    },
+    "superstar_enemy": {
+      "radius": 30,
+      "color": "#FFFFFF"
+    },
+    "growing_enemy": {
+      "radius": 30,
+      "color": "#be4db2"
+    },
+    "crystal_giant_enemy": {
+      "radius": 30,
+      "color": "#c0297a"
+    },
+    "crystal_ghost_enemy": {
+      "radius": 18,
+      "color": "#c0297a"
+    },
+    "enforcing_enemy": {
+      "radius": 18,
+      "color": "#590016"
+    },
+    "trisniper_enemy": {
+      "radius": 18,
+      "color": "#63464b"
+    },
+    "multisniper_enemy": {
+      "radius": 18,
+      "color": "#8a8769"
+    },
+    "network_error_enemy": {
+      "radius": 30,
+      "color": "rgba(225, 225, 225, 0.05)"
+    },
+    "pellet": {
+      "radius": 8
+    },
+    "reverse_projectile": {
+      "radius": 11,
+      "color": "#00dd00"
+    },
+    "minimize_projectile": {
+      "radius": 11,
+      "color": "#ff0000"
+    },
+    "reanimate_projectile": {
+      "radius": 11,
+      "color": "#FF00FF"
+    },
+    "sniper_projectile": {
+      "radius": 6,
+      "speed": 300,
+      "color": "#a05353"
+    },
+    "vengeance_projectile": {
+      "radius": 15,
+      "speed": 300,
+      "color": "#b23a3a"
+    },
+    "latch_projectile": {
+      "radius": 17,
+      "color": "#f9f993"
+    },
+    "barrier_dome": {
+      "radius": 170
+    },
+    "stream_path": {
+      "length": 300,
+      "width": 200,
+      "duration": 7
+    },
+    "black_hole_projectile": {
+      "speed": 0,
+      "radius": 250,
+      "color": "rgba(0, 0, 0, 0.6)"
+    },
+    "spark_projectile": {
+      "radius": 8,
+      "color": "#ffff00"
+    },
+    "lightning_projectile": {
+      "radius": 8,
+      "color": "#1cffff"
+    },
+    "shadow_projectile": {
+      "radius": 15,
+      "color": "#232323"
+    },
+    "obscure_projectile": {
+      "radius": 15,
+      "color": "#020fa2"
+    },
+    "ice_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "#be89ff"
+    },
+    "snowball_projectile": {
+      "radius": 13,
+      "color": "#a5c7ce"
+    },
+    "speed_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "#d6885c"
+    },
+    "regen_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "#00a875"
+    },
+    "radiating_bullets_projectile": {
+      "radius": 8,
+      "speed": 240,
+      "color": "#a30838"
+    },
+    "leaf_projectile": {
+      "radius": 12,
+      "speed": 180,
+      "color": "#035b12"
+    },
+    "frost_giant_ice_projectile": {
+      "radius": 10,
+      "speed": 120,
+      "color": "#a0a7d6"
+    },
+    "crystal_projectile": {
+      "radius": 30,
+      "speed": 120,
+      "color": "#c0297a"
+    },
+    "stalactite_enemy_projectile": {
+      "radius": 2,
+      "speed": 60,
+      "color": "#614c37"
+    },
+    "orbit_projectile": {
+      "radius": 10,
+      "color": "rgb(174, 137, 185)"
+    },
+    "corrosive_sniper_projectile": {
+      "radius": 6,
+      "speed": 300,
+      "color": "#61ff61"
+    },
+    "ninja_star_sniper_projectile": {
+      "radius": 6,
+      "speed": 240,
+      "color": "#dedede"
+    },
+    "poison_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "#590174"
+    },
+    "positive_magnetic_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "#e3001e"
+    },
+    "negative_magnetic_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "#6f59ff"
+    },
+    "void_swarm_projectile": {
+      "radius": 10,
+      "speed": 210,
+      "color": "#26202b"
+    },
+    "void_sniper_projectile": {
+      "radius": 10,
+      "speed": 300,
+      "color": "#1e0723"
+    },
+    "crumble_projectile": {
+      "radius": 15,
+      "color": "#a48c5d"
+    },
+    "radioactive_gloop_projectile": {
+      "radius": 3,
+      "color": "#7aff7a"
+    },
+    "bloom_projectile": {
+      "radius": 1,
+      "color": "#8a30d9",
+      "speed": 0
+    },
+    "pollinate_projectile": {
+      "radius": 15,
+      "color": "#d9b130"
+    },
+    "seedling_projectile": {
+      "radius": 15,
+      "color": "#259c55"
+    },
+    "flower_projectile": {
+      "radius": 1,
+      "color": "#e084e8"
+    },
+    "grave_projectile": {
+      "radius": 5,
+      "color": "#616161",
+      "speed": 0
+    },
+    "elbot_projectile": {
+      "radius": 30,
+      "speed": 720,
+      "color": "#ffff4a"
+    },
+    "libot_projectile": {
+      "radius": 30,
+      "speed": 480,
+      "color": "#defffe"
+    },
+    "dabot_projectile": {
+      "radius": 30,
+      "speed": 480,
+      "color": "#2b0021"
+    },
+    "wind_sniper_projectile": {
+      "radius": 10,
+      "speed": 210,
+      "color": "#82c2a5"
+    },
+    "radar_projectile": {
+      "radius": 4,
+      "speed": 150,
+      "color": "#c90000"
+    },
+    "enforcing_projectile": {
+      "radius": 10,
+      "speed": 240,
+      "color": "#400010"
+    },
+    "trisniper_projectile": {
+      "radius": 8,
+      "speed": 300,
+      "color": "#453235"
+    },
+    "multisniper_projectile": {
+      "radius": 8,
+      "speed": 300,
+      "color": "#737057"
+    },
+    "robo_scanner_sniper_projectile": {
+      "radius": 6,
+      "speed": 300,
+      "color": "rgba(160, 83, 83, 0.4)"
+    },
+    "robo_scanner_ice_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "rgba(190, 137, 255, 0.4)"
+    },
+    "robo_scanner_speed_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "rgba(214, 136, 92, 0.4)"
+    },
+    "robo_scanner_regen_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "rgba(0, 168, 117, 0.4)"
+    },
+    "robo_scanner_radiating_bullets_projectile": {
+      "radius": 8,
+      "speed": 240,
+      "color": "rgba(163, 8, 56, 0.4)"
+    },
+    "robo_scanner_leaf_projectile": {
+      "radius": 12,
+      "speed": 180,
+      "color": "rgba(3, 91, 18, 0.4)"
+    },
+    "robo_scanner_corrosive_sniper_projectile": {
+      "radius": 6,
+      "speed": 300,
+      "color": "rgba(97, 255, 97, 0.4)"
+    },
+    "robo_scanner_poison_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "rgba(89, 1, 116, 0.4)"
+    },
+    "robo_scanner_positive_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "rgba(227, 0, 30, 0.4)"
+    },
+    "robo_scanner_negative_sniper_projectile": {
+      "radius": 10,
+      "speed": 480,
+      "color": "rgba(111, 89, 255, 0.4)"
+    },
+    "robo_scanner_wind_sniper_projectile": {
+      "radius": 10,
+      "speed": 210,
+      "color": "rgba(130, 194, 165, 0.4)"
+    },
+    "robo_scanner_radar_projectile": {
+      "radius": 4,
+      "speed": 150,
+      "color": "rgba(201, 0, 0, 0.4)"
+    },
+    "robo_scanner_prediction_sniper_projectile": {
+      "radius": 10,
+      "speed": 330,
+      "color": "rgba(209, 79, 132, 0.4)"
+    },
+    "robo_scanner_lead_sniper_projectile": {
+      "radius": 12,
+      "speed": 300,
+      "color": "rgba(104, 120, 136, 0.4)"
+    },
+    "robo_scanner_force_a_projectile": {
+      "radius": 12,
+      "speed": 360,
+      "color": "rgba(10, 85, 87, 0.4)"
+    },
+    "robo_scanner_force_b_projectile": {
+      "radius": 12,
+      "speed": 360,
+      "color": "rgba(145, 77, 131)"
+    },
+    "robo_scanner_flower_projectile": {
+      "radius": 15,
+      "color": "#e084e8"
+    },
+    "robo_scanner_frost_giant_ice_projectile": {
+      "radius": 10,
+      "speed": 120,
+      "color": "rgba(160, 167, 214, 0.4)"
+    },
+    "robo_scanner_ninja_star_sniper_projectile": {
+      "radius": 18,
+      "speed": 300,
+      "color": "rgba(222, 222, 222, 0.4)"
+    },
+    "robo_scanner_fire_trail_projectile": {
+      "radius": 15,
+      "color": "rgba(207, 85, 4, 0.4)"
+    },
+    "robo_scanner_residue": {
+      "radius": 18,
+      "color": "rgba(103, 83, 39, 0.4)"
+    },
+    "robo_scanner_stalactite_projectile": {
+      "radius": 7,
+      "color": "rgba(97, 76, 55, 0.4)"
+    },
+    "robo_scanner_summoner_blind_enemy": {
+      "radius": 24,
+      "speed": 300,
+      "color": "rgba(150, 198, 236, 0.4)"
+    },
+    "robo_scanner_sparking_projectile": {
+      "radius": 7,
+      "color": "rgba(255, 190, 110, 0.4)"
+    },
+    "robo_scanner_void_sniper_projectile": {
+      "radius": 3.75,
+      "speed": 300,
+      "color": "rgba(30, 7, 35, 0.4)"
+    },
+    "robo_scanner_void_swarm_projectile": {
+      "radius": 10,
+      "speed": 210,
+      "color": "rgba(38, 32, 43, 0.4)"
+    },
+    "robo_scanner_enforcing_projectile": {
+      "radius": 10,
+      "speed": 240,
+      "color": "rgba(64, 0, 16, 0.4)"
+    },
+    "robo_scanner_trisniper_projectile": {
+      "radius": 8,
+      "speed": 300,
+      "color": "rgba(69, 50, 53, 0.4)"
+    },
+    "robo_scanner_multisniper_projectile": {
+      "radius": 8,
+      "speed": 300,
+      "color": "rgba(115, 112, 87, 0.4)"
+    },
+    "echelon_projectile": {
+      "radius": 15,
+      "color": "rgba(35, 166, 168, 0.5)"
+    },
+    "incinerate_projectile": {
+      "radius": 4,
+      "duration": 2,
+      "color": "rgb(126, 12, 22)"
+    },
+    "petrify_projectile": {
+      "radius": 15,
+      "speed": 1800,
+      "range": 8000,
+      "petrify_duration": 2500,
+      "color": "rgba(70, 55, 92, 0.6)"
+    },
+    "ictos_projectile": {
+      "radius": 10,
+      "effect_radius": 75,
+      "duration": 2000,
+      "color": "#cfa6ec"
+    },
+    "sparking_enemy_projectile": {
+      "radius": 5,
+      "color": "#ffbe6e"
+    },
+    "electrical_enemy_projectile": {
+      "color": "#00fff7"
+    },
+    "prediction_sniper_projectile": {
+      "speed": 330,
+      "radius": 10,
+      "color": "#d14f84"
+    },
+    "ring_sniper_projectile": {
+      "speed": 90,
+      "radius": 24,
+      "color": "#ed3737"
+    },
+    "cybot_ring_projectile": {
+      "speed": 180,
+      "radius": 40,
+      "color": "#393ced"
+    },
+    "lead_sniper_projectile": {
+      "radius": 12,
+      "speed": 300,
+      "color": "#687888",
+      "effect_time": 3.5
+    },
+    "force_sniper_a_projectile": {
+      "radius": 12,
+      "speed": 360,
+      "color": "#23787a"
+    },
+    "force_sniper_b_projectile": {
+      "radius": 12,
+      "speed": 360,
+      "color": "#6e295f"
+    },
+    "factorb_explosion": {
+      "radius": 0,
+      "color": "#6e391e"
+    },
+    "umbrel_projectile": {
+      "radius": 100,
+      "color": "rgba(117, 38, 86, 0.6)"
+    },
+    "voidborne_dummy": {
+      "radius": 15,
+      "color": "#752656"
+    },
+    "player": {
+      "radius": 15,
+      "speed": 150,
+      "level": 1,
+      "max_level": 100,
+      "experience": 0,
+      "previous_level_experience": 0,
+      "next_level_experience": 4,
+      "upgrade_points": 0,
+      "energy": 30,
+      "max_energy": 30,
+      "energy_regen": 1,
+      "death_timer": -1,
+      "void_time": 0
+    }
+  },
+  "upgrades": {
+    "speed": {
+      "increment": 15,
+      "max": 510
+    },
+    "max_energy": {
+      "increment": 5,
+      "max": 300
+    },
+    "energy_regen": {
+      "increment": 0.2,
+      "max": 7
+    }
+  },
+  "accessories": {
+    "gold-crown": {
+      "name": "Gold Crown",
+      "description": "Rare crown that is currently awarded to the top 3 players in the Hall of Fame every week."
+    },
+    "silver-crown": {
+      "name": "Silver Crown",
+      "description": "Silver crown that is currently awarded to the top 10 players in the Hall of Fame every week."
+    },
+    "bronze-crown": {
+      "name": "Bronze Crown",
+      "description": "This crown is currently awarded to the top 30 players in the Hall of Fame every week."
+    },
+    "santa-hat": {
+      "name": "Santa Hat",
+      "description": {
+        "is_december": "Perfect for these festive times. Received from Frozen Fjord.",
+        "default": "It may not be in season right now, but it can be found in Frozen Fjord if you are still feeling festive."
+      }
+    },
+    "gold-wreath": {
+      "name": "Gold Wreath",
+      "description": "Awarded for winning a normal tournament hosted on Discord."
+    },
+    "spring-wreath": {
+      "name": "Spring Wreath",
+      "description": "A pretty wreath awarded for winning the annual spring tournament."
+    },
+    "autumn-wreath": {
+      "name": "Autumn Wreath",
+      "description": "A sweet wreath awarded for winning the annual autumn tournament."
+    },
+    "winter-wreath": {
+      "name": "Winter Wreath",
+      "description": "A cool wreath awarded for winning the annual winter tournament."
+    },
+    "summer-wreath": {
+      "name": "Summer Wreath",
+      "description": "An elegant wreath awarded for winning the annual summer tournament."
+    },
+    "summer-olympics-wreath": {
+      "name": "Summer Olympics Wreath",
+      "description": "Awarded to members of the winning team during the summer Olympics tournament."
+    },
+    "summer-olympics-wreath-2": {
+      "name": "Summer Olympics Wreath II",
+      "description": "Awarded to 2-time champions of the winning team during the summer Olympics tournament."
+    },
+    "summer-olympics-wreath-3": {
+      "name": "Summer Olympics Wreath III",
+      "description": "Awarded to 3-time legends of the winning team during the summer Olympics tournament."
+    },
+    "winter-olympics-wreath": {
+      "name": "Winter Olympics Wreath",
+      "description": "Awarded to members of the winning team during the winter Olympics tournament."
+    },
+    "winter-olympics-wreath-2": {
+      "name": "Winter Olympics Wreath II",
+      "description": "Awarded to 2-time champions of the winning team during the winter Olympics tournament."
+    },
+    "winter-olympics-wreath-3": {
+      "name": "Winter Olympics Wreath III",
+      "description": "Awarded to 3-time legends of the winning team during the winter Olympics tournament."
+    },
+    "halo": {
+      "name": "Halo",
+      "description": "For the worthy."
+    },
+    "blue-santa-hat": {
+      "name": "Blue Santa Hat",
+      "description": "Awarded for completing Frozen Fjord Hard."
+    },
+    "flames": {
+      "name": "Flames",
+      "description": "Found after escaping the Burning Bunker."
+    },
+    "blue-flames": {
+      "name": "Blue Flames",
+      "description": "Found after escaping Burning Bunker Hard."
+    },
+    "stars": {
+      "name": "Stars",
+      "description": "Even the stars recognise you after completing Elite Expanse Hard."
+    },
+    "witch-hat": {
+      "name": "Witch Hat",
+      "description": "A spooky hat found by navigating through the hedge maze in Mysterious Mansion."
+    },
+    "void-grasp": {
+      "name": "Void Grasp",
+      "description": "Unlocked in Ancient Abyss, this creeping void consumes all it touches. Designed by FAZ3R."
+    },
+    "crystal-form": {
+      "name": "Crystal Form",
+      "description": "You became one with the crystals in Sparkling Shrine Hard. Designed by LegenLike."
+    },
+    "sunglasses": {
+      "name": "Sunglasses",
+      "description": "Cool sunglasses awarded for earning 10 quest points."
+    },
+    "flower-headband": {
+      "name": "Flower Headband",
+      "description": "Cute headband awarded for earning 20 quest points. Designed by LightY."
+    },
+    "fedora": {
+      "name": "Fedora",
+      "description": "Fancy hat that seems to have travelled through time. Earned from 40 quest points. Designed by Wr4th."
+    },
+    "pirate-hat": {
+      "name": "Pirate Hat",
+      "description": "You earn your place with the pirates for 80 quest points."
+    },
+    "rose-wreath": {
+      "name": "Rose Wreath",
+      "description": "Only the top players on the highscores leaderboard can keep this wreath."
+    },
+    "gold-jewels": {
+      "name": "Gold Jewels",
+      "description": "Golden jewels awarded for achieving 1st place in the quarterly bracket-style tournament."
+    },
+    "silver-jewels": {
+      "name": "Silver Jewels",
+      "description": "Silver jewels awarded for achieving 2nd place in the quarterly bracket-style tournament."
+    },
+    "bronze-jewels": {
+      "name": "Bronze Jewels",
+      "description": "Bronze jewels awarded for achieving 3rd place in the quarterly bracket-style tournament."
+    },
+    "fruit-bowl": {
+      "name": "Fruit Bowl",
+      "description": "You can look tasty for only 320 quest points. Inspired by a submission from 2."
+    },
+    "leaf-headband": {
+      "name": "Leaf Headband",
+      "description": "A branch found on the floor of Haunted Halls... it fits perfectly! 440 quest point reward."
+    },
+    "commemorative-lily": {
+      "name": "Commemorative Lily",
+      "description": "A token of eternal appreciation."
+    },
+    "night-sky": {
+      "name": "Night Sky",
+      "description": "Some newborn stars gather around you for protection. Luckily, they haven't heated up yet... or maybe they aren't real? 480 quest point reward. Designed by gok4rt."
+    },
+    "sticky-coat": {
+      "name": "Sticky Coat",
+      "description": "A likely harmless substance that is found after completing Toxic Territory."
+    },
+    "toxic-coat": {
+      "name": "Toxic Coat",
+      "description": "Irregulated materials found past Toxic Territory Hard."
+    },
+    "orbit-ring": {
+      "name": "Orbit Ring",
+      "description": "Some planets have these, but this one is just a replica. Found at the end of the Elite Expanse."
+    },
+    "clouds": {
+      "name": "Clouds",
+      "description": {
+        "viewer_passed_endless_echo_thousand": "These words are the Endless Echo, and you are trapped within it.",
+        "default": "A calm set of clouds awarded for reaching the sixth victory zone within the Endless Echo. Designed by Piou."
+      }
+    },
+    "storm-clouds": {
+      "name": "Storm Clouds",
+      "description": "Ominous clouds are awarded for reaching the twelfth victory zone in Endless Echo."
+    },
+    "tuxedo": {
+      "name": "Tuxedo",
+      "description": "Suited for professionals. Luckily, the tie is already done for you. Awarded for earning 60 quest points. Designed by Androoh."
+    },
+    "doughnut": {
+      "name": "Doughnut",
+      "description": "Does it hurt to get pierced? Awarded for earning 120 quest points. Designed by jules."
+    },
+    "stardust": {
+      "name": "Stardust",
+      "description": "The cosmos recognise your contributions after earning 160 quest points. Designed by gok4rt."
+    },
+    "broomstick": {
+      "name": "Broomstick",
+      "description": "Fantastic for cleaning purposes, but it doesn't seem to fly. Earned after 200 quest points. Designed by LightY."
+    },
+    "snowglobe": {
+      "name": "Snowglobe",
+      "description": "Thankfully, real snow doesn't last forever, even if it is pretty to look at. This snowglobe gives you the best of both worlds. Awarded after earning 280 quest points. Designed by Androoh."
+    },
+    "cat-onesie": {
+      "name": "Cat Onesie",
+      "description": "A cat onesie which seems to come in neverending colours. But who turned you into a cat in the first place? Awarded after earning 360 quest points. Designed by LightY."
+    },
+    "stick": {
+      "name": "Stick",
+      "description": {
+        "legacy_achievement_ground_control": "Oddly familiar... Found in the Deep Woods.",
+        "default": "Found in the Deep Woods."
+      }
+    }
+  }
+}

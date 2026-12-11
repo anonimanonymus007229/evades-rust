@@ -1,0 +1,14 @@
+//! Headless game mechanics and deterministic simulation, independent of I/O.
+pub use evades_proto as proto;
+pub mod abilities;
+pub mod definitions;
+pub mod enemy_behavior;
+pub mod enemy_motion;
+pub mod movement;
+pub mod progression;
+pub mod region_simulation;
+pub mod regions;
+pub mod replication;
+pub mod scenario;
+pub mod simulation;
+pub mod world;

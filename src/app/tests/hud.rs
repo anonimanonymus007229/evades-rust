@@ -1,0 +1,606 @@
+use super::*;
+
+#[test]
+fn focused_chat_accepts_synthetic_utf8_paste_without_reading_the_clipboard() {
+    let (mut app, ctx, _dir) = synthetic_app();
+    app.phase = Phase::Playing;
+    app.chat_open = true;
+    app.chat_focus = true;
+    paste_into_menu(&mut app, &ctx, "chat-draft", "Synthetic É 雪");
+    assert_eq!(app.draft, "Synthetic É 雪");
+    assert!(app.send_chat.is_none());
+}
+
+#[test]
+fn menus_ignore_hud_scale_without_changing_playing_interface_preferences() {
+    let (mut app, ctx, _dir) = synthetic_app();
+    let mut frame = eframe::Frame::_new_kittest();
+    app.config.game.insert("interface_scale".into(), 0.4.into());
+    for phase in [Phase::Login, Phase::Heroes] {
+        app.phase = phase;
+        let mut output = ctx.run_ui(menu_input(900., 1000.), |ui| {
+            eframe::App::ui(&mut app, ui, &mut frame)
+        });
+        output.textures_delta.clear();
+        assert_eq!(ctx.zoom_factor(), 1.);
+    }
+    for (phase, expected) in [(Phase::Playing, 0.4), (Phase::Login, 1.)] {
+        app.phase = phase;
+        // egui applies a requested zoom factor at the next frame boundary.
+        for _ in 0..2 {
+            let mut output = ctx.run_ui(menu_input(900., 1000.), |ui| {
+                eframe::App::ui(&mut app, ui, &mut frame)
+            });
+            output.textures_delta.clear();
+        }
+        assert!((ctx.zoom_factor() - expected).abs() < 0.001);
+    }
+    assert!((app.config.number("interface_scale") - 0.4).abs() < 0.001);
+}
+
+#[test]
+fn live_hud_stats_match_total_base_modifier_and_legacy_speed_rules() {
+    assert_eq!(hud_stat(300., Some(360.), false, 1.), (300., 60.));
+    assert_eq!(hud_stat(300., Some(360.), true, 1.), (360., 60.));
+    assert_eq!(hud_stat(300., Some(360.), true, 30.), (12., 2.));
+    assert_eq!(hud_stat(300., Some(240.), false, 30.), (10., -2.));
+    assert_eq!(hud_stat(2.5, Some(1.), true, 1.), (1., -1.5));
+    assert_eq!(hud_stat(2.5, None, true, 1.), (2.5, 0.));
+    assert_eq!(hud_stat(2.5, Some(0.), false, 1.), (2.5, 0.));
+    assert_eq!(hud_stat(300., Some(300.1), true, 30.).1, 0.);
+    assert_eq!(stat_value(0.), "0");
+    assert_eq!(stat_value(10.), "10");
+    assert_eq!(stat_value(2.25), "2.25");
+}
+
+#[test]
+fn results_enter_and_space_queue_a_new_connection_without_opening_chat() {
+    for key in [egui::Key::Enter, egui::Key::Space] {
+        let (mut app, ctx, _dir) = synthetic_app();
+        let mut frame = eframe::Frame::_new_kittest();
+        app.smoke = None;
+        app.phase = Phase::Results;
+        let mut output = ctx.run_ui(pressed_key(key), |ui| {
+            eframe::App::ui(&mut app, ui, &mut frame)
+        });
+        output.textures_delta.clear();
+        assert!(app.phase == Phase::Login);
+        assert!(matches!(app.session.pending_auth, Some(Auth::Cached)));
+        assert!(!app.chat_open);
+        assert!(!app.settings_open);
+        assert!(app.session.transport.is_none());
+    }
+}
+
+#[test]
+fn populated_hud_minimap_roster_chat_and_cooldown_render_offline() {
+    let (mut app, ctx, _dir) = synthetic_app();
+    let mut frame = eframe::Frame::_new_kittest();
+    let mut e = proto::Entity::default();
+    e.id = 7;
+    e.entity_type = proto::entity_type::PLAYER;
+    e.hero_type = 17;
+    e.name = "Synthetic É 雪".into();
+    e.x = 100.;
+    e.y = 150.;
+    e.radius = 15.;
+    e.energy = 50.;
+    e.max_energy = 100;
+    e.upgrade_points = 2;
+    for field in [
+        proto::Entity::FIELD_ID,
+        proto::Entity::FIELD_ENTITY_TYPE,
+        proto::Entity::FIELD_HERO_TYPE,
+        proto::Entity::FIELD_NAME,
+        proto::Entity::FIELD_X,
+        proto::Entity::FIELD_Y,
+        proto::Entity::FIELD_RADIUS,
+        proto::Entity::FIELD_ENERGY,
+        proto::Entity::FIELD_MAX_ENERGY,
+        proto::Entity::FIELD_UPGRADE_POINTS,
+    ] {
+        e.set(field);
+    }
+    let mut a = proto::Ability::default();
+    a.ability_type = 29;
+    a.level = 1;
+    a.max_level = 5;
+    a.cooldown = 2.5;
+    a.total_cooldown = 5.;
+    for field in [
+        proto::Ability::FIELD_ABILITY_TYPE,
+        proto::Ability::FIELD_LEVEL,
+        proto::Ability::FIELD_MAX_LEVEL,
+        proto::Ability::FIELD_COOLDOWN,
+        proto::Ability::FIELD_TOTAL_COOLDOWN,
+    ] {
+        a.set(field);
+    }
+    e.ability_one = Some(Box::new(a));
+    e.set(proto::Entity::FIELD_ABILITY_ONE);
+    let mut f = proto::Frame {
+        has_self_id: true,
+        self_id: 7,
+        has_area: true,
+        ..proto::Frame::default()
+    };
+    f.entities.push(e);
+    f.area.width = 800;
+    f.area.height = 600;
+    f.area.region_name = "Central Core".into();
+    app.session.world.apply(&mut f);
+    assert!(app.session.world.own().is_some());
+    app.phase = Phase::Playing;
+    let mut global = proto::Entity::default();
+    global.id = 7;
+    global.name = "Synthetic É 雪".into();
+    global.region_name = "Central Core".into();
+    app.session.world.global_entities.push(global);
+    let mut m = proto::ChatMessage::default();
+    m.sender = "Synthetic".into();
+    m.text = "É 雪".into();
+    app.session.world.chats.push_back(m);
+    app.chat_open = true;
+    app.draft = "/reset Mag".into();
+    let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+        eframe::App::ui(&mut app, ui, &mut frame)
+    });
+    output.textures_delta.clear();
+    assert!(app.session.transport.is_none());
+}
+
+#[test]
+fn console_history_and_line_lengths_are_bounded() {
+    let (mut app, ctx, _dir) = synthetic_app();
+    for _ in 0..300 {
+        app.log("雪".repeat(2000));
+    }
+    assert_eq!(app.logs.len(), 256);
+    assert!(app.logs.iter().all(|s| s.chars().count() <= 1024));
+    flush_textures(&ctx);
+}
+
+#[test]
+fn vector_chat_style_filter_checks_every_tag() {
+    let mut cfg = Config::default();
+    let mut m = proto::ChatMessage::default();
+    m.style = vec![
+        proto::chat_message_style::MESSAGE_STYLE_DEV,
+        proto::chat_message_style::MESSAGE_STYLE_PRIVATE_MESSAGE,
+    ];
+    assert!(!chat_visible(&m, &cfg));
+    cfg.game.insert("see_direct_messages".into(), true.into());
+    assert!(chat_visible(&m, &cfg));
+    m.style
+        .push(proto::chat_message_style::MESSAGE_STYLE_REMOVED);
+    assert!(!chat_visible(&m, &cfg));
+    cfg.game.insert("see_deleted_messages".into(), true.into());
+    assert!(chat_visible(&m, &cfg));
+}
+
+#[test]
+fn utf8_completion_preserves_prefix_and_whole_player_name() {
+    let mut world = World::default();
+    let mut e = proto::Entity::default();
+    e.name = "Élodie 雪".into();
+    world.global_entities.push(e);
+    let catalog = Catalog::load().unwrap();
+    assert_eq!(
+        chat_suggestions("bonjour É", &world, &catalog, None, &[]),
+        vec!["bonjour Élodie 雪"]
+    );
+    assert_eq!(
+        chat_suggestions("/msg É", &world, &catalog, None, &[]),
+        vec!["/msg \"Élodie 雪\""]
+    );
+}
+
+#[test]
+fn command_aliases_are_canonical_and_hero_arguments_are_owned() {
+    let world = World::default();
+    let c = Catalog::load().unwrap();
+    assert_eq!(
+        chat_suggestions("/ff", &world, &c, None, &[]),
+        vec!["/surrender "]
+    );
+    assert_eq!(
+        chat_suggestions("/reset Mag", &world, &c, Some(&BTreeMap::new()), &[]),
+        vec!["/reset Magmax"]
+    );
+    assert_eq!(
+        chat_suggestions("/warp Central C", &world, &c, None, &[]),
+        vec!["/warp \"Central Core Hard\"", "/warp \"Central Core\""]
+    );
+}
+
+#[test]
+fn clean_main_ability_and_region_presentation_is_complete() {
+    let c = Catalog::load().unwrap();
+    assert_eq!(ABILITIES.len(), 125);
+    assert_eq!(REGIONS.len(), 55);
+    assert_eq!(ability_info(29).0, "Flow");
+    assert_eq!(ability_info(-1).0, "Unknown ability");
+    for h in &c.heroes {
+        for name in h.abilities.iter().filter(|n| !n.is_empty()) {
+            assert!(ABILITIES.iter().any(|a| a.0 == name), "{name}");
+        }
+    }
+    assert!(c.frames.contains_key("abilities/flow"));
+}
+
+#[test]
+fn speed_templates_and_run_timer_use_real_units() {
+    assert_eq!(
+        hud_expand_description("Gain {{speed|60/90/120}} speed.", false),
+        "Gain 60/90/120 (+spd) speed."
+    );
+    assert_eq!(
+        hud_expand_description("Gain {{speed|60/90/120}} speed.", true),
+        "Gain 2/3/4 (+spd) speed."
+    );
+    assert_eq!(format_duration(3661), "1:01:01");
+}
+
+#[test]
+fn ability_tooltip_renders_without_native_window_or_credentials() {
+    let ctx = egui::Context::default();
+    let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+        let h = HudPainter::new(ui.ctx(), ui.layer_id(), ui.max_rect().min, 1.);
+        let mut ability = proto::Ability::default();
+        ability.description = "Gain 60/90/120 speed.\nUTF-8: É 雪".into();
+        ability.level = 2;
+        ability.set(proto::Ability::FIELD_DESCRIPTION);
+        ability.set(proto::Ability::FIELD_LEVEL);
+        hud_tooltip(&h, &ability, 320., 300., 640., false);
+    });
+    output.textures_delta.clear();
+}
+
+// Offline regression checks against render/hud.cpp's measured hero card.
+#[test]
+fn hud_complete_upgrade_hint_uses_exact_unicode_arrow() {
+    assert_eq!(hud_ability_hint("1", "Z", true), "1  \u{2191}Z");
+    assert_eq!(hud_ability_hint("1", "Z", false), "1");
+    assert_eq!(hud_ability_hint("1", "", true), "1");
+}
+
+#[test]
+fn hud_secondary_and_middle_presses_match_cpp_upgrade_targets() {
+    for button in [egui::PointerButton::Secondary, egui::PointerButton::Middle] {
+        let (mut app, ctx, _dir) = synthetic_app();
+        hud_test_populate(&mut app);
+        let g = HudGeometry::new(egui::vec2(1600., 900.), 3);
+        for (rect, key) in [(g.stat(0), 18), (g.ability_hit(0), 13)] {
+            app.input = Input::default();
+            let p = egui::Pos2::ZERO + rect.center().to_vec2() * 0.8;
+            hud_test_button_frame(&mut app, &ctx, p, None, false, button);
+            hud_test_button_frame(&mut app, &ctx, p, None, false, button);
+            hud_test_button_frame(&mut app, &ctx, p, Some(true), false, button);
+            let mut payload = ClientPayload::default();
+            app.input.append(&mut payload);
+            assert_eq!(payload.keys.len(), 1);
+            assert_eq!(
+                (payload.keys[0].key_type, payload.keys[0].key_event),
+                (key, proto::key_event::KEY_DOWN)
+            );
+            hud_test_button_frame(&mut app, &ctx, p, Some(false), false, button);
+        }
+        flush_textures(&ctx);
+    }
+}
+#[test]
+fn hud_geometry_matches_cpp_card_partition_and_anchor() {
+    let g = HudGeometry::new(egui::vec2(1600., 900.), 2);
+    assert_eq!(g.card, hud_rect(516., 767., 568., 121.));
+    assert_eq!(g.xp(), hud_rect(516., 754., 568., 9.));
+    assert_eq!(g.stat(0), hud_rect(666., 787.5, 88., 72.));
+    assert_eq!(g.stat(1), hud_rect(762., 787.5, 88., 72.));
+    assert_eq!(g.stat(2), hud_rect(858., 787.5, 88., 72.));
+    assert_eq!(g.ability(0), hud_rect(968., 788., 46., 46.));
+    assert_eq!(g.ability(1), hud_rect(1022., 788., 46., 46.));
+    assert_eq!(g.ability_hit(0), hud_rect(968., 775., 46., 59.));
+    let third = HudGeometry::new(egui::vec2(1600., 900.), 3);
+    assert_eq!(third.card, hud_rect(489., 767., 622., 121.));
+    assert_eq!(third.ability(2).right(), third.card.right() - 16.);
+}
+#[test]
+fn hud_scale_matches_cpp_physical_pixels_despite_zoom_and_dpi() {
+    for ppp in [0.5, 1., 1.5, 2.] {
+        let cpp_scale = 0.6 + 0.4 * 0.5;
+        let scale = cpp_scale / ppp;
+        let logical_screen = egui::vec2(1280., 720.) / ppp;
+        let g = HudGeometry::new(logical_screen / scale, 2);
+        let physical_min = g.card.min.to_vec2() * scale * ppp;
+        assert!((physical_min.x - 412.8).abs() < 0.001);
+        assert!((physical_min.y - 613.6).abs() < 0.001);
+        assert!((g.card.width() * scale * ppp - 454.4).abs() < 0.001);
+        assert!((g.card.height() * scale * ppp - 96.8).abs() < 0.001);
+    }
+}
+#[test]
+fn hud_defaults_are_player_type_defaults_not_zero_thresholds() {
+    let d = hud_player_defaults();
+    assert_eq!((d.level, d.max_energy), (1, 30));
+    assert_eq!((d.energy, d.speed, d.energy_regen), (30., 150., 1.));
+    assert_eq!(
+        (
+            d.experience,
+            d.previous_level_experience,
+            d.next_level_experience
+        ),
+        (0., 0., 4.)
+    );
+}
+#[test]
+fn hud_third_ability_requires_entity_and_nested_presence() {
+    let mut e = proto::Entity::default();
+    e.ability_three = Some(Box::default());
+    assert!(hud_abilities(&e)[2].is_none());
+    e.set(proto::Entity::FIELD_ABILITY_THREE);
+    assert!(hud_abilities(&e)[2].is_none());
+    e.ability_three
+        .as_mut()
+        .unwrap()
+        .set(proto::Ability::FIELD_LEVEL);
+    assert!(hud_abilities(&e)[2].is_some()); // Explicit level zero is still present.
+    e.ability_one = Some(Box::default());
+    assert!(hud_abilities(&e)[0].is_none());
+    e.set(proto::Entity::FIELD_ABILITY_ONE);
+    assert!(hud_abilities(&e)[0].is_some());
+}
+#[test]
+fn hud_ability_enabled_states_match_cpp_upgrade_not_cast_predicate() {
+    let mut a = proto::Ability::default();
+    a.locked = true;
+    a.disabled = true;
+    a.energy_cost = 20.;
+    a.level = 2;
+    a.max_level = 5;
+    for f in [
+        proto::Ability::FIELD_LOCKED,
+        proto::Ability::FIELD_DISABLED,
+        proto::Ability::FIELD_ENERGY_COST,
+        proto::Ability::FIELD_LEVEL,
+        proto::Ability::FIELD_MAX_LEVEL,
+    ] {
+        a.set(f);
+    }
+    let slot = hud_slot(Some(&a), 0., 1);
+    assert!(slot.locked && slot.disabled && !slot.affordable && slot.upgradable);
+    assert!(!hud_slot(Some(&a), 100., 0).upgradable);
+    a.level = 5;
+    assert!(!hud_slot(Some(&a), 100., 3).upgradable);
+    a.max_level = 0;
+    assert_eq!(hud_slot(Some(&a), 100., 3).max_level, 5);
+    assert!(hud_slot(None, 100., 3).locked);
+    assert!(!hud_slot(None, 100., 3).upgradable);
+}
+#[test]
+fn hud_key_labels_use_primary_then_secondary_in_active_loadout() {
+    let mut c = Config::default();
+    assert_eq!(hud_key_hint(&c, 1), "1");
+    assert_eq!(hud_key_hint(&c, 18), "V");
+    c.loadout = 1;
+    c.bindings[1].get_mut("Upgrade Speed").unwrap().keys = [None, Some("ArrowLeft".into())];
+    assert_eq!(hud_key_hint(&c, 18), "Left");
+    c.bindings[1].get_mut("Upgrade Speed").unwrap().keys = [None, None];
+    assert_eq!(hud_key_hint(&c, 18), "");
+    for (binding, label) in [
+        ("Enter", "Return"),
+        ("Shift", "Left Shift"),
+        ("Semicolon", ";"),
+        ("Backslash", "\\"),
+    ] {
+        c.bindings[1].get_mut("Upgrade Speed").unwrap().keys = [Some(binding.into()), None];
+        assert_eq!(hud_key_hint(&c, 18), label);
+    }
+}
+#[test]
+fn hud_cooldown_wedge_starts_at_twelve_and_sweeps_clockwise() {
+    let mesh = hud_cooldown_mesh(egui::pos2(10., 20.), 23., 0.25);
+    let first = mesh.vertices[1].pos;
+    let last = mesh.vertices.last().unwrap().pos;
+    assert!((first.x - 10.).abs() < 0.0001 && (first.y + 3.).abs() < 0.0001);
+    assert!((last.x - 33.).abs() < 0.0001 && (last.y - 20.).abs() < 0.0001);
+    assert_eq!(mesh.vertices.len(), 16); // floor(48 * .25) + 2 segments + center + endpoint.
+    assert_eq!(mesh.indices.len(), 42);
+    assert!(
+        mesh.vertices
+            .iter()
+            .all(|v| v.color == hud_rgba(0, 0, 0, 150))
+    );
+}
+#[test]
+fn hud_tooltip_tokenization_matches_cpp_tiers_tags_and_punctuation() {
+    let tokens = hud_tokenize("Gain 3/4/5 (+spd). Cost 15.", 2);
+    assert_eq!(
+        tokens.iter().map(|(s, _)| s.as_str()).collect::<String>(),
+        "Gain 3/4/5 (+spd). Cost 15."
+    );
+    assert!(tokens.contains(&("4".into(), Color32::from_rgb(255, 214, 120))));
+    assert!(tokens.contains(&("3".into(), Color32::from_rgb(104, 156, 206))));
+    assert!(tokens.contains(&("(+spd)".into(), Color32::from_rgb(132, 200, 148))));
+    assert!(tokens.contains(&("15".into(), Color32::from_rgb(120, 200, 255))));
+    assert_eq!(tokens.last().unwrap(), &(".".into(), HUD_TEXT));
+    assert_eq!(hud_tokenize("雪 0.5 sec.", 0)[0], ("雪 ".into(), HUD_TEXT));
+}
+#[test]
+fn hud_description_expansion_matches_cpp_speed_regen_and_sentence_rules() {
+    assert_eq!(
+        hud_expand_description("Gain {{speed|60/90/120}} speed.", false),
+        "Gain 60/90/120 (+spd) speed."
+    );
+    assert_eq!(
+        hud_expand_description("Gain {{speed|60/90/120}} speed.", true),
+        "Gain 2/3/4 (+spd) speed."
+    );
+    assert_eq!(
+        hud_expand_description("Reduce speed by {{speed|150}} and regen by 5.", true),
+        "Reduce speed by 5 (-spd) and regen by 5 (-regen)."
+    );
+    assert_eq!(
+        hud_expand_description("Grant enemies 8 regen. Costs 15 energy.", false),
+        "Grant enemies 8 (+regen) regen. Costs 15 energy."
+    );
+    assert_eq!(
+        hud_expand_description("Move with {{speed|300}} speed.", false),
+        "Move with 300 (spd) speed."
+    );
+    // C++'s two-word regen heuristic also annotates this duration; parity
+    // preserves that behavior instead of making a new prose interpretation.
+    assert_eq!(
+        hud_expand_description("Gain 3 regen for 0.5 sec.", false),
+        "Gain 3 (+regen) regen for 0.5 (+regen) sec."
+    );
+    assert_eq!(
+        hud_expand_description("{{other|7}} {{8}} {{speed|oops}}", false),
+        "7 8 oops (spd)"
+    );
+}
+fn hud_test_populate(app: &mut App) {
+    let mut e = proto::Entity::default();
+    e.id = 7;
+    e.entity_type = proto::entity_type::PLAYER;
+    e.hero_type = 17;
+    e.upgrade_points = 3;
+    for f in [
+        proto::Entity::FIELD_ID,
+        proto::Entity::FIELD_ENTITY_TYPE,
+        proto::Entity::FIELD_HERO_TYPE,
+        proto::Entity::FIELD_UPGRADE_POINTS,
+        proto::Entity::FIELD_ABILITY_ONE,
+        proto::Entity::FIELD_ABILITY_TWO,
+        proto::Entity::FIELD_ABILITY_THREE,
+    ] {
+        e.set(f);
+    }
+    for ability in [&mut e.ability_one, &mut e.ability_two, &mut e.ability_three] {
+        let mut a = proto::Ability::default();
+        a.level = 2;
+        a.max_level = 5;
+        a.set(proto::Ability::FIELD_LEVEL);
+        a.set(proto::Ability::FIELD_MAX_LEVEL);
+        *ability = Some(Box::new(a));
+    }
+    let mut frame = proto::Frame {
+        has_self_id: true,
+        self_id: 7,
+        entities: vec![e],
+        ..Default::default()
+    };
+    app.session.world.apply(&mut frame);
+    app.phase = Phase::Playing;
+    app.config.game.insert("interface_scale".into(), 0.5.into());
+}
+fn hud_test_frame(
+    app: &mut App,
+    ctx: &egui::Context,
+    pointer: egui::Pos2,
+    pressed: Option<bool>,
+    shift: bool,
+) {
+    hud_test_button_frame(
+        app,
+        ctx,
+        pointer,
+        pressed,
+        shift,
+        egui::PointerButton::Primary,
+    );
+}
+fn hud_test_button_frame(
+    app: &mut App,
+    ctx: &egui::Context,
+    pointer: egui::Pos2,
+    pressed: Option<bool>,
+    shift: bool,
+    button: egui::PointerButton,
+) {
+    let mut events = vec![egui::Event::PointerMoved(pointer)];
+    if let Some(pressed) = pressed {
+        events.push(egui::Event::PointerButton {
+            pos: pointer,
+            button,
+            pressed,
+            modifiers: egui::Modifiers {
+                shift,
+                ..Default::default()
+            },
+        });
+    }
+    let mut output = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(hud_rect(0., 0., 1280., 720.)),
+            events,
+            ..Default::default()
+        },
+        |_| app.hud_hero_bar(ctx),
+    );
+    output.textures_delta.clear();
+}
+#[test]
+fn hud_actual_click_targets_queue_only_upgrade_keydowns_immediately() {
+    let (mut app, ctx, _dir) = synthetic_app();
+    hud_test_populate(&mut app);
+    // Reference uiScale .8, same as the production C++ offline capture.
+    let g = HudGeometry::new(egui::vec2(1600., 900.), 3);
+    for (rect, key) in [
+        (g.stat(0), 18),
+        (g.stat(1), 17),
+        (g.stat(2), 16),
+        (g.ability_hit(0), 13),
+        (g.ability_hit(1), 15),
+        (g.ability_hit(2), 14),
+    ] {
+        app.input = Input::default();
+        let p = egui::Pos2::ZERO + rect.center().to_vec2() * 0.8;
+        hud_test_frame(&mut app, &ctx, p, None, false);
+        hud_test_frame(&mut app, &ctx, p, None, false);
+        hud_test_frame(&mut app, &ctx, p, Some(true), false);
+        let mut pending = ClientPayload::default();
+        app.input.append(&mut pending);
+        assert_eq!(pending.keys.len(), 1, "target {key}");
+        assert_eq!(
+            (pending.keys[0].key_type, pending.keys[0].key_event),
+            (key, proto::key_event::KEY_DOWN)
+        );
+        let mut retry = ClientPayload::default();
+        app.input.append(&mut retry);
+        assert_eq!(retry.keys[0].key_type, key); // Rendering never finalizes an unaccepted send.
+        app.input.sent();
+        let mut sent = ClientPayload::default();
+        app.input.append(&mut sent);
+        assert!(sent.keys.is_empty());
+        hud_test_frame(&mut app, &ctx, p, Some(false), false);
+    }
+    flush_textures(&ctx);
+}
+#[test]
+fn hud_shift_click_keeps_same_upgrade_mapping_and_menu_blocks_upgrade() {
+    let (mut app, ctx, _dir) = synthetic_app();
+    hud_test_populate(&mut app);
+    let g = HudGeometry::new(egui::vec2(1600., 900.), 3);
+    let p = egui::Pos2::ZERO + g.ability_hit(1).center().to_vec2() * 0.8;
+    hud_test_frame(&mut app, &ctx, p, None, true);
+    hud_test_frame(&mut app, &ctx, p, None, true);
+    hud_test_frame(&mut app, &ctx, p, Some(true), true);
+    let mut payload = ClientPayload::default();
+    app.input.append(&mut payload);
+    assert_eq!(payload.keys.len(), 1);
+    assert_eq!(payload.keys[0].key_type, 15); // No cast, bulk-upgrade synthesis, or modifier rewrite.
+    hud_test_frame(&mut app, &ctx, p, Some(false), true);
+    app.input = Input::default();
+    app.settings_open = true;
+    hud_test_frame(&mut app, &ctx, p, Some(true), true);
+    let mut blocked = ClientPayload::default();
+    app.input.append(&mut blocked);
+    assert!(blocked.keys.is_empty());
+    hud_test_frame(&mut app, &ctx, p, Some(false), false);
+    app.settings_open = false;
+    app.session.world.entities[0].state.upgrade_points = 0;
+    hud_test_frame(&mut app, &ctx, p, Some(true), false);
+    let mut no_points = ClientPayload::default();
+    app.input.append(&mut no_points);
+    assert!(no_points.keys.is_empty()); // A non-upgradable ability is never a cast button.
+    flush_textures(&ctx);
+}

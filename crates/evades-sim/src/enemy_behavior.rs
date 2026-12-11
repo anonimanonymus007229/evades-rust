@@ -1,0 +1,598 @@
+//! Ravel-derived enemy behavior at a fixed 60 Hz. These are local simulation
+//! rules, not measured proof of parity with the current official server.
+use crate::{
+    enemy_motion::SimEntity,
+    proto::{effect_type, entity_type as e},
+};
+
+// Local-only wire types for Ravel enemies absent from the official schema.
+pub const LOCAL_BURNING: i32 = 10001;
+pub const LOCAL_STICKY_SNIPER: i32 = 10002;
+pub const LOCAL_STICKY_SHOT: i32 = 10003;
+pub const LOCAL_STICKY_TRAIL: i32 = 10004;
+#[derive(Clone, Copy, Debug)]
+pub struct Target {
+    pub position: [f32; 2],
+    pub detectable: bool,
+}
+#[derive(Clone, Copy, Debug)]
+pub struct Behavior {
+    pub kind: i32,
+    pub base_speed: f32,
+    pub base_radius: f32,
+    pub angle: f32,
+    age: u32,
+    sizing: f32,
+    growing: bool,
+    pause: u32,
+    turn: f32,
+    turn_sign: f32,
+    phase_speed: f32,
+    switch_disabled: bool,
+    phase: u32,
+}
+pub fn kind(name: &str) -> Option<i32> {
+    Some(match name {
+        "normal" => e::NORMAL_ENEMY,
+        "tree" => e::TREE_ENEMY,
+        "barrier" => e::BARRIER_ENEMY,
+        "experience_drain" => e::EXPERIENCE_DRAIN_ENEMY,
+        "poison_ghost" => e::POISON_GHOST_ENEMY,
+        "crumbling" => e::CRUMBLING_ENEMY,
+        "burning" => LOCAL_BURNING,
+        "sticky_sniper" => LOCAL_STICKY_SNIPER,
+        "gravity" => e::GRAVITY_ENEMY,
+        "repelling" => e::REPELLING_ENEMY,
+        "wall" => e::WALL_ENEMY,
+        "slowing" => e::SLOWING_ENEMY,
+        "draining" => e::DRAINING_ENEMY,
+        "homing" => e::HOMING_ENEMY,
+        "dasher" => e::DASHER_ENEMY,
+        "immune" => e::IMMUNE_ENEMY,
+        "freezing" => e::FREEZING_ENEMY,
+        "toxic" => e::TOXIC_ENEMY,
+        "sizing" => e::SIZING_ENEMY,
+        "turning" => e::TURNING_ENEMY,
+        "icicle" => e::ICICLE_ENEMY,
+        "spiral" => e::SPIRAL_ENEMY,
+        "wavy" => e::WAVY_ENEMY,
+        "zigzag" => e::ZIGZAG_ENEMY,
+        "zoning" => e::ZONING_ENEMY,
+        "oscillating" => e::OSCILLATING_ENEMY,
+        "liquid" => e::LIQUID_ENEMY,
+        "teleporting" => e::TELEPORTING_ENEMY,
+        "switch" => e::SWITCH_ENEMY,
+        "snowman" => e::SNOWMAN_ENEMY,
+        "sand" => e::SAND_ENEMY,
+        "pumpkin" => e::PUMPKIN_ENEMY,
+        "lunging" => e::LUNGING_ENEMY,
+        "corrosive" => e::CORROSIVE_ENEMY,
+        "disabling" => e::DISABLING_ENEMY,
+        "sniper" => e::SNIPER_ENEMY,
+        "ice_sniper" => e::ICE_SNIPER_ENEMY,
+        "poison_sniper" => e::POISON_SNIPER_ENEMY,
+        "speed_sniper" => e::SPEED_SNIPER_ENEMY,
+        "regen_sniper" => e::REGEN_SNIPER_ENEMY,
+        "corrosive_sniper" => e::CORROSIVE_SNIPER_ENEMY,
+        "radiating_bullets" => e::RADIATING_BULLETS_ENEMY,
+        _ => return None,
+    })
+}
+impl Behavior {
+    pub fn new(kind: i32, motion: SimEntity) -> Option<Self> {
+        if !matches!(
+            kind,
+            e::NORMAL_ENEMY
+                | e::TREE_ENEMY
+                | e::BARRIER_ENEMY
+                | e::EXPERIENCE_DRAIN_ENEMY
+                | e::POISON_GHOST_ENEMY
+                | e::CRUMBLING_ENEMY
+                | LOCAL_BURNING
+                | LOCAL_STICKY_SNIPER
+                | e::GRAVITY_ENEMY
+                | e::REPELLING_ENEMY
+                | e::WALL_ENEMY
+                | e::SLOWING_ENEMY
+                | e::DRAINING_ENEMY
+                | e::HOMING_ENEMY
+                | e::DASHER_ENEMY
+                | e::IMMUNE_ENEMY
+                | e::FREEZING_ENEMY
+                | e::TOXIC_ENEMY
+                | e::SIZING_ENEMY
+                | e::TURNING_ENEMY
+                | e::ICICLE_ENEMY
+                | e::SPIRAL_ENEMY
+                | e::WAVY_ENEMY
+                | e::ZIGZAG_ENEMY
+                | e::ZONING_ENEMY
+                | e::OSCILLATING_ENEMY
+                | e::LIQUID_ENEMY
+                | e::TELEPORTING_ENEMY
+                | e::SWITCH_ENEMY
+                | e::SNOWMAN_ENEMY
+                | e::SAND_ENEMY
+                | e::PUMPKIN_ENEMY
+                | e::LUNGING_ENEMY
+                | e::CORROSIVE_ENEMY
+                | e::DISABLING_ENEMY
+                | e::SNIPER_ENEMY
+                | e::ICE_SNIPER_ENEMY
+                | e::POISON_SNIPER_ENEMY
+                | e::SPEED_SNIPER_ENEMY
+                | e::REGEN_SNIPER_ENEMY
+                | e::CORROSIVE_SNIPER_ENEMY
+                | e::RADIATING_BULLETS_ENEMY
+        ) {
+            return None;
+        }
+        let base_speed = motion.vx.hypot(motion.vy);
+        Some(Self {
+            kind,
+            base_speed,
+            base_radius: motion.radius,
+            angle: motion.vy.atan2(motion.vx),
+            age: 0,
+            sizing: 1.,
+            growing: kind == e::SIZING_ENEMY,
+            pause: 0,
+            turn: if kind == e::TURNING_ENEMY {
+                base_speed * 2. / 150.
+            } else {
+                0.15
+            },
+            turn_sign: 1.,
+            phase_speed: base_speed,
+            switch_disabled: false,
+            phase: 0,
+        })
+    }
+    pub fn aura(self) -> Option<(i32, f32)> {
+        Some(match self.kind {
+            e::SLOWING_ENEMY => (effect_type::ENEMY_SLOWING_EFFECT, 150.),
+            e::BARRIER_ENEMY => (effect_type::ENEMY_BARRIER_EFFECT, 100.),
+            e::EXPERIENCE_DRAIN_ENEMY => (effect_type::ENEMY_EXPERIENCE_DRAIN_EFFECT, 150.),
+            e::GRAVITY_ENEMY => (effect_type::ENEMY_GRAVITY_EFFECT, 150.),
+            e::REPELLING_ENEMY => (effect_type::ENEMY_REPELLING_EFFECT, 150.),
+            e::DRAINING_ENEMY => (effect_type::ENEMY_DRAINING_EFFECT, 150.),
+            e::FREEZING_ENEMY => (effect_type::ENEMY_FREEZING_EFFECT, 100.),
+            e::TOXIC_ENEMY => (effect_type::ENEMY_TOXIC_EFFECT, 150.),
+            e::DISABLING_ENEMY => (effect_type::ENEMY_DISABLING_EFFECT, 150.),
+            _ => return None,
+        })
+    }
+    pub fn configure_spawn(&mut self, index: u64, count: u64, turn_speed: Option<f32>) {
+        self.switch_disabled = index >= count / 2;
+        self.turn_sign = if index % 2 == 0 { 1. } else { -1. };
+        if self.kind == e::SIZING_ENEMY {
+            self.growing = true;
+        }
+        if self.kind == e::TURNING_ENEMY {
+            self.turn = turn_speed.unwrap_or(self.base_speed * 2. / 150.);
+        }
+        if self.kind == e::WAVY_ENEMY {
+            self.angle = 0.;
+        }
+        if matches!(self.kind, e::ZONING_ENEMY | e::ZIGZAG_ENEMY) {
+            self.angle =
+                (self.angle / (std::f32::consts::FRAC_PI_2)).round() * std::f32::consts::FRAC_PI_2;
+        }
+    }
+    pub fn harmless(&self) -> bool {
+        self.kind == e::POISON_GHOST_ENEMY || (self.kind == e::SWITCH_ENEMY && self.switch_disabled)
+    }
+    pub fn immune(&self) -> bool {
+        matches!(
+            self.kind,
+            e::WALL_ENEMY | e::IMMUNE_ENEMY | e::BARRIER_ENEMY | e::POISON_GHOST_ENEMY
+        )
+    }
+    pub fn switch_time(&self) -> Option<f32> {
+        (self.kind == e::SWITCH_ENEMY).then_some((180 - self.age % 180) as f32 / 60.)
+    }
+    fn nearest(motion: &SimEntity, targets: &[Target], range: f32) -> Option<(f32, f32)> {
+        targets
+            .iter()
+            .filter(|t| t.detectable)
+            .filter_map(|t| {
+                let dx = t.position[0] - motion.x;
+                let dy = t.position[1] - motion.y;
+                let distance = dx.hypot(dy);
+                (distance < range).then_some((distance, dy.atan2(dx)))
+            })
+            .min_by(|a, b| a.0.total_cmp(&b.0))
+    }
+    fn velocity(&self, motion: &mut SimEntity, speed: f32) {
+        motion.vx = self.angle.cos() * speed;
+        motion.vy = self.angle.sin() * speed;
+    }
+    /// Called after wall reflection; retain its new direction during a pause.
+    pub fn reflected(&mut self, motion: &SimEntity, old_velocity: [f32; 2]) {
+        let hit = (old_velocity[0] * motion.vx < 0.) || (old_velocity[1] * motion.vy < 0.);
+        if !hit {
+            return;
+        }
+        self.angle = motion.vy.atan2(motion.vx);
+        match self.kind {
+            e::ICICLE_ENEMY => self.pause = 60,
+            e::SNOWMAN_ENEMY => {
+                self.pause = 90;
+                self.phase_speed = self.sizing;
+            }
+            e::SAND_ENEMY => self.sizing = 0.,
+            e::CRUMBLING_ENEMY if self.pause == 0 => self.pause = 181,
+            _ => {}
+        }
+    }
+    pub fn shots(&self, motion: &SimEntity, targets: &[Target]) -> Vec<Shot> {
+        let (kind, speed, radius, life) = match self.kind {
+            e::SNIPER_ENEMY => (e::SNIPER_PROJECTILE, 5., motion.radius / 2., 420),
+            LOCAL_STICKY_SNIPER => (LOCAL_STICKY_SHOT, 6., motion.radius / 1.5, 420),
+            e::TREE_ENEMY => {
+                if self.age % 264 != 0 {
+                    return Vec::new();
+                }
+                let n = 2 + self.age / 264 % 7;
+                return (0..n)
+                    .map(|i| Shot {
+                        kind: e::LEAF_PROJECTILE,
+                        position: [motion.x, motion.y],
+                        angle: i as f32 * std::f32::consts::TAU / n as f32,
+                        speed: 3.,
+                        radius: 12.,
+                        life: 120,
+                    })
+                    .collect();
+            }
+            e::CRUMBLING_ENEMY => {
+                if self.pause != 181 {
+                    return Vec::new();
+                }
+                return vec![Shot {
+                    kind: e::RESIDUE_ENEMY,
+                    position: [motion.x, motion.y],
+                    angle: (self.age as f32 * 2.3999631).rem_euclid(std::f32::consts::PI),
+                    speed: self.base_speed * 0.16,
+                    radius: self.base_radius * 0.4,
+                    life: 180,
+                }];
+            }
+            e::ICE_SNIPER_ENEMY => (e::ICE_SNIPER_PROJECTILE, 8., 10., 420),
+            e::POISON_SNIPER_ENEMY => (e::POISON_SNIPER_PROJECTILE, 8., 10., 420),
+            e::SPEED_SNIPER_ENEMY => (e::SPEED_SNIPER_PROJECTILE, 8., 10., 420),
+            e::REGEN_SNIPER_ENEMY => (e::REGEN_SNIPER_PROJECTILE, 8., 10., 420),
+            e::CORROSIVE_SNIPER_ENEMY => {
+                (e::CORROSIVE_SNIPER_PROJECTILE, 5., motion.radius / 2., 90)
+            }
+            e::RADIATING_BULLETS_ENEMY => {
+                if self.age % 240 != 0 {
+                    return Vec::new();
+                }
+                return (0..9)
+                    .map(|i| Shot {
+                        kind: e::RADIATING_BULLETS_PROJECTILE,
+                        position: [motion.x, motion.y],
+                        angle: i as f32 * std::f32::consts::FRAC_PI_4,
+                        speed: 4.,
+                        radius: 8.,
+                        life: 180,
+                    })
+                    .collect();
+            }
+            _ => return Vec::new(),
+        };
+        if self.age
+            % if self.kind == LOCAL_STICKY_SNIPER {
+                120
+            } else {
+                180
+            }
+            != 0
+        {
+            return Vec::new();
+        }
+        let Some((_, angle)) = Self::nearest(motion, targets, 600.) else {
+            return Vec::new();
+        };
+        vec![Shot {
+            kind,
+            position: [motion.x, motion.y],
+            angle,
+            speed,
+            radius,
+            life,
+        }]
+    }
+    /// Called before motion, after effects/target detection have been resolved.
+    /// Direction is retained during a zero-speed phase; collision reflection
+    /// feeds back through the base velocity on the next tick.
+    pub fn prepare(&mut self, motion: &mut SimEntity, targets: &[Target]) {
+        if motion.vx.hypot(motion.vy) > 1e-6
+            && !matches!(
+                self.kind,
+                e::PUMPKIN_ENEMY | e::LUNGING_ENEMY | e::WAVY_ENEMY | e::TREE_ENEMY
+            )
+        {
+            self.angle = motion.vy.atan2(motion.vx);
+        }
+        match self.kind {
+            e::TREE_ENEMY => {
+                let ms = self.age as f32 * 1000. / 60.;
+                let factor = if self.age % 264 >= 240 {
+                    (ms / 20.).sin()
+                } else {
+                    (ms / 200.).sin().max(0.)
+                };
+                self.velocity(motion, self.base_speed * factor);
+            }
+            e::CRUMBLING_ENEMY => {
+                self.pause = self.pause.saturating_sub(1);
+                let scale = if self.pause > 0 { 0.5 } else { 1. };
+                motion.radius = self.base_radius * scale;
+                self.velocity(motion, self.base_speed * scale);
+            }
+            e::HOMING_ENEMY => {
+                let nearest = targets
+                    .iter()
+                    .filter(|t| t.detectable)
+                    .filter_map(|t| {
+                        let dx = t.position[0] - motion.x;
+                        let dy = t.position[1] - motion.y;
+                        let distance = dx.hypot(dy);
+                        (distance < 200.).then_some((distance, dy.atan2(dx)))
+                    })
+                    .min_by(|a, b| a.0.total_cmp(&b.0));
+                if let Some((_, angle)) = nearest {
+                    let delta = (angle - self.angle).sin().atan2((angle - self.angle).cos());
+                    if delta.abs() >= 0.05 {
+                        self.angle += delta.signum() * 0.05 * (1000. / 60. / 30.);
+                    }
+                }
+                motion.vx = self.angle.cos() * self.base_speed;
+                motion.vy = self.angle.sin() * self.base_speed;
+            }
+            e::DASHER_ENEMY => {
+                let phase = self.age % 270;
+                let speed = if phase < 45 {
+                    self.base_speed * 0.2 * (1. - phase as f32 / 45.)
+                } else if phase < 225 {
+                    self.base_speed * (1. - (phase - 45) as f32 / 180.)
+                } else {
+                    0.
+                };
+                motion.vx = self.angle.cos() * speed;
+                motion.vy = self.angle.sin() * speed;
+            }
+            e::TURNING_ENEMY => {
+                self.angle += self.turn * (1000. / 60. / 30.);
+                motion.vx = self.angle.cos() * self.base_speed;
+                motion.vy = self.angle.sin() * self.base_speed;
+            }
+            e::SIZING_ENEMY => {
+                self.sizing += if self.growing { 0.02 } else { -0.02 };
+                if self.sizing >= 2.5 {
+                    self.growing = false;
+                }
+                if self.sizing <= 0.4 {
+                    self.growing = true;
+                }
+                motion.radius = self.base_radius * self.sizing;
+            }
+            e::ICICLE_ENEMY => {
+                let speed = if self.pause > 0 {
+                    self.pause -= 1;
+                    0.
+                } else {
+                    self.base_speed
+                };
+                self.velocity(motion, speed);
+            }
+            e::SPIRAL_ENEMY => {
+                if self.turn < 0.001 {
+                    self.growing = true;
+                } else if self.turn > 0.35 {
+                    self.growing = false;
+                }
+                let step = if self.turn < 0.05 { 0.0011 } else { 0.002 };
+                self.turn += if self.growing { step } else { -step };
+                self.angle += self.turn * 0.5 * self.turn_sign;
+                self.velocity(motion, self.base_speed);
+            }
+            e::WAVY_ENEMY => {
+                let interval = (192. / self.base_speed.max(0.001)).ceil() as u32;
+                if self.age > 0 && self.age % interval.max(1) == 0 {
+                    self.turn_sign = -self.turn_sign;
+                }
+                self.angle += (0.0175 * self.base_speed * 2. * 10000.).round() / 10000.
+                    * 0.5
+                    * self.turn_sign;
+                self.velocity(motion, self.base_speed);
+            }
+            e::LIQUID_ENEMY => {
+                self.velocity(
+                    motion,
+                    self.base_speed
+                        * if Self::nearest(motion, targets, 160.).is_some() {
+                            5.
+                        } else {
+                            1.
+                        },
+                );
+            }
+            e::SWITCH_ENEMY => {
+                if self.age > 0 && self.age % 180 == 0 {
+                    self.switch_disabled = !self.switch_disabled;
+                }
+            }
+            e::TELEPORTING_ENEMY => {
+                let interval = (84. / (self.base_speed * 2.).max(0.001)).ceil() as u32;
+                self.velocity(
+                    motion,
+                    if self.age > 0 && self.age % interval.max(1) == 0 {
+                        42.
+                    } else {
+                        0.
+                    },
+                );
+            }
+            e::SNOWMAN_ENEMY => {
+                let speed = if self.pause > 0 {
+                    self.sizing =
+                        (self.phase_speed * ((self.pause as f32 / 90.) * 2. - 1.)).max(1.);
+                    self.pause -= 1;
+                    0.
+                } else {
+                    self.sizing = (self.sizing + 0.025).min(3.);
+                    self.base_speed
+                };
+                motion.radius = self.base_radius * self.sizing;
+                self.velocity(motion, speed);
+            }
+            e::SAND_ENEMY => {
+                self.sizing = (self.sizing + 1. / 60.).min(3.);
+                self.velocity(motion, self.base_speed * self.sizing);
+            }
+            e::OSCILLATING_ENEMY | e::ZIGZAG_ENEMY | e::ZONING_ENEMY => {
+                let zigzag = self.kind == e::ZIGZAG_ENEMY;
+                let interval = if zigzag { 30 } else { 60 };
+                let phase = self.age % interval;
+                let maximum = self.base_speed * if zigzag { 1.5 } else { 1.4 };
+                if phase == 0 && self.age > 0 {
+                    let turn = if self.kind == e::OSCILLATING_ENEMY {
+                        std::f32::consts::PI
+                    } else {
+                        std::f32::consts::FRAC_PI_2 * self.turn_sign
+                    };
+                    self.angle += turn;
+                    if zigzag {
+                        self.turn_sign = -self.turn_sign;
+                    }
+                }
+                self.velocity(motion, self.phase_speed);
+                let delta = maximum / if zigzag { 14. } else { 28. };
+                self.phase_speed = (self.phase_speed
+                    + if phase < interval / 2 { delta } else { -delta })
+                .clamp(0., maximum);
+            }
+            e::PUMPKIN_ENEMY => {
+                let nearest = Self::nearest(motion, targets, 240.);
+                match self.phase {
+                    0 => {
+                        self.velocity(motion, 0.);
+                        if let Some((_, a)) = nearest {
+                            self.angle = a;
+                            self.phase = 1;
+                            self.pause = 60;
+                        }
+                    }
+                    1 => {
+                        if let Some((_, a)) = nearest {
+                            self.angle = a;
+                        }
+                        // Deterministic shaking replaces the reference's Math.random.
+                        let shake = (self.age as f32 * 2.3999631).sin_cos();
+                        motion.vx = shake.1 * 2.;
+                        motion.vy = shake.0 * 2.;
+                        self.pause = self.pause.saturating_sub(1);
+                        if self.pause == 0 {
+                            self.phase = 2;
+                            self.pause = 120;
+                        }
+                    }
+                    _ => {
+                        self.velocity(motion, self.base_speed);
+                        self.pause = self.pause.saturating_sub(1);
+                        if self.pause == 0 {
+                            self.phase = 0;
+                        }
+                    }
+                }
+            }
+            e::LUNGING_ENEMY => match self.phase {
+                0 => {
+                    self.velocity(motion, 0.);
+                    if let Some((_, a)) = Self::nearest(motion, targets, 250.) {
+                        self.angle = a;
+                        self.pause += 1;
+                        if self.pause >= 90 {
+                            self.phase = 1;
+                            self.pause = 120;
+                        }
+                    } else {
+                        self.pause = self.pause.saturating_sub(1);
+                    }
+                }
+                1 => {
+                    self.velocity(motion, self.base_speed * self.pause as f32 / 120.);
+                    self.pause = self.pause.saturating_sub(1);
+                    if self.pause == 0 {
+                        self.phase = 2;
+                        self.pause = 30;
+                    }
+                }
+                _ => {
+                    self.velocity(motion, 0.);
+                    self.pause = self.pause.saturating_sub(1);
+                    if self.pause == 0 {
+                        self.phase = 0;
+                    }
+                }
+            },
+            _ => {}
+        }
+        self.age = self.age.wrapping_add(1);
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Shot {
+    pub kind: i32,
+    pub position: [f32; 2],
+    pub angle: f32,
+    pub speed: f32,
+    pub radius: f32,
+    pub life: u32,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn homing_ignores_undetectable_target_and_turns_toward_visible_one() {
+        let mut motion = SimEntity::new(100., 100., 1., 0., 15., e::HOMING_ENEMY);
+        let mut behavior = Behavior::new(e::HOMING_ENEMY, motion).unwrap();
+        behavior.prepare(
+            &mut motion,
+            &[Target {
+                position: [100., 150.],
+                detectable: false,
+            }],
+        );
+        assert_eq!(motion.vy, 0.);
+        behavior.prepare(
+            &mut motion,
+            &[Target {
+                position: [100., 150.],
+                detectable: true,
+            }],
+        );
+        assert!(motion.vy > 0.);
+        assert!((motion.vx.hypot(motion.vy) - 1.).abs() < 1e-6);
+    }
+    #[test]
+    fn dasher_has_preparation_dash_and_rest() {
+        let mut motion = SimEntity::new(100., 100., 5., 0., 15., e::DASHER_ENEMY);
+        let mut behavior = Behavior::new(e::DASHER_ENEMY, motion).unwrap();
+        behavior.prepare(&mut motion, &[]);
+        assert_eq!(motion.vx, 1.);
+        for _ in 0..45 {
+            behavior.prepare(&mut motion, &[]);
+        }
+        assert_eq!(motion.vx, 5.);
+        for _ in 0..180 {
+            behavior.prepare(&mut motion, &[]);
+        }
+        assert_eq!(motion.vx, 0.);
+    }
+}

@@ -1,0 +1,56 @@
+[package]
+name = "evades-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+
+[workspace]
+members = ["crates/evades-proto", "crates/evades-assets", "crates/evades-platform", "crates/evades-sim", "crates/evades-server"]
+default-members = [".", "crates/evades-proto", "crates/evades-assets", "crates/evades-platform", "crates/evades-sim", "crates/evades-server"]
+resolver = "3"
+
+[dependencies]
+evades-proto = { path = "crates/evades-proto" }
+evades-assets = { path = "crates/evades-assets" }
+evades-platform = { path = "crates/evades-platform" }
+evades-sim = { path = "crates/evades-sim" }
+eframe = { version = "0.38", default-features = false, features = ["clipboard", "default_fonts", "glow", "x11", "wayland"] }
+winit = "0.30.13"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+crossbeam-channel = "0.5"
+gilrs = "0.11"
+reqwest = { version = "=0.12.28", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+tungstenite = { version = "=0.28.0", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"] }
+rustls = { version = "=0.23.45", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "=1.0.12"
+httpdate = "=1.0.3"
+sha2 = "0.10.8"
+
+[dev-dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+tempfile = "3.14"
+
+[build-dependencies]
+winresource = { version = "0.1.34", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["wgpu_no_default_features"] }
+# The client uses WGPU only for Vulkan; OpenGL is provided by Glow.
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "vulkan", "wgsl"] }
+windows-sys = { version = "0.61", features = ["Win32_Security_Cryptography", "Win32_System_Memory", "Win32_Foundation", "Win32_Storage_FileSystem", "Win32_UI_WindowsAndMessaging"] }
+
+[target.'cfg(not(windows))'.dependencies]
+eframe = { version = "0.38", default-features = false, features = ["wgpu"] }
+
+[profile.release]
+lto = false
+codegen-units = 16
+incremental = true
+panic = "abort"
+strip = "debuginfo"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

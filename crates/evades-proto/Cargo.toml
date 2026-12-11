@@ -1,0 +1,13 @@
+[package]
+name = "evades-proto"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+
+[dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
