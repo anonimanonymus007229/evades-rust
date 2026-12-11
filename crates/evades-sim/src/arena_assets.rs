@@ -1,5 +1,5 @@
 //! Static legacy-protocol entities imported from authored and historical maps.
-//! Special item spawners are deliberately rejected until their gameplay exists.
+//! Item spawners use the same map coordinates as static assets.
 use crate::{
     movement::MovementRect,
     proto::{Entity, entity_type, texture_type},
@@ -100,6 +100,44 @@ pub(crate) fn decode(
             }
             .into();
             e.set(Entity::FIELD_IMAGE_NAME);
+            None
+        }
+        "ImageBackgroundAsset" => {
+            e.entity_type = entity_type::IMAGE_BACKGROUND;
+            e.image_name = properties["texture_name"]
+                .as_str()
+                .ok_or("missing background texture")?
+                .into();
+            e.set(Entity::FIELD_IMAGE_NAME);
+            None
+        }
+        "FlashlightSpawnerAsset" | "CrystalSpawnerAsset" | "AmuletSpawnerAsset" => {
+            e.entity_type = match kind {
+                "FlashlightSpawnerAsset" => entity_type::FLASHLIGHT_ITEM,
+                "CrystalSpawnerAsset" => entity_type::CRYSTAL_ITEM,
+                _ => entity_type::AMULET_ITEM,
+            };
+            e.x += 16.;
+            e.y += if kind == "FlashlightSpawnerAsset" {
+                8.
+            } else {
+                16.
+            };
+            e.radius = 16.;
+            e.width = 32.;
+            e.height = if kind == "FlashlightSpawnerAsset" {
+                16.
+            } else {
+                32.
+            };
+            e.image_name = match kind {
+                "FlashlightSpawnerAsset" => "flashlight_item",
+                "CrystalSpawnerAsset" => "crystal_item",
+                _ => "amulet_item",
+            }
+            .into();
+            e.set(Entity::FIELD_IMAGE_NAME);
+            e.set(Entity::FIELD_RADIUS);
             None
         }
         "LightRegionAsset" | "light_region" => {

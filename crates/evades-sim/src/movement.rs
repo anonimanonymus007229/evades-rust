@@ -541,16 +541,7 @@ impl<'a> MovementPhysics<'a> {
             );
             let travel = offset.max(0.0) * e.speed.max(0.0) as f64 / self.world.tick_rate as f64;
             let distance = (x - e.x as f64).hypot(y - e.y as f64);
-            if ghost
-                && (!self.authoritative
-                    || matches!(
-                        e.entity_type,
-                        entity_type::WIND_GHOST_ENEMY
-                            | entity_type::WIND_SNIPER_PROJECTILE
-                            | entity_type::ROBO_SCANNER_WIND_SNIPER_PROJECTILE
-                    ))
-                && distance < self.radius + enemy_radius + travel
-            {
+            if ghost && !self.authoritative && distance < self.radius + enemy_radius + travel {
                 return false;
             }
             for f in &e.effects {

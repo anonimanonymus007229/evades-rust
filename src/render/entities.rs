@@ -26,6 +26,49 @@ impl Scene {
         time: f64,
     ) {
         let s = &e.state;
+        // Local compound crystal shapes have explicit flattened geometry.
+        // Do not interpret the official server's unverified point packing.
+        if s.image_name == "local_crystal_wall" {
+            for n in s.crystal_wall_nodes.chunks_exact(4).take(20) {
+                if n.iter().all(|x| x.is_finite()) {
+                    let center = egui::pos2(s.x + n[0], s.y + n[1]);
+                    if cam.visible_circle(center, n[2].max(0.)) {
+                        circle(
+                            p,
+                            cam,
+                            center,
+                            n[2],
+                            if n[3] > 0. {
+                                Color32::from_rgb(147, 147, 147)
+                            } else {
+                                Color32::from_rgba_unmultiplied(147, 147, 147, 110)
+                            },
+                        );
+                        ring(p, cam, center, n[2], 2., Color32::from_rgb(88, 78, 106));
+                    }
+                }
+            }
+            return;
+        }
+        if s.image_name == "local_crystal_beam" {
+            let points: Vec<_> = s
+                .beam_points
+                .chunks_exact(2)
+                .take(512)
+                .filter(|p| p.iter().all(|x| x.is_finite()))
+                .map(|p| cam.screen(egui::pos2(p[0], p[1])))
+                .collect();
+            let width = s.beam_thickness.max(0.) * 2. * cam.scale;
+            if points.len() > 1 && width.is_finite() && width > 0. {
+                let color = if s.is_harmless {
+                    Color32::from_rgba_unmultiplied(192, 41, 122, 100)
+                } else {
+                    Color32::from_rgb(192, 41, 122)
+                };
+                p.add(egui::Shape::line(points, Stroke::new(width, color)));
+            }
+            return;
+        }
         let v = visual(cat, s.entity_type);
         let pos = world.entity_pos(e, config.interpolate);
         let center = egui::pos2(pos[0], pos[1]);

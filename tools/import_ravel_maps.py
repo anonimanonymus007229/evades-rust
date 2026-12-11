@@ -71,6 +71,9 @@ def resolve(region):
         ay = coordinate(area["y"], last_area, base_y)
         right = bottom = 0
         for zone in area["zones"]:
+            # A historical Elongating Escalators zone has spawns but no type.
+            if "type" not in zone and zone.get("spawner"):
+                zone["type"] = "active"
             # Ravel's last_right/bottom are absolute; last_x/y are local.
             relative = dict(last, right=last["right"]-ax, bottom=last["bottom"]-ay)
             x = coordinate(zone["x"], relative)

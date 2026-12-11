@@ -2,6 +2,7 @@
 pub use evades_proto as proto;
 pub mod abilities;
 mod arena_assets;
+mod crystal;
 pub mod definitions;
 pub mod enemy_behavior;
 pub mod enemy_motion;
@@ -15,3 +16,7 @@ pub mod replication;
 pub mod scenario;
 pub mod simulation;
 pub mod world;
+
+mod advanced_sniper;
+
+mod boss;

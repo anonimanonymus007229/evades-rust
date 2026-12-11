@@ -700,10 +700,27 @@ impl RegionSimulation {
             let eligible = |zi: usize| {
                 let requirements = &region.areas[index.1].zones[zi].properties["requirements"];
                 requirements.as_array().is_none_or(|rs| {
-                    rs.iter().all(|r| {
-                        r.as_str() == Some("void_locked")
-                            && region.properties["void_realm"].as_bool() == Some(true)
-                            && !exiled
+                    rs.iter().all(|r| match r.as_str() {
+                        Some("void_locked") => {
+                            region.properties["void_realm"].as_bool() == Some(true) && !exiled
+                        }
+                        Some("crystal") => player.crystal,
+                        Some("amulet") => player.ghost,
+                        Some("mystery_keycard") => {
+                            let bits = arena.players[&id].defeated_bosses;
+                            if region.name == "Cyber Castle Hard" {
+                                bits & 0x7e0 == 0x7e0
+                            } else {
+                                bits & 0xf == 0xf
+                            }
+                        }
+                        Some(req)
+                            if crate::boss::gate(req, arena.players[&id].defeated_bosses)
+                                .is_some() =>
+                        {
+                            crate::boss::gate(req, arena.players[&id].defeated_bosses).unwrap()
+                        }
+                        _ => false,
                     })
                 })
             };

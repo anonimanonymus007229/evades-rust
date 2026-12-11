@@ -10,6 +10,7 @@ pub const LOCAL_BURNING: i32 = 10001;
 pub const LOCAL_STICKY_SNIPER: i32 = 10002;
 pub const LOCAL_STICKY_SHOT: i32 = 10003;
 pub const LOCAL_STICKY_TRAIL: i32 = 10004;
+pub const LOCAL_FAKE_PUMPKIN: i32 = 10005;
 #[derive(Clone, Copy, Debug)]
 pub struct Target {
     pub position: [f32; 2],
@@ -57,9 +58,65 @@ pub struct Behavior {
     burst_left: u8,
     burst_delay: u8,
     jitter_rng: u32,
+    drip_phase: u8,
+    drip_remaining: u32,
+    drip_duration: u32,
+    mutating_idle: bool,
+    mutating_ms: f32,
+    pub(crate) ignore_invulnerability: bool,
+    special_phase: u32,
+    special_timer: f32,
+    special_duration: u32,
+    thunder_center: [f32; 2],
 }
 pub fn kind(name: &str) -> Option<i32> {
     Some(match name {
+        "thunderbolt" => e::THUNDERBOLT_ENEMY,
+        "static" => e::STATIC_ENEMY,
+        "electrical" => e::ELECTRICAL_ENEMY,
+        "network_error" => e::NETWORK_ERROR_ENEMY,
+        "aibot" => e::AIBOT_ENEMY,
+        "wabot" => e::WABOT_ENEMY,
+        "eabot" => e::EABOT_ENEMY,
+        "fibot" => e::FIBOT_ENEMY,
+        "cybot" => e::CYBOT_ENEMY,
+        "icbot" => e::ICBOT_ENEMY,
+        "elbot" => e::ELBOT_ENEMY,
+        "plbot" => e::PLBOT_ENEMY,
+        "mebot" => e::MEBOT_ENEMY,
+        "libot" => e::LIBOT_ENEMY,
+        "dabot" => e::DABOT_ENEMY,
+        "ring_sniper" => e::RING_SNIPER_ENEMY,
+
+        "penny" => e::PENNY_ENEMY,
+        "penny_switch" => e::PENNY_SWITCH_ENEMY,
+        "confectioner" => e::CONFECTIONER_ENEMY,
+        "confectioner_switch" => e::CONFECTIONER_SWITCH_ENEMY,
+        "slasher" => e::SLASHER_ENEMY,
+        "lotus_flower" => e::LOTUS_FLOWER_ENEMY,
+        "stalactite" => e::STALACTITE_ENEMY,
+        "sparking" => e::SPARKING_ENEMY,
+        "enforcing" => e::ENFORCING_ENEMY,
+        "summoner" => e::SUMMONER_ENEMY,
+        "cycling" => e::CYCLING_ENEMY,
+
+        "dripping" => e::DRIPPING_ENEMY,
+        "fake_pumpkin" => LOCAL_FAKE_PUMPKIN,
+        "infectious" => e::INFECTIOUS_ENEMY,
+        "mutating" => e::MUTATING_ENEMY,
+        "crystal_wall" => e::CRYSTAL_WALL_ENEMY,
+        "crystal_giant" => e::CRYSTAL_GIANT_ENEMY,
+        "crystal_ghost" => e::CRYSTAL_GHOST_ENEMY,
+        "lead_sniper" => e::LEAD_SNIPER_ENEMY,
+        "force_sniper_a" => e::FORCE_SNIPER_A_ENEMY,
+        "force_sniper_b" => e::FORCE_SNIPER_B_ENEMY,
+        "ninja_star_sniper" => e::NINJA_STAR_SNIPER_ENEMY,
+        "prediction_sniper" => e::PREDICTION_SNIPER_ENEMY,
+        "trisniper" => e::TRISNIPER_ENEMY,
+        "multisniper" => e::MULTISNIPER_ENEMY,
+        "wind_sniper" => e::WIND_SNIPER_ENEMY,
+        "wind" | "wind_ghost" => e::WIND_GHOST_ENEMY,
+        "blocking" => e::BLOCKING_ENEMY,
         "star" => e::STAR_ENEMY,
         "sandrock" => e::SANDROCK_ENEMY,
         "mist" => e::MIST_ENEMY,
@@ -154,6 +211,51 @@ impl Behavior {
         if !matches!(
             kind,
             e::NORMAL_ENEMY
+                | e::THUNDERBOLT_ENEMY
+                | e::STATIC_ENEMY
+                | e::ELECTRICAL_ENEMY
+                | e::NETWORK_ERROR_ENEMY
+                | e::AIBOT_ENEMY
+                | e::WABOT_ENEMY
+                | e::EABOT_ENEMY
+                | e::FIBOT_ENEMY
+                | e::CYBOT_ENEMY
+                | e::ICBOT_ENEMY
+                | e::ELBOT_ENEMY
+                | e::PLBOT_ENEMY
+                | e::MEBOT_ENEMY
+                | e::LIBOT_ENEMY
+                | e::DABOT_ENEMY
+                | e::RING_SNIPER_ENEMY
+                | e::CYBOT_RING_PROJECTILE
+                | e::PENNY_ENEMY
+                | e::PENNY_SWITCH_ENEMY
+                | e::CONFECTIONER_ENEMY
+                | e::CONFECTIONER_SWITCH_ENEMY
+                | e::SLASHER_ENEMY
+                | e::LOTUS_FLOWER_ENEMY
+                | e::STALACTITE_ENEMY
+                | e::SPARKING_ENEMY
+                | e::ENFORCING_ENEMY
+                | e::SUMMONER_ENEMY
+                | e::CYCLING_ENEMY
+                | e::BLOCKING_ENEMY
+                | e::WIND_GHOST_ENEMY
+                | e::WIND_SNIPER_ENEMY
+                | e::MULTISNIPER_ENEMY
+                | e::TRISNIPER_ENEMY
+                | e::PREDICTION_SNIPER_ENEMY
+                | e::NINJA_STAR_SNIPER_ENEMY
+                | e::FORCE_SNIPER_B_ENEMY
+                | e::FORCE_SNIPER_A_ENEMY
+                | e::LEAD_SNIPER_ENEMY
+                | e::CRYSTAL_GHOST_ENEMY
+                | e::CRYSTAL_GIANT_ENEMY
+                | e::CRYSTAL_WALL_ENEMY
+                | e::MUTATING_ENEMY
+                | e::INFECTIOUS_ENEMY
+                | LOCAL_FAKE_PUMPKIN
+                | e::DRIPPING_ENEMY
                 | e::VOID_SNIPER_ENEMY
                 | e::VOID_SWARM_ENEMY
                 | e::VOID_DRAIN_ENEMY
@@ -292,10 +394,21 @@ impl Behavior {
             burst_left: 0,
             burst_delay: 0,
             jitter_rng: 1,
+            drip_phase: 0,
+            drip_remaining: 1,
+            drip_duration: 60,
+            mutating_idle: true,
+            mutating_ms: 650.,
+            ignore_invulnerability: false,
+            special_phase: 0,
+            special_timer: 0.,
+            special_duration: 90,
+            thunder_center: [motion.x, motion.y],
         })
     }
     pub fn aura(self) -> Option<(i32, f32)> {
         let (kind, radius) = match self.kind {
+            e::BLOCKING_ENEMY => (effect_type::ENEMY_BLOCKING_EFFECT, 150.),
             e::VOID_DRAIN_ENEMY => (effect_type::ENEMY_VOID_DRAIN_EFFECT, 150.),
             e::RADAR_ENEMY => (effect_type::ENEMY_RADAR_EFFECT, 150.),
             e::QUICKSAND_ENEMY => (effect_type::ENEMY_QUICKSAND_EFFECT, 150.),
@@ -402,6 +515,37 @@ impl Behavior {
             }
             self.jitter_rng = (random * u32::MAX as f32) as u32 | 1;
         }
+        if self.kind == e::DRIPPING_ENEMY {
+            self.jitter_rng = (random * u32::MAX as f32) as u32 | 1;
+            self.drip_remaining = (random * 180.).ceil() as u32;
+        }
+        match self.kind {
+            e::THUNDERBOLT_ENEMY => {
+                self.special_timer = 3000.;
+                self.jitter_rng = (random * u32::MAX as f32) as u32 | 1;
+            }
+            e::CONFECTIONER_ENEMY | e::CONFECTIONER_SWITCH_ENEMY => {
+                self.shot_remaining = 1. + random * 2999.
+            }
+            e::SLASHER_ENEMY => {
+                self.shot_interval = spawn["recharge"].as_f64().unwrap_or(3000.) as f32;
+                self.void_home_range = spawn["slash_radius"].as_f64().unwrap_or(200.) as f32;
+                self.special_timer = 1500.;
+            }
+            e::STALACTITE_ENEMY => {
+                self.special_duration =
+                    (spawn["projectile_duration"].as_f64().unwrap_or(1500.) * 0.06).ceil() as u32;
+                self.jitter_rng = (random * u32::MAX as f32) as u32 | 1;
+            }
+            e::ENFORCING_ENEMY => {
+                self.shot_interval = spawn["release_interval"].as_f64().unwrap_or(1500.) as f32;
+                self.shot_remaining = spawn["release_time"].as_f64().unwrap_or(0.) as f32;
+                self.orbit_angle = 0.;
+            }
+            e::SPARKING_ENEMY => self.shot_remaining = 0.,
+            _ => {}
+        }
+        self.ignore_invulnerability = spawn["ignore_invulnerability"].as_bool().unwrap_or(false);
         Ok(())
     }
     pub fn set_aura_radius(&mut self, radius: f32) {
@@ -465,7 +609,8 @@ impl Behavior {
     fn ghost(&self) -> bool {
         matches!(
             self.kind,
-            e::POISON_GHOST_ENEMY
+            e::WIND_GHOST_ENEMY
+                | e::POISON_GHOST_ENEMY
                 | e::GRAVITY_GHOST_ENEMY
                 | e::REPELLING_GHOST_ENEMY
                 | e::ICE_GHOST_ENEMY
@@ -488,6 +633,8 @@ impl Behavior {
         matches!(
             self.kind,
             e::SWITCH_ENEMY
+                | e::PENNY_SWITCH_ENEMY
+                | e::CONFECTIONER_SWITCH_ENEMY
                 | e::WAVY_SWITCH_ENEMY
                 | e::SPIRAL_SWITCH_ENEMY
                 | e::HOMING_SWITCH_ENEMY
@@ -499,12 +646,18 @@ impl Behavior {
     pub fn alpha(&self) -> Option<f32> {
         matches!(
             self.kind,
-            e::MIST_ENEMY | e::PHANTOM_ENEMY | e::GLOWY_ENEMY | e::FIREFLY_ENEMY
+            e::MIST_ENEMY
+                | e::PHANTOM_ENEMY
+                | e::GLOWY_ENEMY
+                | e::FIREFLY_ENEMY
+                | e::DRIPPING_ENEMY
         )
         .then_some(self.brightness.clamp(0., 1.))
     }
     fn motion_kind(&self) -> i32 {
         match self.kind {
+            e::PENNY_SWITCH_ENEMY => e::PENNY_ENEMY,
+            e::CONFECTIONER_SWITCH_ENEMY => e::CONFECTIONER_ENEMY,
             e::WAVY_SWITCH_ENEMY => e::WAVY_ENEMY,
             e::SPIRAL_SWITCH_ENEMY => e::SPIRAL_ENEMY,
             e::HOMING_SWITCH_ENEMY => e::HOMING_ENEMY,
@@ -515,17 +668,36 @@ impl Behavior {
         }
     }
     pub fn harmless(&self) -> bool {
-        self.kind == e::CACTUS_ENEMY
+        matches!(self.kind, e::STATIC_ENEMY | e::NETWORK_ERROR_ENEMY)
+            || (self.kind == e::THUNDERBOLT_ENEMY && self.special_phase == 0)
+            || self.kind == e::SUMMONER_ENEMY
+            || (self.kind == e::LOTUS_FLOWER_ENEMY && self.special_phase == 0)
+            || self.kind == e::CACTUS_ENEMY
+            || self.kind == LOCAL_FAKE_PUMPKIN
+            || self.kind == e::CRYSTAL_WALL_ENEMY
+            || self.kind == e::CRYSTAL_GHOST_ENEMY
+            || (self.kind == e::MUTATING_ENEMY && self.mutating_idle && self.mutating_ms >= 650.)
+            || (self.kind == e::DRIPPING_ENEMY && self.drip_phase == 0)
             || self.ghost()
             || (self.is_switch() && self.switch_disabled)
             || (self.kind == e::GRASS_ENEMY && self.grass_idle)
     }
     pub fn immune(&self) -> bool {
-        self.ghost()
+        (self.kind == e::THUNDERBOLT_ENEMY && self.special_phase == 0)
+            || self.ghost()
             || self.frost.is_some_and(|f| f.immune)
             || matches!(
                 self.kind,
-                e::WALL_ENEMY
+                LOCAL_FAKE_PUMPKIN
+                    | e::STATIC_ENEMY
+                    | e::ELECTRICAL_ENEMY
+                    | e::NETWORK_ERROR_ENEMY
+                    | e::SUMMONER_ENEMY
+                    | e::STALACTITE_ENEMY
+                    | e::MUTATING_ENEMY
+                    | e::CRYSTAL_WALL_ENEMY
+                    | e::CRYSTAL_GHOST_ENEMY
+                    | e::WALL_ENEMY
                     | e::IMMUNE_ENEMY
                     | e::BARRIER_ENEMY
                     | e::SEEDLING_ENEMY
@@ -563,6 +735,15 @@ impl Behavior {
         }
         self.angle = motion.vy.atan2(motion.vx);
         match self.kind {
+            e::STALACTITE_ENEMY => {
+                self.angle = old_velocity[1].atan2(old_velocity[0]) + std::f32::consts::PI;
+                self.pause = 30;
+                self.special_phase = 1;
+            }
+            e::LOTUS_FLOWER_ENEMY => {
+                self.special_phase = 0;
+                self.pause = 0;
+            }
             e::SANDROCK_ENEMY => self.ramp_speed = self.base_speed,
             e::CHARGING_ENEMY => {
                 self.ramp_speed = 0.;
@@ -594,6 +775,74 @@ impl Behavior {
     pub fn shots(&mut self, motion: &SimEntity, targets: &[Target]) -> Vec<Shot> {
         if let Some(frost) = &mut self.frost {
             return frost.tick([motion.x, motion.y]);
+        }
+        if self.kind == e::STALACTITE_ENEMY && self.special_phase == 1 && self.pause == 0 {
+            self.special_phase = 0;
+            let a = self.angle + (self.jitter() * 2. - 1.) * 2. * std::f32::consts::PI / 7.;
+            return vec![Shot {
+                kind: e::STALACTITE_ENEMY_PROJECTILE,
+                position: [motion.x, motion.y],
+                angle: a,
+                speed: 1.75,
+                radius: motion.radius / 2.,
+                life: self.special_duration,
+            }];
+        }
+        if matches!(
+            self.kind,
+            e::CONFECTIONER_ENEMY
+                | e::CONFECTIONER_SWITCH_ENEMY
+                | e::ENFORCING_ENEMY
+                | e::SPARKING_ENEMY
+        ) {
+            self.shot_remaining -= 1000. / 60.;
+            if self.shot_remaining > 0. {
+                return vec![];
+            }
+            let position = [motion.x, motion.y];
+            return match self.kind {
+                e::CONFECTIONER_ENEMY | e::CONFECTIONER_SWITCH_ENEMY => {
+                    self.shot_remaining = 3000.;
+                    vec![Shot {
+                        kind: e::SOUR_CANDY_ITEM,
+                        position,
+                        angle: 0.,
+                        speed: 0.,
+                        radius: 13.,
+                        life: 180,
+                    }]
+                }
+                e::ENFORCING_ENEMY => {
+                    self.shot_remaining = self.shot_interval;
+                    let angle = self.orbit_angle;
+                    self.orbit_angle += std::f32::consts::FRAC_PI_4;
+                    (0..4)
+                        .map(|i| Shot {
+                            kind: e::ENFORCING_PROJECTILE,
+                            position,
+                            angle: angle + i as f32 * std::f32::consts::FRAC_PI_2,
+                            speed: 4.,
+                            radius: 10.,
+                            life: 138,
+                        })
+                        .collect()
+                }
+                _ => {
+                    self.shot_remaining = 400.;
+                    let speed = (self.base_speed * 0.7).max(1. / 60.);
+                    [4., 6.]
+                        .into_iter()
+                        .map(|a| Shot {
+                            kind: e::SPARKING_ENEMY_PROJECTILE,
+                            position,
+                            angle: self.angle + a * std::f32::consts::PI / 5.,
+                            speed,
+                            radius: (motion.radius / 3.).floor().max(3.),
+                            life: (55. / speed).ceil() as u32,
+                        })
+                        .collect()
+                }
+            };
         }
         if matches!(self.kind, e::VOID_SWARM_ENEMY | e::VOID_SNIPER_ENEMY) {
             let swarm = self.kind == e::VOID_SWARM_ENEMY;
@@ -782,6 +1031,52 @@ impl Behavior {
     /// Called before motion, after effects/target detection have been resolved.
     /// Direction is retained during a zero-speed phase; collision reflection
     /// feeds back through the base velocity on the next tick.
+    pub(crate) fn drip_step(&mut self, motion: &mut SimEntity, b: crate::enemy_motion::Bounds) {
+        // Stalling -> growth at the ceiling -> falling -> fade -> repeat.
+        if self.drip_phase == 0 || self.drip_phase == 3 {
+            self.drip_remaining = self.drip_remaining.saturating_sub(1);
+            self.brightness = if self.drip_phase == 3 {
+                self.drip_remaining as f32 / 30.
+            } else {
+                0.
+            };
+            motion.vx = 0.;
+            motion.vy = 0.;
+            if self.drip_phase == 0 {
+                motion.radius = 0.;
+            }
+            if self.drip_remaining == 0 {
+                self.drip_phase = 1;
+                self.drip_duration = 45 + (self.jitter() * 30.).round() as u32;
+                self.drip_remaining = self.drip_duration;
+                motion.radius = self.base_radius;
+                motion.y = b.top + self.base_radius;
+                self.brightness = 1.;
+            }
+        } else if self.drip_phase == 1 {
+            self.drip_remaining = self.drip_remaining.saturating_sub(1);
+            motion.radius = self.base_radius
+                * (1. + 3. * (1. - self.drip_remaining as f32 / self.drip_duration as f32));
+            motion.vx = 0.;
+            motion.vy = 0.;
+            if self.drip_remaining == 0 {
+                self.drip_phase = 2;
+            }
+        } else {
+            motion.vx = 0.;
+            motion.vy = self.base_speed;
+            motion.y += motion.vy;
+            if motion.y + motion.radius >= b.bottom {
+                motion.y = b.bottom - motion.radius;
+                self.drip_phase = 3;
+                self.drip_remaining = 30;
+                motion.vy = 0.;
+            }
+        }
+    }
+    pub(crate) fn mutating_disguise(&self) -> bool {
+        self.kind == e::MUTATING_ENEMY && self.mutating_idle && self.mutating_ms >= 650.
+    }
     pub fn prepare(&mut self, motion: &mut SimEntity, targets: &[Target]) {
         let movement_kind = self.motion_kind();
         if self.is_switch() {
@@ -805,6 +1100,114 @@ impl Behavior {
             self.angle = motion.vy.atan2(motion.vx);
         }
         match movement_kind {
+            e::THUNDERBOLT_ENEMY => {
+                if self.special_phase == 0 {
+                    self.special_timer -= 1000. / 60. * self.base_speed / 2.5;
+                    if self.special_timer <= 0. {
+                        self.special_phase = 1;
+                        self.special_timer = 1000.;
+                    }
+                } else {
+                    self.special_timer -= 1000. / 60.;
+                    if self.special_timer <= 0. && self.base_speed > 0. {
+                        self.special_phase = 0;
+                        self.special_timer = 3000.;
+                        let speed = self.base_speed * 60.;
+                        self.thunder_center[0] += self.angle.cos() * speed;
+                        self.thunder_center[1] += self.angle.sin() * speed;
+                        let a = self.jitter() * std::f32::consts::TAU;
+                        let d = self.jitter() * (speed / 30. * 32. + self.base_radius);
+                        motion.x = self.thunder_center[0] + a.cos() * d;
+                        motion.y = self.thunder_center[1] + a.sin() * d;
+                    }
+                }
+                motion.vx = 0.;
+                motion.vy = 0.;
+            }
+            e::NETWORK_ERROR_ENEMY => {
+                motion.vx = 0.;
+                motion.vy = 0.;
+            }
+            e::PENNY_ENEMY => {
+                let phase = self.age % 49;
+                let scale = if phase < 9 {
+                    0.25
+                } else if phase < 48 {
+                    1. - ((phase - 9) as f32 / 39.).powi(5)
+                } else {
+                    0.
+                };
+                self.velocity(motion, self.base_speed * scale);
+            }
+            e::SLASHER_ENEMY => {
+                self.special_timer = (self.special_timer - 1000. / 60.).max(0.);
+                if self.special_timer <= 0. {
+                    if let Some((_, a)) = Self::nearest(motion, targets, self.void_home_range) {
+                        self.angle = a;
+                        self.special_timer = self.shot_interval;
+                        self.special_phase = 6;
+                    }
+                }
+                self.special_phase = self.special_phase.saturating_sub(1);
+                self.velocity(motion, self.base_speed);
+            }
+            e::LOTUS_FLOWER_ENEMY => {
+                if self.special_phase != 2 {
+                    if let Some((_, a)) = Self::nearest(motion, targets, 165.) {
+                        self.angle = a;
+                        if self.special_phase == 0 {
+                            self.special_phase = 1;
+                            self.pause = 60;
+                        }
+                    }
+                    if self.special_phase == 1 {
+                        self.pause = self.pause.saturating_sub(1);
+                        if self.pause == 0 {
+                            self.special_phase = 2;
+                        }
+                    }
+                }
+                self.velocity(
+                    motion,
+                    if self.special_phase == 2 {
+                        self.base_speed
+                    } else {
+                        0.
+                    },
+                );
+            }
+            e::STALACTITE_ENEMY => {
+                self.pause = self.pause.saturating_sub(1);
+                self.velocity(motion, if self.pause > 0 { 0. } else { self.base_speed });
+            }
+            LOCAL_FAKE_PUMPKIN => {
+                motion.vx = 0.;
+                motion.vy = 0.;
+            }
+            e::MUTATING_ENEMY => {
+                self.mutating_ms = (self.mutating_ms
+                    + if self.mutating_idle {
+                        1000. / 60.
+                    } else {
+                        -1000. / 60.
+                    })
+                .clamp(0., 650.);
+                let scale = 1. - self.mutating_ms / 650.;
+                motion.radius = 8. + (self.base_radius - 8.) * scale;
+                self.velocity(motion, self.base_speed * scale * scale);
+                let limit = if self.mutating_idle {
+                    (200f32.powi(2) + motion.radius.powi(2)).sqrt()
+                } else {
+                    1000.
+                };
+                let near = Self::nearest(motion, targets, limit).is_some();
+                if self.mutating_idle && near {
+                    self.mutating_idle = false;
+                    self.mutating_ms = 650.;
+                } else if !self.mutating_idle && !near {
+                    self.mutating_idle = true;
+                }
+            }
             e::VOID_CRAWLER_ENEMY => {
                 if let Some((_, a)) = Self::nearest(motion, targets, self.void_home_range) {
                     let delta = (a - self.angle).sin().atan2((a - self.angle).cos());
