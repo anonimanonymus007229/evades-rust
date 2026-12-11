@@ -31,12 +31,40 @@ pub fn run() -> Result<(), String> {
         None => "Central Core".to_string(),
         Some("--region") => args.next().ok_or("expected region name")?,
         Some("--list-regions") => {
+            let (mut regions, mut areas, mut total, mut starts) = (0, 0, 0, 0);
             for region in catalog.regions.values() {
-                match RegionSimulation::new(region, 42) {
-                    Ok(_) => println!("available: {} ({} areas)", region.name, region.areas.len()),
-                    Err(e) => println!("unsupported: {} ({e})", region.name),
+                let mut loaded = 0;
+                let mut first_error = None;
+                let mut start_ok = false;
+                for i in 0..region.areas.len() {
+                    match evades_sim::simulation::Simulation::from_region(region, i, 42) {
+                        Ok(_) => {
+                            loaded += 1;
+                            start_ok |= i == 0;
+                        }
+                        Err(e) => {
+                            if first_error.is_none() {
+                                first_error = Some(format!("area {}: {e}", i + 1));
+                            }
+                        }
+                    }
                 }
+                let n = region.areas.len();
+                regions += usize::from(loaded == n);
+                areas += loaded;
+                total += n;
+                starts += usize::from(start_ok);
+                println!(
+                    "{}: {loaded}/{n} arenas; start {}; {}",
+                    region.name,
+                    if start_ok { "OK" } else { "unsupported" },
+                    first_error.unwrap_or_default()
+                );
             }
+            println!(
+                "Coverage: {regions}/{} fully loadable definitions, {starts} starts, {areas}/{total} authored/static arenas",
+                catalog.regions.len()
+            );
             return Ok(());
         }
         Some("--help") => {

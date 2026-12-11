@@ -536,7 +536,10 @@ impl<'a> MovementPhysics<'a> {
                 let modeled_force = self.authoritative
                     && matches!(
                         f.effect_type,
-                        effect_type::ENEMY_GRAVITY_EFFECT | effect_type::ENEMY_REPELLING_EFFECT
+                        effect_type::ENEMY_GRAVITY_EFFECT
+                            | effect_type::ENEMY_REPELLING_EFFECT
+                            | effect_type::ENEMY_ENLARGING_EFFECT
+                            | effect_type::ENEMY_SLIPPERY_EFFECT
                     );
                 if complex && !modeled_force && distance < self.radius + f.radius as f64 + travel {
                     return false;

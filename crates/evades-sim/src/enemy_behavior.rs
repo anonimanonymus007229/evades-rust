@@ -1,4 +1,4 @@
-//! Ravel-derived enemy behavior at a fixed 60 Hz. These are local simulation
+//! Reference-derived enemy behavior at a fixed 60 Hz. These are local simulation
 //! rules, not measured proof of parity with the current official server.
 use crate::{
     enemy_motion::SimEntity,
@@ -30,10 +30,20 @@ pub struct Behavior {
     phase_speed: f32,
     switch_disabled: bool,
     phase: u32,
+    aura_radius: Option<f32>,
+    grass_idle: bool,
+    grass_timer: u32,
+    grass_powered: bool,
+    grass_power_timer: u32,
 }
 pub fn kind(name: &str) -> Option<i32> {
     Some(match name {
         "normal" => e::NORMAL_ENEMY,
+        "grass" => e::GRASS_ENEMY,
+        "growing" => e::GROWING_ENEMY,
+        "blind" => e::BLIND_ENEMY,
+        "enlarging" => e::ENLARGING_ENEMY,
+        "slippery" => e::SLIPPERY_ENEMY,
         "tree" => e::TREE_ENEMY,
         "barrier" => e::BARRIER_ENEMY,
         "experience_drain" => e::EXPERIENCE_DRAIN_ENEMY,
@@ -83,6 +93,11 @@ impl Behavior {
         if !matches!(
             kind,
             e::NORMAL_ENEMY
+                | e::GRASS_ENEMY
+                | e::GROWING_ENEMY
+                | e::BLIND_ENEMY
+                | e::ENLARGING_ENEMY
+                | e::SLIPPERY_ENEMY
                 | e::TREE_ENEMY
                 | e::BARRIER_ENEMY
                 | e::EXPERIENCE_DRAIN_ENEMY
@@ -134,8 +149,12 @@ impl Behavior {
             base_radius: motion.radius,
             angle: motion.vy.atan2(motion.vx),
             age: 0,
-            sizing: 1.,
-            growing: kind == e::SIZING_ENEMY,
+            sizing: if kind == e::GROWING_ENEMY {
+                2. / 3.
+            } else {
+                1.
+            },
+            growing: matches!(kind, e::SIZING_ENEMY | e::GROWING_ENEMY),
             pause: 0,
             turn: if kind == e::TURNING_ENEMY {
                 base_speed * 2. / 150.
@@ -146,11 +165,18 @@ impl Behavior {
             phase_speed: base_speed,
             switch_disabled: false,
             phase: 0,
+            aura_radius: None,
+            grass_idle: true,
+            grass_timer: 0,
+            grass_powered: false,
+            grass_power_timer: 240,
         })
     }
     pub fn aura(self) -> Option<(i32, f32)> {
-        Some(match self.kind {
+        let (kind, radius) = match self.kind {
             e::SLOWING_ENEMY => (effect_type::ENEMY_SLOWING_EFFECT, 150.),
+            e::ENLARGING_ENEMY => (effect_type::ENEMY_ENLARGING_EFFECT, 150.),
+            e::SLIPPERY_ENEMY => (effect_type::ENEMY_SLIPPERY_EFFECT, 165.),
             e::BARRIER_ENEMY => (effect_type::ENEMY_BARRIER_EFFECT, 100.),
             e::EXPERIENCE_DRAIN_ENEMY => (effect_type::ENEMY_EXPERIENCE_DRAIN_EFFECT, 150.),
             e::GRAVITY_ENEMY => (effect_type::ENEMY_GRAVITY_EFFECT, 150.),
@@ -160,7 +186,13 @@ impl Behavior {
             e::TOXIC_ENEMY => (effect_type::ENEMY_TOXIC_EFFECT, 150.),
             e::DISABLING_ENEMY => (effect_type::ENEMY_DISABLING_EFFECT, 150.),
             _ => return None,
-        })
+        };
+        Some((kind, self.aura_radius.unwrap_or(radius)))
+    }
+    pub fn set_aura_radius(&mut self, radius: f32) {
+        if radius.is_finite() && radius >= 0. {
+            self.aura_radius = Some(radius);
+        }
     }
     pub fn configure_spawn(&mut self, index: u64, count: u64, turn_speed: Option<f32>) {
         self.switch_disabled = index >= count / 2;
@@ -179,8 +211,46 @@ impl Behavior {
                 (self.angle / (std::f32::consts::FRAC_PI_2)).round() * std::f32::consts::FRAC_PI_2;
         }
     }
+    pub fn configure_grass(&mut self, powered: bool) {
+        self.grass_powered = powered;
+    }
+    pub fn touch_grass(&mut self) {
+        if self.kind == e::GRASS_ENEMY && self.grass_idle && self.grass_timer == 0 {
+            self.grass_timer = 60;
+        }
+    }
+    pub fn grass_resets_on_hit(&self) -> bool {
+        self.kind == e::GRASS_ENEMY && !self.grass_idle && !self.grass_powered
+    }
+    pub fn reset_grass(&mut self) {
+        if self.kind == e::GRASS_ENEMY {
+            self.grass_idle = true;
+            self.grass_timer = 0;
+        }
+    }
+    // Grass contact warm-up and powered cycle from enemy_grass_state.lua.
+    pub fn advance_grass(&mut self) {
+        if self.kind != e::GRASS_ENEMY {
+            return;
+        }
+        if self.grass_timer > 0 {
+            self.grass_timer -= 1;
+            if self.grass_idle && self.grass_timer == 0 {
+                self.grass_idle = false;
+            }
+        }
+        if !self.grass_idle && self.grass_powered {
+            self.grass_power_timer = self.grass_power_timer.saturating_sub(1);
+            if self.grass_power_timer == 0 {
+                self.grass_power_timer = 240;
+                self.grass_idle = true;
+            }
+        }
+    }
     pub fn harmless(&self) -> bool {
-        self.kind == e::POISON_GHOST_ENEMY || (self.kind == e::SWITCH_ENEMY && self.switch_disabled)
+        self.kind == e::POISON_GHOST_ENEMY
+            || (self.kind == e::SWITCH_ENEMY && self.switch_disabled)
+            || (self.kind == e::GRASS_ENEMY && self.grass_idle)
     }
     pub fn immune(&self) -> bool {
         matches!(
@@ -317,6 +387,18 @@ impl Behavior {
             self.angle = motion.vy.atan2(motion.vx);
         }
         match self.kind {
+            e::GROWING_ENEMY => {
+                // Authored EnemyGrowingState: previous tick's proximity
+                // selects the rate, then proximity is sampled for the next tick.
+                self.sizing = (self.sizing + if self.growing { 0.6 / 60. } else { -1.2 / 60. })
+                    .clamp(2. / 3., 1.5);
+                motion.radius = self.base_radius * self.sizing;
+                self.growing = targets.iter().any(|t| {
+                    t.detectable
+                        && (t.position[0] - motion.x).hypot(t.position[1] - motion.y)
+                            <= motion.radius + 180.
+                });
+            }
             e::TREE_ENEMY => {
                 let ms = self.age as f32 * 1000. / 60.;
                 let factor = if self.age % 264 >= 240 {
@@ -594,5 +676,26 @@ mod tests {
             behavior.prepare(&mut motion, &[]);
         }
         assert_eq!(motion.vx, 0.);
+    }
+}
+
+#[cfg(test)]
+mod imported_behavior_tests {
+    use super::*;
+    #[test]
+    fn grass_contact_activates_after_one_second_and_resets() {
+        let motion = SimEntity::new(100., 100., 0., 0., 15., e::GRASS_ENEMY);
+        let mut b = Behavior::new(e::GRASS_ENEMY, motion).unwrap();
+        assert!(b.harmless());
+        b.touch_grass();
+        for _ in 0..59 {
+            b.advance_grass();
+        }
+        assert!(b.harmless());
+        b.advance_grass();
+        assert!(!b.harmless());
+        assert!(b.grass_resets_on_hit());
+        b.reset_grass();
+        assert!(b.harmless());
     }
 }

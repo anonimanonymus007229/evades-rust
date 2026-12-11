@@ -14,7 +14,7 @@ Source: [Pifary-dev/ravel](https://github.com/Pifary-dev/ravel).
 
 Copyright (c) 2024 Pifary-dev. MIT license; the complete notice is preserved in [data/RAVEL-LICENSE.txt](data/RAVEL-LICENSE.txt).
 
-The region catalog ([data/regions.json](data/regions.json)) is generated from Ravel's map definitions. Parts of the local simulation are informed by Ravel's historical single-player implementation. See [tools/import_ravel_maps.py](tools/import_ravel_maps.py) for the import process.
+The region catalog ([data/regions.json](data/regions.json)) includes historical Ravel map definitions and derived map data from the local Evades playtest bridge export (2.4.0). The Evades material remains subject to its original rights holders; the Ravel MIT license applies to Ravel material only. Parts of the local simulation are informed by Ravel's historical single-player implementation. See [tools/import_playtest_maps.py](tools/import_playtest_maps.py) for the combined import process.
 
 ## Rust dependencies
 

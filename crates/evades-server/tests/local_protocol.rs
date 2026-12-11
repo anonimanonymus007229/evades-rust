@@ -215,7 +215,9 @@ fn chat_commands_route_private_messages_and_control_local_runs() {
         f.has_area && f.area.region_name == "Wacky Wonderland"
     });
     say(&mut a, 10, "/warp Sparkling Shrine");
-    until(&mut a, |f| has_text(f, "Map unavailable: Sparkling Shrine"));
+    until(&mut a, |f| {
+        f.has_area && f.area.region_name == "Sparkling Shrine"
+    });
     say(&mut a, 11, "/spec LocalPlayer2");
     let viewed = until(&mut a, |f| f.spectating);
     assert_eq!(viewed.self_id, second.self_id);
@@ -223,7 +225,7 @@ fn chat_commands_route_private_messages_and_control_local_runs() {
     say(&mut a, 12, "/spectate stop");
     let own = until(&mut a, |f| !f.spectating && f.has_area);
     assert_eq!(own.self_id, first.self_id);
-    assert_eq!(own.area.region_name, "Wacky Wonderland");
+    assert_eq!(own.area.region_name, "Sparkling Shrine");
     say(&mut a, 13, "/restart Magmax");
     let reset = until(&mut a, |f| {
         f.complete && f.has_self_id && f.self_id != first.self_id

@@ -45,6 +45,7 @@ pub struct RegionSimulation {
     locations: BTreeMap<EntityId, (usize, usize)>,
     portal_latch: BTreeSet<EntityId>,
     completed: BTreeSet<EntityId>,
+    visited: BTreeMap<EntityId, BTreeSet<(usize, usize)>>,
     events: Vec<RegionEvent>,
     maps: BTreeMap<usize, BinaryMap>,
     // Small generation counters survive unloading; no entity state does.
@@ -220,16 +221,9 @@ impl RegionSimulation {
     /// Validate the selected starting region. Linked regions validate each arena
     /// before entry; an unsupported destination never becomes an empty arena.
     pub fn new(region: &Region, seed: u64) -> Result<Self, String> {
-        // Validate sequentially, then discard each temporary simulation.
-        // No live arena exists until a player actually joins.
-        let mut spawn = None;
-        for i in 0..region.areas.len() {
-            let arena = Simulation::from_region(region, i, seed_for(seed, i))?;
-            if i == 0 {
-                spawn = Some(arena.default_spawn());
-            }
-        }
-        let spawn = spawn.ok_or("empty region")?;
+        // Validate the starting arena now. Later arenas are validated lazily
+        // before admission, rather than making an entire region unjoinable.
+        let spawn = Simulation::from_region(region, 0, seed_for(seed, 0))?.default_spawn();
         let catalog = Catalog::load()?;
         let mut regions = Vec::new();
         if MAIN
@@ -269,6 +263,15 @@ impl RegionSimulation {
                 }
             }
         }
+        for r in catalog
+            .regions
+            .values()
+            .filter(|r| r.authored_origin().is_some())
+        {
+            if !regions.iter().any(|(existing, _)| existing.name == r.name) {
+                regions.push((r.clone(), [0., 0.]));
+            }
+        }
         let result = Self {
             regions,
             start,
@@ -279,6 +282,7 @@ impl RegionSimulation {
             locations: BTreeMap::new(),
             portal_latch: BTreeSet::new(),
             completed: BTreeSet::new(),
+            visited: BTreeMap::new(),
             events: Vec::new(),
             maps: BTreeMap::new(),
             generations: BTreeMap::new(),
@@ -469,6 +473,7 @@ impl RegionSimulation {
                 .insert_player(id, player, position);
             self.arenas.get_mut(&to).unwrap().stop_input(id);
             self.locations.insert(id, to);
+            self.visited.entry(id).or_default().insert(to);
             self.portal_latch.remove(&id);
             self.completed.remove(&id);
             self.unload_empty();
@@ -525,6 +530,7 @@ impl RegionSimulation {
         self.next_player += 1;
         arena.insert_player(id, player, position);
         self.locations.insert(id, key);
+        self.visited.entry(id).or_default().insert(key);
         Ok(id)
     }
     pub fn default_spawn(&self) -> [f32; 2] {
@@ -544,6 +550,7 @@ impl RegionSimulation {
         }
         self.portal_latch.remove(&id);
         self.completed.remove(&id);
+        self.visited.remove(&id);
         self.unload_empty();
     }
     pub fn apply_input(&mut self, id: EntityId, command: &ClientPayload) -> Result<(), String> {
@@ -611,11 +618,11 @@ impl RegionSimulation {
             {
                 self.events.push(RegionEvent::Victory(id));
             }
-            let exit = arena.area().zones.iter().find(|z| {
+            let exit = arena.area().zones.iter().enumerate().find(|(_, z)| {
                 matches!(z.r#type, zone_type::EXIT_ZONE | zone_type::TELEPORT_ZONE)
                     && overlap(z, p, player.radius)
             });
-            if let Some(exit) = exit {
+            if let Some((zone_index, exit)) = exit {
                 if self.portal_latch.contains(&id) {
                     continue;
                 }
@@ -624,7 +631,55 @@ impl RegionSimulation {
                     p[1] + exit.translate_y as f32,
                 ];
                 let (region, offset) = &self.regions[index.0];
-                let (to, target) = if exit.r#type == zone_type::EXIT_ZONE {
+                let source = &region.areas[index.1].zones[zone_index];
+                // Gated portals must not silently bypass authored requirements.
+                if source.properties["requirements"]
+                    .as_array()
+                    .is_some_and(|r| !r.is_empty())
+                {
+                    if self.portal_latch.insert(id) {
+                        self.events.push(RegionEvent::PortalBlocked {
+                            player: id,
+                            region: index.0,
+                            area: index.1,
+                        });
+                    }
+                    continue;
+                }
+                let ring = (index.1 == 0 && exit.r#type == zone_type::TELEPORT_ZONE)
+                    .then(|| vertical_portal(region.areas[index.1].rect, exit))
+                    .flatten()
+                    .and_then(|up| ring_destination(&region.name, up).map(|name| (up, name)));
+                let (to, target) = if let Some(dest) = source.destination.filter(|_| ring.is_none())
+                {
+                    let mut matches = self
+                        .regions
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(ri, (r, _))| {
+                            let origin = r.authored_origin()?;
+                            let local =
+                                [(dest[0] - origin[0]) as f32, (dest[1] - origin[1]) as f32];
+                            let ai = r.areas.iter().position(|a| inside(a.rect, local))?;
+                            Some(((ri, ai), local))
+                        })
+                        .filter(|(key, _)| *key != index)
+                        .collect::<Vec<_>>();
+                    if matches.iter().any(|(key, _)| key.0 == index.0) {
+                        matches.retain(|(key, _)| key.0 == index.0);
+                    }
+                    let Some(found) = (matches.len() == 1).then(|| matches[0]) else {
+                        if self.portal_latch.insert(id) {
+                            self.events.push(RegionEvent::PortalBlocked {
+                                player: id,
+                                region: index.0,
+                                area: index.1,
+                            });
+                        }
+                        continue;
+                    };
+                    found
+                } else if exit.r#type == zone_type::EXIT_ZONE {
                     let Some((area, _)) = region
                         .areas
                         .iter()
@@ -634,9 +689,7 @@ impl RegionSimulation {
                         continue;
                     };
                     ((index.0, area), local)
-                } else if let Some((up, name)) = vertical_portal(region.areas[index.1].rect, exit)
-                    .and_then(|up| ring_destination(&region.name, up).map(|name| (up, name)))
-                {
+                } else if let Some((up, name)) = ring {
                     let Some(world) = self
                         .regions
                         .iter()
@@ -731,12 +784,16 @@ impl RegionSimulation {
                 }
                 continue;
             }
-            let player = self
+            let mut player = self
                 .arenas
                 .get_mut(&from)
                 .unwrap()
                 .take_player(id)
                 .expect("transfer source");
+            if self.visited.entry(id).or_default().insert(to) {
+                let xp = self.regions[to.0].0.discovery_experience(to.1);
+                crate::progression::grant_experience(&mut player.state, xp);
+            }
             self.arenas
                 .get_mut(&to)
                 .unwrap()
@@ -942,7 +999,7 @@ mod tests {
         let c = Catalog::load().unwrap();
         for (position, direction, region) in [
             ([192., 390.], [0, 150], "Haunted Halls"),
-            ([90., 240.], [-150, 0], "Stellar Square"),
+            ([192., 90.], [0, -150], "Sparkling Shrine"),
         ] {
             let mut sim = RegionSimulation::new(c.region("Central Core").unwrap(), 42).unwrap();
             let id = sim
@@ -1046,6 +1103,7 @@ mod tests {
         assert_eq!(frame.sequence, 9);
         let own = frame.entities.iter().find(|e| e.id == a).unwrap();
         assert_eq!(own.ability_two.as_ref().unwrap().level, 5);
+        assert_eq!(own.experience, 12.);
         assert!(!frame.entities.iter().any(|e| e.id == b));
         assert!(!s.snapshot(b).entities.iter().any(|e| e.id == a));
         assert!(!replica.frame(&s, a).complete);

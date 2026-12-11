@@ -45,12 +45,14 @@ python tools/gen_schema.py data/schema.json crates/evades-proto/src/schema.rs --
 
 The shared [game configuration](data/config.json) contains hero and ability definitions. [data/render.json](data/render.json) holds visual and UI metadata. Check reference versions before changing these files; an older browser snapshot may not describe the current service.
 
-The map catalog [data/regions.json](data/regions.json) is generated from Ravel's `maps.js`. Obtain a separate local Ravel checkout at `ravel/` in the repository root before running the importer (or pass its map file explicitly with `--source`). Preserve the [Ravel license notice](data/RAVEL-LICENSE.txt).
+The map catalog [data/regions.json](data/regions.json) combines authored maps from the local Evades playtest bridge export (2.4.0) with historical Ravel map definitions. Keep the extracted source trees separate from tracked code. Use `evades-playtest/extracted-luau/bridge/map` and a separate checkout at `ravel/`. The importer filters authored names against the legacy client region list and main ring. Preserve the [Ravel license notice](data/RAVEL-LICENSE.txt).
 
 ```powershell
-python tools/import_ravel_maps.py
-python tools/import_ravel_maps.py --check
+python tools/import_playtest_maps.py
+python tools/import_playtest_maps.py --check
 ```
+
+The older Ravel-only importer remains available for historical data. Imported playtest rules are references to validate against legacy behavior, not proof of exact compatibility.
 
 Ravel is a historical single-player reference, not the official authoritative simulation. Imported map definitions can contain unsupported zones, enemy behavior or assets. Do not silently substitute normal enemies or empty arenas to make a region pass validation. Distinguish verified, inferred and unimplemented rules.
 

@@ -1,7 +1,7 @@
-//! Single-file catalog converted from Ravel's static map declarations.
+//! Single-file catalog of authored map references and historical Ravel maps.
 //! Original source properties remain available; unimplemented rules must
 //! never be silently interpreted as supported gameplay.
-use crate::proto::{Area, Zone, zone_type};
+use crate::proto::{Area, Zone, texture_type, zone_type};
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -45,6 +45,8 @@ pub struct ZoneDefinition {
     pub properties: Value,
     #[serde(default)]
     pub translate: Value,
+    #[serde(default)]
+    pub destination: Option<[f64; 2]>,
 }
 fn integer(value: f64) -> Result<i32, String> {
     if value.is_finite()
@@ -84,7 +86,35 @@ impl Catalog {
         })
     }
 }
+pub fn texture(name: &str) -> Option<i32> {
+    Some(match name {
+        "Normal" => texture_type::NORMAL_TEXTURE,
+        "Leaves" => texture_type::LEAVES_TEXTURE,
+        "Ice" => texture_type::ICE_TEXTURE,
+        "Wooden" => texture_type::WOODEN_TEXTURE,
+        "Baguette" => texture_type::BAGUETTE_TEXTURE,
+        "ElectricField" => texture_type::ELECTRIC_FIELD_TEXTURE,
+        _ => return None,
+    })
+}
 impl Region {
+    pub fn authored_origin(&self) -> Option<[f64; 2]> {
+        let p = self.properties["authored_origin"].as_array()?;
+        Some([p.first()?.as_f64()?, p.get(1)?.as_f64()?])
+    }
+    pub fn discovery_experience(&self, index: usize) -> f32 {
+        let Some(a) = self.areas.get(index) else {
+            return 0.;
+        };
+        let multiplier = a.properties["map_exp_multiplier"]
+            .as_f64()
+            .or_else(|| self.properties["map_exp_multiplier"].as_f64())
+            .unwrap_or(1.);
+        (a.properties["discovery_experience"]
+            .as_f64()
+            .unwrap_or(index as f64 * 12.)
+            * multiplier) as f32
+    }
     pub fn protocol_area(&self, index: usize) -> Result<Area, String> {
         let definition = self.areas.get(index).ok_or("unknown area")?;
         let mut area = Area::default();
@@ -104,6 +134,23 @@ impl Region {
             .zones
             .iter()
             .any(|z| z.kind.as_deref() == Some("victory"));
+        for (name, field) in [
+            ("lighting", Area::FIELD_LIGHTING),
+            ("snow", Area::FIELD_SNOW),
+            ("sakura_leaves", Area::FIELD_SAKURA_LEAVES),
+        ] {
+            if let Some(v) = definition.properties[name]
+                .as_f64()
+                .or_else(|| self.properties[name].as_f64())
+            {
+                match name {
+                    "lighting" => area.lighting = v as f32,
+                    "snow" => area.snow = v as f32,
+                    _ => area.sakura_leaves = v as f32,
+                }
+                area.set(field);
+            }
+        }
         for z in &definition.zones {
             let mut zone = Zone::default();
             [zone.x, zone.y, zone.width, zone.height] = rectangle(z.rect)?;
@@ -114,6 +161,7 @@ impl Region {
                 Some("exit") => zone_type::EXIT_ZONE,
                 Some("teleport") => zone_type::TELEPORT_ZONE,
                 Some("removal") => zone_type::REMOVAL_ZONE,
+                Some("dummy") => zone_type::DUMMY_ZONE,
                 other => {
                     return Err(format!(
                         "{} area {}: unsupported zone {:?}",
@@ -129,6 +177,23 @@ impl Region {
                 Zone::FIELD_TYPE,
             ] {
                 zone.set(f);
+            }
+            if let Some(v) = z.properties["background_color"]
+                .as_u64()
+                .or_else(|| definition.properties["background_color"].as_u64())
+                .or_else(|| self.properties["background_color"].as_u64())
+            {
+                zone.background_color = u32::try_from(v).map_err(|_| "invalid zone color")?;
+                zone.set(Zone::FIELD_BACKGROUND_COLOR);
+            }
+            if let Some(v) = z.properties["texture"]
+                .as_str()
+                .or_else(|| definition.properties["texture"].as_str())
+                .or_else(|| self.properties["texture"].as_str())
+                .and_then(texture)
+            {
+                zone.texture = v;
+                zone.set(Zone::FIELD_TEXTURE);
             }
             // Ravel friction is the discarded velocity fraction; preserve
             // the original numerical convention used by MovementPhysics.
@@ -168,6 +233,16 @@ impl Region {
                 zone.translate_y = integer(y)?;
                 zone.set(Zone::FIELD_TRANSLATE_Y);
             }
+            if let (Some(dest), Some(origin)) = (z.destination, self.authored_origin()) {
+                // The wire format carries translations. The server itself uses the
+                // authored fixed landing point rather than translating player offset.
+                zone.translate_x =
+                    integer((dest[0] - origin[0] - z.rect[0] - z.rect[2] / 2.).round())?;
+                zone.translate_y =
+                    integer((dest[1] - origin[1] - z.rect[1] - z.rect[3] / 2.).round())?;
+                zone.set(Zone::FIELD_TRANSLATE_X);
+                zone.set(Zone::FIELD_TRANSLATE_Y);
+            }
             area.zones.push(zone);
         }
         for f in [
@@ -195,10 +270,10 @@ mod tests {
     #[test]
     fn imported_catalog_has_all_source_areas() {
         let c = Catalog::load().unwrap();
-        assert_eq!(c.regions.len(), 36);
+        assert_eq!(c.regions.len(), 68);
         assert_eq!(
             c.regions.values().map(|r| r.areas.len()).sum::<usize>(),
-            2164
+            3461
         );
         let r = c.region("Central Core").unwrap();
         assert_eq!(r.areas.len(), 41);

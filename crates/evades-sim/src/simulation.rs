@@ -186,6 +186,7 @@ impl Simulation {
             return Err("arena assets are not simulated yet".into());
         }
         let mut sim = Self::new(area, seed)?;
+        let mut previous_spawn = None;
         for zone in &definition.zones {
             let [x, y, w, h] = zone.rect.map(|v| v as f32);
             let b = Bounds {
@@ -197,6 +198,9 @@ impl Simulation {
             for spawn in &zone.spawner {
                 let types = spawn["types"].as_array().ok_or("missing enemy types")?;
                 let count = spawn["count"].as_u64().unwrap_or(1);
+                if count == 0 {
+                    continue;
+                }
                 let radius = spawn["radius"].as_f64().ok_or("missing enemy radius")? as f32;
                 // Ravel velocity is per legacy 30Hz tick.
                 let speed = spawn["speed"].as_f64().ok_or("missing enemy speed")? as f32 * 0.5;
@@ -224,8 +228,8 @@ impl Simulation {
                     || !radius.is_finite()
                     || speed < 0.
                     || !speed.is_finite()
-                    || w <= radius * 2.
-                    || h <= radius * 2.
+                    || w < radius * 2.
+                    || h < radius * 2.
                 {
                     return Err("invalid enemy spawn".into());
                 }
@@ -248,8 +252,44 @@ impl Simulation {
                                 std::f32::consts::FRAC_PI_2
                             };
                     }
-                    let px = x + radius + (w - 2. * radius) * sim.random() as f32;
-                    let py = y + radius + (h - 2. * radius) * sim.random() as f32;
+                    if let Some(heading) = spawn["heading"].as_object() {
+                        match heading
+                            .get("mode")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("Random")
+                        {
+                            "Random" => {}
+                            "Fixed" => {
+                                angle = heading["angle"]
+                                    .as_f64()
+                                    .ok_or("missing heading")?
+                                    .to_radians() as f32
+                            }
+                            "OneOf" => {
+                                let values = heading["choices"]
+                                    .as_array()
+                                    .filter(|v| !v.is_empty())
+                                    .ok_or("empty heading choices")?;
+                                angle = values[(sim.random() * values.len() as f64) as usize]
+                                    .as_f64()
+                                    .ok_or("invalid heading")?
+                                    .to_radians() as f32;
+                            }
+                            _ => return Err("unsupported heading mode".into()),
+                        }
+                    }
+                    let px = sim.spawn_coordinate(
+                        &spawn["position_x"],
+                        x + radius,
+                        x + w - radius,
+                        previous_spawn.map(|p: [f32; 2]| p[0]),
+                    )?;
+                    let py = sim.spawn_coordinate(
+                        &spawn["position_y"],
+                        y + radius,
+                        y + h - radius,
+                        previous_spawn.map(|p| p[1]),
+                    )?;
                     let (px, py, vx, vy) = if t == "wall" {
                         // Evenly spaced along the inset perimeter, as in Ravel.
                         let clockwise = spawn["move_clockwise"].as_bool().unwrap_or(true);
@@ -275,11 +315,24 @@ impl Simulation {
                         (px, py, angle.cos() * speed, angle.sin() * speed)
                     };
                     let id = sim.spawn_enemy(kind, [px, py], [vx, vy], radius, b)?;
-                    sim.enemies.get_mut(&id).unwrap().behavior.configure_spawn(
+                    previous_spawn = Some([px, py]);
+                    let enemy = sim.enemies.get_mut(&id).unwrap();
+                    enemy.behavior.configure_spawn(
                         spawn_index,
                         count,
                         spawn["turn_speed"].as_f64().map(|v| v as f32),
                     );
+                    enemy
+                        .behavior
+                        .configure_grass(spawn["powered"].as_bool().unwrap_or(false));
+                    if let Some(radius) = spawn["effect_radius"].as_f64() {
+                        enemy.behavior.set_aura_radius(radius as f32);
+                        if let Some((_, radius)) = enemy.behavior.aura() {
+                            if let Some(effect) = enemy.state.effects.first_mut() {
+                                effect.radius = radius;
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -307,11 +360,23 @@ impl Simulation {
         sim.pellet_multiplier = definition.properties["pellet_multiplier"]
             .as_f64()
             .or_else(|| region.properties["pellet_multiplier"].as_f64())
-            .unwrap_or(1.) as f32;
+            .unwrap_or(1.) as f32
+            * definition.properties["map_exp_multiplier"]
+                .as_f64()
+                .unwrap_or(1.) as f32;
         let count = definition.properties["pellet_count"]
             .as_u64()
             .or_else(|| region.properties["pellet_count"].as_u64())
-            .unwrap_or(if sim.area.victory_area { 200 } else { 25 });
+            .unwrap_or(25);
+        let count = if sim.area.victory_area && count == 25 {
+            if definition.properties["authored"].as_bool() == Some(true) {
+                250
+            } else {
+                200
+            }
+        } else {
+            count
+        };
         if count > MAX_ENTITIES as u64 {
             return Err("too many pellets".into());
         }
@@ -324,6 +389,43 @@ impl Simulation {
             }
         }
         Ok(sim)
+    }
+    fn spawn_coordinate(
+        &mut self,
+        placement: &serde_json::Value,
+        lo: f32,
+        hi: f32,
+        previous: Option<f32>,
+    ) -> Result<f32, String> {
+        let num = |key: &str| {
+            placement[key]
+                .as_f64()
+                .map(|x| x as f32)
+                .ok_or_else(|| format!("invalid spawn {key}"))
+        };
+        let value = match placement["mode"].as_str().unwrap_or("Anywhere") {
+            "Anywhere" => lo + (hi - lo) * self.random() as f32,
+            "At" => num("at")?,
+            "Between" => {
+                let from = num("from")?;
+                from + (num("to")? - from) * self.random() as f32
+            }
+            "AfterPrevious" => previous.ok_or("missing previous spawn")? + num("offset")?,
+            "OneOf" => {
+                let values = placement["choices"]
+                    .as_array()
+                    .filter(|v| !v.is_empty())
+                    .ok_or("empty spawn choices")?;
+                values[(self.random() * values.len() as f64) as usize]
+                    .as_f64()
+                    .ok_or("invalid spawn choice")? as f32
+            }
+            _ => return Err("unsupported spawn placement".into()),
+        };
+        if !value.is_finite() {
+            return Err("invalid spawn coordinate".into());
+        }
+        Ok(value.clamp(lo, hi))
     }
     fn random(&mut self) -> f64 {
         // Stable xorshift64; deterministic independent of the host clock.
@@ -353,8 +455,17 @@ impl Simulation {
         self.tick
     }
     fn random_pellet_position(&mut self) -> [f32; 2] {
-        let index = (self.random() * self.pellet_zones.len() as f64) as usize;
-        let b = self.pellet_zones[index];
+        let weight = |b: &Bounds| f64::from(b.right - b.left) * f64::from(b.bottom - b.top);
+        let total = self.pellet_zones.iter().map(weight).sum::<f64>();
+        let mut choice = self.random() * total;
+        let b = *self
+            .pellet_zones
+            .iter()
+            .find(|b| {
+                choice -= weight(b);
+                choice < 0.
+            })
+            .unwrap_or_else(|| self.pellet_zones.last().unwrap());
         [
             b.left + 10. + (b.right - b.left - 20.) * self.random() as f32,
             b.top + 10. + (b.bottom - b.top - 20.) * self.random() as f32,
@@ -736,6 +847,8 @@ impl Simulation {
             p.sticky_ticks = p.sticky_ticks.saturating_sub(1);
             let mut burning = false;
             let mut disabled = false;
+            let mut enlarged = false;
+            let mut slippery = false;
             let mut force = [0.0f64; 2];
             if active {
                 let mut drain = false;
@@ -784,6 +897,10 @@ impl Simulation {
                                 p.state.experience =
                                     (p.state.experience - 2. * p.state.level as f32 / 60.).max(0.);
                             }
+                            if !p.harden && !p.state.night_activated {
+                                enlarged |= kind == effect_type::ENEMY_ENLARGING_EFFECT;
+                                slippery |= kind == effect_type::ENEMY_SLIPPERY_EFFECT;
+                            }
                             if kind == effect_type::ENEMY_DISABLING_EFFECT {
                                 disabled = true;
                             }
@@ -828,12 +945,32 @@ impl Simulation {
                 a.disabled = disabled;
                 a.set(crate::proto::Ability::FIELD_DISABLED);
             }
+            p.state.radius = definitions::player_defaults()["radius"]
+                .as_f64()
+                .unwrap_or(15.) as f32
+                + if enlarged { 10. } else { 0. };
+            p.state.is_enlarging = enlarged;
+            p.state.set(Entity::FIELD_IS_ENLARGING);
             let mut movement_state = p.state.clone();
+            movement_state.is_enlarging = false;
+
             if p.sticky_ticks > 0 {
                 movement_state.speed *= 0.7;
             }
             let physics = MovementPhysics::authoritative(&world, &movement_state);
             let mut next = physics.step(p.motion, &p.input, 0., 1.);
+            if slippery && !next.unsupported && p.motion.vx.hypot(p.motion.vy) > 1e-6 {
+                let heading = [p.facing.cos() as f64, p.facing.sin() as f64];
+                let speed = f64::from(movement_state.speed) / 60.;
+                if speed > 1e-6 {
+                    next = physics.resolve_position(
+                        p.motion.x + heading[0] * speed,
+                        p.motion.y + heading[1] * speed,
+                    );
+                    next.vx = heading[0] * speed;
+                    next.vy = heading[1] * speed;
+                }
+            }
             if !next.unsupported {
                 if force != [0., 0.] {
                     let shifted = physics.resolve_position(next.x + force[0], next.y + force[1]);
@@ -1027,6 +1164,7 @@ impl Simulation {
             enemy.freeze_ticks = enemy.freeze_ticks.saturating_sub(1);
             enemy.night_harmless_ticks = enemy.night_harmless_ticks.saturating_sub(1);
             enemy.paralysis_ticks = enemy.paralysis_ticks.saturating_sub(1);
+            enemy.behavior.advance_grass();
             let frozen = enemy.freeze_ticks > 0 || enemy.paralysis_ticks > 0;
             if !frozen {
                 enemy.behavior.prepare(&mut enemy.motion, &targets);
@@ -1284,6 +1422,7 @@ impl Simulation {
             }
             true
         });
+        let mut reset_grass = false;
         for (&id, p) in &mut self.players {
             if p.state.death_timer >= 0.
                 || self.area.zones.iter().any(|z| {
@@ -1299,6 +1438,11 @@ impl Simulation {
                 {
                     continue;
                 }
+                if e.state.entity_type == entity_type::BLIND_ENEMY
+                    && p.motion.vx.hypot(p.motion.vy) <= 1e-6
+                {
+                    continue;
+                }
                 if (p.harden || p.barrier) && e.state.entity_type != entity_type::CORROSIVE_ENEMY {
                     continue;
                 }
@@ -1306,6 +1450,14 @@ impl Simulation {
                     p.state.is_poisoned = true;
                     p.state.poisoned_time_left = 150.;
                     continue;
+                }
+                if e.state.entity_type == entity_type::GRASS_ENEMY {
+                    if reset_grass {
+                        e.behavior.reset_grass();
+                    }
+                    if !p.state.night_activated {
+                        e.behavior.touch_grass();
+                    }
                 }
                 if e.behavior.harmless()
                     || e.reverse_ticks > 0
@@ -1326,8 +1478,14 @@ impl Simulation {
                 p.harden = false;
                 p.paralysis = false;
                 p.state.effects.clear();
+                reset_grass |= e.behavior.grass_resets_on_hit();
                 self.events.push(Event::Downed(id, enemy_id));
                 break;
+            }
+        }
+        if reset_grass {
+            for e in self.enemies.values_mut() {
+                e.behavior.reset_grass();
             }
         }
         // Resolve rescue from a stable list of surviving allies (no revival

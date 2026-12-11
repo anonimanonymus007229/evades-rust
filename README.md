@@ -57,7 +57,7 @@ Default controls:
 
 Change bindings under **Settings > Controls**. Mouse movement and controller bindings are also supported. **Settings > Visual > Debug entity properties** displays server-provided entity properties; its **Players** option includes player entities. These diagnostic options are disabled by default.
 
-For **Local Network**, multiple clients on the same computer can join the same simulation. The server currently binds only to loopback; hosting for other computers or public internet deployment is not supported. Local hero abilities are implemented for Magmax, Rime, Morfe and Shade. The simulation includes 42 Ravel-derived enemy spawn types, projectiles, pellets, experience, upgrades, revival, respawn and area transitions. Empty arenas are unloaded and regenerated when visited again, while occupied arenas keep their state.
+For **Local Network**, multiple clients on the same computer can join the same simulation. The server currently binds only to loopback; hosting for other computers or public internet deployment is not supported. Local hero abilities are implemented for Magmax, Rime, Morfe and Shade. The simulation includes reference-derived enemy spawn types, projectiles, pellets, experience, upgrades, revival, respawn and area transitions. Empty arenas are unloaded and regenerated when visited again, while occupied arenas keep their state.
 
 To inspect available starting regions or choose another one:
 
@@ -66,7 +66,7 @@ To inspect available starting regions or choose another one:
 .\target\release\evades-server.exe --region "Central Core Hard"
 ```
 
-The bundled catalog contains 36 map definitions (2,164 areas), including historical and custom maps, imported from [Ravel](https://github.com/Pifary-dev/ravel). Not all regions, zone rules, map assets or enemies are implemented. Nine regions from the current 25-region ring are absent from the imported catalog, including Sparkling Shrine. Missing or unsupported destinations are blocked rather than replaced with unrelated maps. A region listed as loadable is not a guarantee of a complete play-through or exact official physics.
+The bundled catalog contains 68 map definitions (3,461 authored/static areas), including all 25 main-ring regions. Data is derived from the local Evades playtest bridge export (2.4.0) and historical [Ravel](https://github.com/Pifary-dev/ravel) maps. It targets the current legacy protocol, not the new playtest protocol. Exact official physics and complete play-throughs are not yet verified. Unsupported enemy types, special map assets, gated portals and procedural continuation (including Endless Echo) remain limitations. Run `evades-server.exe --list-regions` for current arena-loading coverage.
 
 Local chat supports public messages, private messages, replies, blocking, spectating, session reset, surrender and region warps. Enter `/help` for the command list or `/rules` for the game guidelines. For example, `/warp ww` goes to Wacky Wonderland, `/warp random` selects an available destination, and `/reset Magmax` starts a new run. Block lists are session-local. Spectating leaves your original character in the simulation without active movement input; it can still be affected by the game.
 
