@@ -71,6 +71,52 @@ pub(crate) struct Player {
     knockback: [f64; 2],
     knockback_ticks: u32,
     knockback_multiplier: f64,
+    pub(crate) void_ticks: u32,
+    pub(crate) void_exiled: bool,
+    pub(crate) void_pending: bool,
+    void_drain_ticks: u32,
+}
+impl Player {
+    fn sync_void(&mut self) {
+        self.state.void_time = self.void_ticks as f32 * 1000. / 60.;
+        self.state.void_locked = self.void_pending;
+        self.state.void_drain_time_left = self.void_drain_ticks as f32 * 1000. / 60.;
+        for f in [
+            Entity::FIELD_VOID_TIME,
+            Entity::FIELD_VOID_LOCKED,
+            Entity::FIELD_VOID_DRAIN_TIME_LEFT,
+        ] {
+            self.state.set(f);
+        }
+    }
+    fn start_void(&mut self) {
+        if self.void_ticks == 0 && !self.void_pending {
+            self.void_ticks = 600;
+            self.flow = false;
+            self.harden = false;
+            self.paralysis = false;
+            self.casts = [false; 2];
+            self.sync_void();
+        }
+    }
+    pub(crate) fn clear_void(&mut self) {
+        self.void_ticks = 0;
+        self.void_pending = false;
+        self.void_exiled = false;
+        self.void_drain_ticks = 150;
+        self.sync_void();
+    }
+}
+fn void_enemy(kind: i32) -> bool {
+    matches!(
+        kind,
+        entity_type::VOID_CRAWLER_ENEMY
+            | entity_type::VOID_DRAIN_ENEMY
+            | entity_type::VOID_SWARM_ENEMY
+            | entity_type::VOID_SNIPER_ENEMY
+            | entity_type::VOID_SWARM_PROJECTILE
+            | entity_type::VOID_SNIPER_PROJECTILE
+    )
 }
 struct Enemy {
     state: Entity,
@@ -101,6 +147,7 @@ struct EnemyShot {
     velocity: [f32; 2],
     bounds: Bounds,
     life: u32,
+    initial_radius: f32,
 }
 pub struct Simulation {
     area: Area,
@@ -116,6 +163,7 @@ pub struct Simulation {
     pellet_multiplier: f32,
     magnetism: bool,
     partial_magnetism: bool,
+    void_returning: Option<bool>,
     projectiles: Vec<Projectile>,
     enemy_shots: Vec<EnemyShot>,
     garden: Vec<crate::garden::Attachment>,
@@ -188,6 +236,7 @@ impl Simulation {
             pellet_multiplier: 1.,
             magnetism: false,
             partial_magnetism: false,
+            void_returning: None,
             projectiles: Vec::new(),
             enemy_shots: Vec::new(),
             garden: Vec::new(),
@@ -211,6 +260,7 @@ impl Simulation {
         sim.partial_magnetism = definition.properties["partial_magnetism"]
             .as_bool()
             .unwrap_or(false);
+        sim.void_returning = definition.properties["void_destination"]["returning"].as_bool();
         let mut previous_spawn = None;
         for zone in &definition.zones {
             let [x, y, w, h] = zone.rect.map(|v| v as f32);
@@ -393,6 +443,8 @@ impl Simulation {
                         kind,
                         entity_type::NEGATIVE_MAGNETIC_SNIPER_ENEMY
                             | entity_type::POSITIVE_MAGNETIC_SNIPER_ENEMY
+                            | entity_type::VOID_SWARM_ENEMY
+                            | entity_type::VOID_SNIPER_ENEMY
                             | entity_type::SEEDLING_ENEMY
                             | entity_type::FIREFLY_ENEMY
                             | entity_type::SWITCH_ENEMY
@@ -672,6 +724,10 @@ impl Simulation {
                 knockback: [0.; 2],
                 knockback_ticks: 0,
                 knockback_multiplier: 0.,
+                void_ticks: 0,
+                void_exiled: false,
+                void_pending: false,
+                void_drain_ticks: 150,
             },
         );
         Ok(id)
@@ -928,6 +984,41 @@ impl Simulation {
             ] {
                 p.state.set(f);
             }
+            if p.void_pending {
+                continue;
+            }
+            if p.void_exiled && p.state.death_timer >= 0. && self.void_returning == Some(true) {
+                p.void_pending = true;
+                p.sync_void();
+                continue;
+            }
+            if p.void_ticks > 0 {
+                let active = self.area.zones.iter().any(|z| {
+                    z.r#type == zone_type::ACTIVE_ZONE && contains(z, p.state.x, p.state.y)
+                });
+                if self.void_returning != Some(false) {
+                    p.void_ticks = 0;
+                    p.state.death_timer = 10.;
+                    if p.void_exiled && self.void_returning == Some(true) {
+                        p.void_pending = true;
+                    }
+                    p.sync_void();
+                    continue;
+                } else if !active {
+                    p.void_ticks = 0;
+                } else {
+                    p.void_ticks = p.void_ticks.saturating_sub(1);
+                    if p.input.down(key_type::ACTION_KEY) {
+                        p.void_ticks = 0;
+                    }
+                    if p.void_ticks == 0 {
+                        p.void_pending = true;
+                        p.sync_void();
+                        continue;
+                    }
+                }
+                p.sync_void();
+            }
             if p.state.death_timer >= 0. {
                 p.casts = [false; 2];
                 p.state.death_timer = (p.state.death_timer - 1. / TICK_RATE as f32).max(0.);
@@ -945,6 +1036,7 @@ impl Simulation {
                     p.reduced_radius = 0.;
                     p.lava_burn_ticks = 0;
                     p.knockback_ticks = 0;
+                    p.clear_void();
                     p.flow = false;
                     p.harden = false;
                     p.paralysis = false;
@@ -1003,6 +1095,7 @@ impl Simulation {
             let mut enlarged = false;
             let mut withering = false;
             let mut reducing = false;
+            let mut void_drain = false;
             let mut lava = false;
             let mut quicksand = None;
             let mut magnetic_multiplier: f64 = 1.;
@@ -1047,6 +1140,14 @@ impl Simulation {
                                     force[0] += a * dx / d;
                                     force[1] += a * dy / d;
                                 }
+                            }
+                            if kind == effect_type::ENEMY_VOID_DRAIN_EFFECT
+                                && !p.harden
+                                && !p.barrier
+                                && !p.state.night_activated
+                                && p.void_ticks == 0
+                            {
+                                void_drain = true;
                             }
                             if kind == effect_type::ENEMY_QUICKSAND_EFFECT
                                 && !p.harden
@@ -1115,6 +1216,17 @@ impl Simulation {
                 p.state.effects.clear();
                 continue;
             }
+            if void_drain && !p.barrier {
+                p.void_drain_ticks = p.void_drain_ticks.saturating_sub(1);
+                if p.void_drain_ticks == 0 {
+                    p.start_void();
+                }
+                p.sync_void();
+            } else if p.void_drain_ticks != 150 {
+                p.void_drain_ticks = 150;
+                p.sync_void();
+            }
+            disabled |= p.void_ticks > 0;
             if disabled {
                 p.flow = false;
                 p.harden = false;
@@ -1167,12 +1279,25 @@ impl Simulation {
             p.lava_burn_ticks = p.lava_burn_ticks.saturating_sub(1);
             let mut movement_state = p.state.clone();
             movement_state.is_enlarging = false;
+            if p.void_ticks > 0 {
+                movement_state.void_time = 0.;
+                movement_state.speed *= ((p.void_ticks as f32 - 588.) / 12.).clamp(0., 1.);
+                p.motion.vx = 0.;
+                p.motion.vy = 0.;
+            }
 
             if p.sticky_ticks > 0 {
                 movement_state.speed *= 0.7;
             }
             let physics = MovementPhysics::authoritative(&world, &movement_state);
             let mut next = physics.step(p.motion, &p.input, 0., 1.);
+            if p.void_ticks > 0 && p.void_ticks <= 588 {
+                next = Motion {
+                    x: p.motion.x,
+                    y: p.motion.y,
+                    ..Motion::default()
+                };
+            }
             if slippery && !next.unsupported && p.motion.vx.hypot(p.motion.vy) > 1e-6 {
                 let heading = [p.facing.cos() as f64, p.facing.sin() as f64];
                 let speed = f64::from(movement_state.speed) / 60.;
@@ -1397,6 +1522,8 @@ impl Simulation {
             .map(|p| Target {
                 position: [p.state.x, p.state.y],
                 detectable: p.state.death_timer < 0.
+                    && p.void_ticks == 0
+                    && !p.void_pending
                     && !p.state.night_activated
                     && self.area.zones.iter().any(|z| {
                         z.r#type == zone_type::ACTIVE_ZONE && contains(z, p.state.x, p.state.y)
@@ -1417,6 +1544,8 @@ impl Simulation {
             .map(|p| Target {
                 position: [p.state.x, p.state.y],
                 detectable: p.state.death_timer < 0.
+                    && p.void_ticks == 0
+                    && !p.void_pending
                     && !p.state.night_activated
                     && p.input.heading() != [0., 0.]
                     && !p.harden
@@ -1560,6 +1689,7 @@ impl Simulation {
                     velocity: [shot.angle.cos() * shot.speed, shot.angle.sin() * shot.speed],
                     bounds,
                     life: shot.life,
+                    initial_radius: shot.radius,
                 });
             }
         }
@@ -1587,6 +1717,7 @@ impl Simulation {
                     velocity: [0., 0.],
                     bounds: bounds(&self.area),
                     life: 300,
+                    initial_radius: 8.,
                 });
             }
         }
@@ -1600,6 +1731,28 @@ impl Simulation {
                 shot.state.set(Entity::FIELD_ALPHA);
             }
             let previous = [shot.state.x, shot.state.y];
+            if shot.state.entity_type == entity_type::VOID_SNIPER_PROJECTILE {
+                shot.state.radius = (shot.state.radius + 0.5).min(shot.initial_radius * 6.);
+            }
+            if shot.state.entity_type == entity_type::VOID_SWARM_PROJECTILE {
+                let target = targets
+                    .iter()
+                    .filter(|t| t.detectable)
+                    .filter_map(|t| {
+                        let dx = t.position[0] - previous[0];
+                        let dy = t.position[1] - previous[1];
+                        let d = dx.hypot(dy);
+                        (d < 300.).then_some((d, dy.atan2(dx)))
+                    })
+                    .min_by(|a, b| a.0.total_cmp(&b.0));
+                if let Some((_, angle)) = target {
+                    let a = shot.velocity[1].atan2(shot.velocity[0]);
+                    let diff = (angle - a).sin().atan2((angle - a).cos());
+                    let a = a + diff.clamp(-0.025, 0.025);
+                    let speed = shot.velocity[0].hypot(shot.velocity[1]);
+                    shot.velocity = [a.cos() * speed, a.sin() * speed];
+                }
+            }
             if shot.state.entity_type == entity_type::LEAF_PROJECTILE {
                 let a = shot.velocity[1].atan2(shot.velocity[0]) + 0.02;
                 let speed = shot.velocity[0].hypot(shot.velocity[1]);
@@ -1639,6 +1792,8 @@ impl Simulation {
             }
             for (&id, p) in &mut self.players {
                 if p.state.death_timer >= 0.
+                    || p.void_ticks > 0
+                    || p.void_pending
                     || self.area.zones.iter().any(|z| {
                         shot.state.entity_type != entity_type::FROST_GIANT_ICE_PROJECTILE
                             && shot.state.entity_type != entity_type::RADAR_PROJECTILE
@@ -1660,6 +1815,15 @@ impl Simulation {
                 )
                 .is_none()
                 {
+                    continue;
+                }
+                if void_enemy(shot.state.entity_type) {
+                    if p.state.night_activated {
+                        p.state.night_activated = false;
+                        p.state.night_time = 0.;
+                    } else {
+                        p.start_void();
+                    }
                     continue;
                 }
                 match shot.state.entity_type {
@@ -1754,7 +1918,12 @@ impl Simulation {
                 continue;
             }
             for (&id, p) in &mut self.players {
-                if p.state.death_timer >= 0. || p.harden || p.barrier {
+                if p.state.death_timer >= 0.
+                    || p.harden
+                    || p.barrier
+                    || p.void_ticks > 0
+                    || p.void_pending
+                {
                     continue;
                 }
                 if (p.state.x - shot.x).hypot(p.state.y - shot.y) >= p.state.radius + shot.radius {
@@ -1836,6 +2005,8 @@ impl Simulation {
         let mut reset_grass = false;
         for (&id, p) in &mut self.players {
             if p.state.death_timer >= 0.
+                || p.void_ticks > 0
+                || p.void_pending
                 || self.area.zones.iter().any(|z| {
                     matches!(z.r#type, zone_type::SAFE_ZONE | zone_type::VICTORY_ZONE)
                         && contains(z, p.state.x, p.state.y)
@@ -1952,6 +2123,10 @@ impl Simulation {
                     e.night_harmless_ticks = 120;
                     continue;
                 }
+                if void_enemy(e.state.entity_type) {
+                    p.start_void();
+                    break;
+                }
                 p.state.death_timer = 10.;
                 p.flow = false;
                 p.harden = false;
@@ -1967,6 +2142,26 @@ impl Simulation {
                 e.behavior.reset_grass();
             }
         }
+        let living: Vec<_> = self
+            .players
+            .iter()
+            .filter(|(_, p)| p.state.death_timer < 0. && p.void_ticks == 0 && !p.void_pending)
+            .map(|(&id, p)| (id, p.state.x, p.state.y, p.state.radius))
+            .collect();
+        for (&id, p) in &mut self.players {
+            if p.void_ticks > 0
+                && living.iter().any(|&(other, x, y, r)| {
+                    id != other && (x - p.state.x).hypot(y - p.state.y) <= r + p.state.radius
+                })
+            {
+                p.void_ticks = 0;
+                p.sync_void();
+            }
+            if p.void_exiled && p.state.death_timer >= 0. && self.void_returning == Some(true) {
+                p.void_pending = true;
+                p.sync_void();
+            }
+        }
         // Resolve rescue from a stable list of surviving allies (no revival
         // chains within a single tick). Reversed enemies can revive too.
         let survivors: Vec<_> = self
@@ -1977,7 +2172,7 @@ impl Simulation {
             .collect();
         let mut rescued = Vec::new();
         for (&id, p) in &mut self.players {
-            if p.state.death_timer < 0. {
+            if p.state.death_timer < 0. || p.void_pending {
                 continue;
             }
             let ally = survivors
@@ -2142,6 +2337,76 @@ mod tests {
         p.set(ClientPayload::FIELD_KEYS);
         sim.apply_input(id, &p).unwrap();
     }
+    #[test]
+    fn void_contact_is_affliction_and_living_ally_cancels_it() {
+        let (mut s, b) = empty_arena();
+        let mut z = crate::proto::Zone::default();
+        z.width = 2000;
+        z.height = 2000;
+        z.r#type = zone_type::ACTIVE_ZONE;
+        s.area.zones.push(z);
+        s.void_returning = Some(false);
+        s.spawn_enemy(
+            entity_type::VOID_CRAWLER_ENEMY,
+            [500., 500.],
+            [0., 0.],
+            15.,
+            b,
+        )
+        .unwrap();
+        let id = s
+            .spawn_player(hero_type::MAGMAX, "p", [520., 500.])
+            .unwrap();
+        s.step();
+        assert!(s.is_alive(id));
+        assert_eq!(s.players[&id].void_ticks, 600);
+        s.enemies.clear();
+        for _ in 0..12 {
+            s.step();
+        }
+        assert_eq!(s.players[&id].void_ticks, 588);
+        s.spawn_player(hero_type::MAGMAX, "ally", [520., 500.])
+            .unwrap();
+        s.step();
+        assert_eq!(s.players[&id].void_ticks, 0);
+        assert!(s.is_alive(id));
+    }
+
+    #[test]
+    fn void_drain_requires_continuous_exposure_for_150_ticks() {
+        let (mut s, b) = empty_arena();
+        let mut z = crate::proto::Zone::default();
+        z.width = 2000;
+        z.height = 2000;
+        z.r#type = zone_type::ACTIVE_ZONE;
+        s.area.zones.push(z);
+        s.void_returning = Some(false);
+        let source = s
+            .spawn_enemy(
+                entity_type::VOID_DRAIN_ENEMY,
+                [500., 500.],
+                [0., 0.],
+                15.,
+                b,
+            )
+            .unwrap();
+        let id = s
+            .spawn_player(hero_type::MAGMAX, "p", [600., 500.])
+            .unwrap();
+        for _ in 0..149 {
+            s.step();
+        }
+        assert_eq!(s.players[&id].void_drain_ticks, 1);
+        assert_eq!(s.players[&id].void_ticks, 0);
+        s.step();
+        assert_eq!(s.players[&id].void_ticks, 600);
+        assert!(s.is_alive(id));
+        assert_eq!(
+            s.enemies[&source].state.entity_type,
+            entity_type::VOID_DRAIN_ENEMY
+        );
+    }
+
     #[test]
     fn garden_projectiles_follow_source_and_retain_identity() {
         let (mut s, b) = empty_arena();
@@ -2384,6 +2649,7 @@ mod tests {
             velocity: [8., 0.],
             bounds: b,
             life: 60,
+            initial_radius: 10.,
         });
         for _ in 0..4 {
             s.step();

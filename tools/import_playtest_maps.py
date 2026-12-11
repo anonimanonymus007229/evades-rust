@@ -35,7 +35,7 @@ def enemy_name(name):
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name[:-5]).lower()
 
 
-def convert(path):
+def convert(path, area_ids):
     entities = {e["id"]: e["components"] for e in read(path)["entities"]}
     region = next(c["Region"] for c in entities.values() if "Region" in c)
     areas = [entities[i] for i in region["areas"]]
@@ -59,6 +59,11 @@ def convert(path):
         a = components["Area"]
         ap = {k: v for k, v in a.items() if k not in ("zones", "assets", "name", "boss")}
         ap["authored"] = True
+        if "VoidArea" in components:
+            rule = components["VoidArea"]
+            target, index = area_ids[rule["target"]]
+            ap["void_destination"] = {"region": target, "index": index,
+                                      "returning": rule.get("returning", False)}
         ap["discovery_experience"] = a.get("discovery_experience", i * 12)
         ap["map_exp_multiplier"] = a.get("map_exp_multiplier", region.get("map_exp_multiplier", 1))
         # Source-derived data only; keep requirements and unsupported settings.
@@ -112,8 +117,15 @@ def generate(source, ravel):
     known.update(re.findall(r'"([^"]+)"', ring.split("pub const UPWARD_RING:")[1].split("];")[0]))
     digest = hashlib.sha256(raw)
     selected = []
-    for path in sorted((source / "regions").glob("*.json")):
-        r = convert(path)
+    paths = sorted((source / "regions").glob("*.json"))
+    area_ids = {}
+    for path in paths:
+        region = next(e["components"]["Region"] for e in read(path)["entities"]
+                      if "Region" in e["components"])
+        for i, area_id in enumerate(region["areas"]):
+            area_ids[area_id] = (region["name"], i)
+    for path in paths:
+        r = convert(path, area_ids)
         if r["name"] not in known:
             continue
         key = old_keys.get(r["name"], path.stem)

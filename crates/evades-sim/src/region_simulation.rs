@@ -460,12 +460,13 @@ impl RegionSimulation {
                 continue;
             }
             let position = self.arenas[&to].default_spawn();
-            let player = self
+            let mut player = self
                 .arenas
                 .get_mut(&from)
                 .unwrap()
                 .take_player(id)
                 .expect("warp source");
+            player.clear_void();
 
             self.arenas
                 .get_mut(&to)
@@ -601,11 +602,87 @@ impl RegionSimulation {
                 arena.step();
             }
         }
+        // Scripted Void transitions precede ordinary portals and also run for
+        // downed exiles. Resolve the importer-preserved authored destination.
+        let scripted: Vec<_> = self
+            .locations
+            .iter()
+            .filter_map(|(&id, &from)| {
+                let p = self.arenas.get(&from)?.players.get(&id)?;
+                if !p.void_pending {
+                    return None;
+                }
+                let rule = &self.regions[from.0].0.areas[from.1].properties["void_destination"];
+                let name = rule["region"].as_str()?;
+                let to_region = self.regions.iter().position(|(r, _)| r.name == name)?;
+                let to_index = usize::try_from(rule["index"].as_u64()?).ok()?;
+                self.regions[to_region].0.areas.get(to_index)?;
+                let returning = rule["returning"].as_bool()?;
+                Some((
+                    id,
+                    from,
+                    (to_region, to_index),
+                    returning,
+                    [p.state.x, p.state.y],
+                ))
+            })
+            .collect();
+        for (id, from, to, returning, position) in scripted {
+            if self.load(to).is_err() {
+                if self.portal_latch.insert(id) {
+                    self.events.push(RegionEvent::PortalBlocked {
+                        player: id,
+                        region: to.0,
+                        area: to.1,
+                    });
+                }
+                continue;
+            }
+            let mut player = self
+                .arenas
+                .get_mut(&from)
+                .unwrap()
+                .take_player(id)
+                .expect("void source");
+            let target = if returning {
+                let from_origin = self.regions[from.0].0.authored_origin().unwrap_or([0., 0.]);
+                let to_origin = self.regions[to.0].0.authored_origin().unwrap_or([0., 0.]);
+                let [x, y, w, h] = self.regions[to.0].0.areas[to.1].rect.map(|v| v as f32);
+                let r = player.state.radius;
+                [
+                    (position[0] + (from_origin[0] - to_origin[0]) as f32).clamp(x + r, x + w - r),
+                    (position[1] + (from_origin[1] - to_origin[1] - 1440.) as f32)
+                        .clamp(y + r, y + h - r),
+                ]
+            } else {
+                self.arenas[&to].default_spawn()
+            };
+            player.clear_void();
+            player.void_exiled = !returning;
+            if self.visited.entry(id).or_default().insert(to) {
+                crate::progression::grant_experience(
+                    &mut player.state,
+                    self.regions[to.0].0.discovery_experience(to.1),
+                );
+            }
+            self.arenas
+                .get_mut(&to)
+                .unwrap()
+                .insert_player(id, player, target);
+            self.locations.insert(id, to);
+            self.portal_latch.insert(id);
+            self.completed.remove(&id);
+            self.events.push(RegionEvent::RegionTransfer {
+                player: id,
+                from: from.0,
+                to: to.0,
+            });
+        }
         let mut transfers = Vec::new();
         for (&id, &index) in &self.locations {
             let arena = &self.arenas[&index];
             let player = arena.player(id).expect("location must own player");
-            if player.death_timer >= 0. {
+            if player.death_timer >= 0. || arena.players[&id].void_pending {
                 continue;
             }
             let p = [player.x, player.y];
@@ -618,10 +695,28 @@ impl RegionSimulation {
             {
                 self.events.push(RegionEvent::Victory(id));
             }
-            let exit = arena.area().zones.iter().enumerate().find(|(_, z)| {
+            let (region, offset) = &self.regions[index.0];
+            let exiled = arena.players[&id].void_exiled;
+            let eligible = |zi: usize| {
+                let requirements = &region.areas[index.1].zones[zi].properties["requirements"];
+                requirements.as_array().is_none_or(|rs| {
+                    rs.iter().all(|r| {
+                        r.as_str() == Some("void_locked")
+                            && region.properties["void_realm"].as_bool() == Some(true)
+                            && !exiled
+                    })
+                })
+            };
+            let touching = |z: &crate::proto::Zone| {
                 matches!(z.r#type, zone_type::EXIT_ZONE | zone_type::TELEPORT_ZONE)
                     && overlap(z, p, player.radius)
-            });
+            };
+            let exit = arena
+                .area()
+                .zones
+                .iter()
+                .enumerate()
+                .find(|(zi, z)| touching(z) && eligible(*zi));
             if let Some((zone_index, exit)) = exit {
                 if self.portal_latch.contains(&id) {
                     continue;
@@ -630,22 +725,7 @@ impl RegionSimulation {
                     p[0] + exit.translate_x as f32,
                     p[1] + exit.translate_y as f32,
                 ];
-                let (region, offset) = &self.regions[index.0];
                 let source = &region.areas[index.1].zones[zone_index];
-                // Gated portals must not silently bypass authored requirements.
-                if source.properties["requirements"]
-                    .as_array()
-                    .is_some_and(|r| !r.is_empty())
-                {
-                    if self.portal_latch.insert(id) {
-                        self.events.push(RegionEvent::PortalBlocked {
-                            player: id,
-                            region: index.0,
-                            area: index.1,
-                        });
-                    }
-                    continue;
-                }
                 let ring = (index.1 == 0 && exit.r#type == zone_type::TELEPORT_ZONE)
                     .then(|| vertical_portal(region.areas[index.1].rect, exit))
                     .flatten()
@@ -768,6 +848,14 @@ impl RegionSimulation {
                         ],
                     ));
                 }
+            } else if arena.area().zones.iter().any(touching) {
+                if self.portal_latch.insert(id) {
+                    self.events.push(RegionEvent::PortalBlocked {
+                        player: id,
+                        region: index.0,
+                        area: index.1,
+                    });
+                }
             } else {
                 self.portal_latch.remove(&id);
             }
@@ -790,6 +878,12 @@ impl RegionSimulation {
                 .unwrap()
                 .take_player(id)
                 .expect("transfer source");
+            if self.regions[to.0].0.areas[to.1].properties["void_destination"]["returning"]
+                .as_bool()
+                != Some(true)
+            {
+                player.clear_void();
+            }
             if self.visited.entry(id).or_default().insert(to) {
                 let xp = self.regions[to.0].0.discovery_experience(to.1);
                 crate::progression::grant_experience(&mut player.state, xp);
@@ -1070,6 +1164,48 @@ mod tests {
             assert!(frame.entities.iter().any(|e| e.id == other));
         }
     }
+    #[test]
+    fn authored_void_transfer_and_downed_return_preserve_identity() {
+        let c = Catalog::load().unwrap();
+        let mut sim = RegionSimulation::new(c.region("Ancient Abyss").unwrap(), 42).unwrap();
+        let id = sim
+            .spawn_at(1, hero_type::MAGMAX, "void", [4000., 240.])
+            .unwrap();
+        let from = sim.locations[&id];
+        {
+            let p = sim
+                .arenas
+                .get_mut(&from)
+                .unwrap()
+                .players
+                .get_mut(&id)
+                .unwrap();
+            p.void_ticks = 1;
+        }
+        sim.step().unwrap();
+        assert_eq!(sim.region_name(id), Some("Vast Void"));
+        assert_eq!(sim.area_index(id), Some(1));
+        let to = sim.locations[&id];
+        {
+            let p = sim
+                .arenas
+                .get_mut(&to)
+                .unwrap()
+                .players
+                .get_mut(&id)
+                .unwrap();
+            assert!(p.void_exiled);
+            p.state.death_timer = 10.;
+        }
+        sim.step().unwrap();
+        assert_eq!(sim.region_name(id), Some("Ancient Abyss"));
+        assert_eq!(sim.area_index(id), Some(1));
+        let p = &sim.arenas[&from].players[&id];
+        assert!(!p.void_exiled && !p.void_pending);
+        assert!(p.state.death_timer >= 0.);
+        assert_eq!(p.state.id, id);
+    }
+
     #[test]
     fn central_core_all_areas_load_and_transfer_preserves_player_state() {
         let c = Catalog::load().unwrap();

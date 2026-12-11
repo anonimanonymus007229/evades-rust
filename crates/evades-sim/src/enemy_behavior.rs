@@ -52,6 +52,11 @@ pub struct Behavior {
     pub(crate) orbit_angle: f32,
     orbit_direction: f32,
     radar_ready: bool,
+    void_home_range: f32,
+    void_turn: f32,
+    burst_left: u8,
+    burst_delay: u8,
+    jitter_rng: u32,
 }
 pub fn kind(name: &str) -> Option<i32> {
     Some(match name {
@@ -69,6 +74,10 @@ pub fn kind(name: &str) -> Option<i32> {
         "oscillating_switch" => e::OSCILLATING_SWITCH_ENEMY,
         "zigzag_switch" => e::ZIGZAG_SWITCH_ENEMY,
         "zoning_switch" => e::ZONING_SWITCH_ENEMY,
+        "void_crawler" => e::VOID_CRAWLER_ENEMY,
+        "void_drain" => e::VOID_DRAIN_ENEMY,
+        "void_swarm" => e::VOID_SWARM_ENEMY,
+        "void_sniper" => e::VOID_SNIPER_ENEMY,
         "cactus" => e::CACTUS_ENEMY,
         "flower" => e::FLOWER_ENEMY,
         "seedling" => e::SEEDLING_ENEMY,
@@ -145,6 +154,10 @@ impl Behavior {
         if !matches!(
             kind,
             e::NORMAL_ENEMY
+                | e::VOID_SNIPER_ENEMY
+                | e::VOID_SWARM_ENEMY
+                | e::VOID_DRAIN_ENEMY
+                | e::VOID_CRAWLER_ENEMY
                 | e::CACTUS_ENEMY
                 | e::RADAR_ENEMY
                 | e::SEEDLING_ENEMY
@@ -274,10 +287,16 @@ impl Behavior {
             orbit_angle: motion.vy.atan2(motion.vx),
             orbit_direction: 1.,
             radar_ready: false,
+            void_home_range: 200.,
+            void_turn: 1.5 / 60.,
+            burst_left: 0,
+            burst_delay: 0,
+            jitter_rng: 1,
         })
     }
     pub fn aura(self) -> Option<(i32, f32)> {
         let (kind, radius) = match self.kind {
+            e::VOID_DRAIN_ENEMY => (effect_type::ENEMY_VOID_DRAIN_EFFECT, 150.),
             e::RADAR_ENEMY => (effect_type::ENEMY_RADAR_EFFECT, 150.),
             e::QUICKSAND_ENEMY => (effect_type::ENEMY_QUICKSAND_EFFECT, 150.),
             e::LAVA_ENEMY => (effect_type::ENEMY_LAVA_EFFECT, 150.),
@@ -360,6 +379,28 @@ impl Behavior {
         if self.kind == e::SEEDLING_ENEMY {
             self.orbit_angle = (random * 360.).round().to_radians();
             self.orbit_direction = if random < 0.5 { -1. } else { 1. };
+        }
+        if self.kind == e::VOID_CRAWLER_ENEMY {
+            self.void_home_range = spawn["home_range"].as_f64().unwrap_or(200.) as f32;
+            self.void_turn = spawn["increment"].as_f64().unwrap_or(1.5) as f32 / 60.;
+        }
+        if matches!(self.kind, e::VOID_SNIPER_ENEMY | e::VOID_SWARM_ENEMY) {
+            self.shot_interval = spawn["release_interval"]
+                .as_f64()
+                .or_else(|| spawn["recharge"].as_f64())
+                .unwrap_or(if self.kind == e::VOID_SWARM_ENEMY {
+                    4500.
+                } else {
+                    3000.
+                }) as f32;
+            self.shot_remaining = spawn["release_time"]
+                .as_f64()
+                .map(|v| v as f32)
+                .unwrap_or((random * self.shot_interval).floor() + 1.);
+            if self.shot_interval <= 0. || self.shot_remaining <= 0. {
+                return Err("invalid void projectile interval".into());
+            }
+            self.jitter_rng = (random * u32::MAX as f32) as u32 | 1;
         }
         Ok(())
     }
@@ -542,9 +583,62 @@ impl Behavior {
             _ => {}
         }
     }
+    fn jitter(&mut self) -> f32 {
+        let mut x = self.jitter_rng;
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        self.jitter_rng = x;
+        x as f32 / u32::MAX as f32
+    }
     pub fn shots(&mut self, motion: &SimEntity, targets: &[Target]) -> Vec<Shot> {
         if let Some(frost) = &mut self.frost {
             return frost.tick([motion.x, motion.y]);
+        }
+        if matches!(self.kind, e::VOID_SWARM_ENEMY | e::VOID_SNIPER_ENEMY) {
+            let swarm = self.kind == e::VOID_SWARM_ENEMY;
+            if self.burst_left == 0 {
+                self.shot_remaining -= 1000. / 60.;
+                if self.shot_remaining <= 0. {
+                    self.burst_left = if swarm { 6 } else { 1 };
+                    self.burst_delay = if swarm { 3 } else { 1 };
+                }
+                return Vec::new();
+            }
+            self.burst_delay = self.burst_delay.saturating_sub(1);
+            if self.burst_delay > 0 {
+                return Vec::new();
+            }
+            let Some((_, angle)) = Self::nearest(motion, targets, 600.) else {
+                return Vec::new();
+            };
+            self.burst_left -= 1;
+            self.burst_delay = 3;
+            if self.burst_left == 0 {
+                self.shot_remaining = self.shot_interval;
+            }
+            return (0..if swarm { 3 } else { 1 })
+                .map(|_| {
+                    let mut position = [motion.x, motion.y];
+                    if swarm {
+                        for x in &mut position {
+                            *x += (0.5 - self.jitter()) * motion.radius / 3.;
+                        }
+                    }
+                    Shot {
+                        kind: if swarm {
+                            e::VOID_SWARM_PROJECTILE
+                        } else {
+                            e::VOID_SNIPER_PROJECTILE
+                        },
+                        position,
+                        angle,
+                        speed: if swarm { 3.5 } else { 5. },
+                        radius: motion.radius / if swarm { 6. } else { 4. },
+                        life: if swarm { 270 } else { 208 },
+                    }
+                })
+                .collect();
         }
         if self.kind == e::RADAR_ENEMY {
             if !self.radar_ready {
@@ -711,6 +805,25 @@ impl Behavior {
             self.angle = motion.vy.atan2(motion.vx);
         }
         match movement_kind {
+            e::VOID_CRAWLER_ENEMY => {
+                if let Some((_, a)) = Self::nearest(motion, targets, self.void_home_range) {
+                    let delta = (a - self.angle).sin().atan2((a - self.angle).cos());
+                    self.angle += delta.clamp(-self.void_turn, self.void_turn);
+                }
+                let phase = self.age % 37;
+                let scale = if phase < 18 {
+                    0.25
+                } else if phase < 36 {
+                    if phase == 18 {
+                        1.
+                    } else {
+                        1. - (((phase - 17) as f32) / 18.).powi(5)
+                    }
+                } else {
+                    0.
+                };
+                self.velocity(motion, self.base_speed * scale);
+            }
             e::CACTUS_ENEMY => {
                 self.sizing = (self.sizing + 0.0425 / 60. * (21. - self.sizing * 20.)).min(1.);
                 motion.radius = self.base_radius * self.sizing;
