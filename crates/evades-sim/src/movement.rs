@@ -38,6 +38,24 @@ impl MovementInput {
         .iter()
         .any(|&k| self.down(k))
     }
+    pub(crate) fn heading(&self) -> [f64; 2] {
+        let up = self.down(key_type::W_KEY) || self.down(key_type::UP_KEY);
+        let down = self.down(key_type::S_KEY) || self.down(key_type::DOWN_KEY);
+        let left = self.down(key_type::A_KEY) || self.down(key_type::LEFT_KEY);
+        let right = self.down(key_type::D_KEY) || self.down(key_type::RIGHT_KEY);
+        let (x, y) = if up || down || left || right {
+            (
+                f64::from(i32::from(right) - i32::from(left)),
+                f64::from(i32::from(down) - i32::from(up)),
+            )
+        } else if self.mouse_active {
+            (f64::from(self.mouse_x), f64::from(self.mouse_y))
+        } else {
+            (0., 0.)
+        };
+        let d = x.hypot(y);
+        if d > 0. { [x / d, y / d] } else { [0., 0.] }
+    }
     pub fn apply(&mut self, command: &ClientPayload) {
         for key in &command.keys {
             if let Some(held) = self.held.get_mut(key.key_type as usize) {
@@ -554,6 +572,7 @@ impl<'a> MovementPhysics<'a> {
                             | effect_type::ENEMY_REPELLING_EFFECT
                             | effect_type::ENEMY_ENLARGING_EFFECT
                             | effect_type::ENEMY_SLIPPERY_EFFECT
+                            | effect_type::ENEMY_QUICKSAND_EFFECT
                     );
                 if complex && !modeled_force && distance < self.radius + f.radius as f64 + travel {
                     return false;

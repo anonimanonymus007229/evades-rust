@@ -42,9 +42,29 @@ pub struct Behavior {
     shot_interval: f32,
     shot_remaining: f32,
     trail_distance: f32,
+    brightness: f32,
+    brightness_delta: f32,
+    switch_interval: u32,
+    switch_remaining: u32,
+    quicksand_strength: f32,
+    reverse_homing: bool,
 }
 pub fn kind(name: &str) -> Option<i32> {
     Some(match name {
+        "star" => e::STAR_ENEMY,
+        "sandrock" => e::SANDROCK_ENEMY,
+        "mist" => e::MIST_ENEMY,
+        "phantom" => e::PHANTOM_ENEMY,
+        "glowy" => e::GLOWY_ENEMY,
+        "firefly" => e::FIREFLY_ENEMY,
+        "quicksand" => e::QUICKSAND_ENEMY,
+        "lava" => e::LAVA_ENEMY,
+        "wavy_switch" => e::WAVY_SWITCH_ENEMY,
+        "spiral_switch" => e::SPIRAL_SWITCH_ENEMY,
+        "homing_switch" => e::HOMING_SWITCH_ENEMY,
+        "oscillating_switch" => e::OSCILLATING_SWITCH_ENEMY,
+        "zigzag_switch" => e::ZIGZAG_SWITCH_ENEMY,
+        "zoning_switch" => e::ZONING_SWITCH_ENEMY,
         "gravity_ghost" => e::GRAVITY_GHOST_ENEMY,
         "repelling_ghost" => e::REPELLING_GHOST_ENEMY,
         "ice_ghost" => e::ICE_GHOST_ENEMY,
@@ -117,6 +137,20 @@ impl Behavior {
         if !matches!(
             kind,
             e::NORMAL_ENEMY
+                | e::STAR_ENEMY
+                | e::SANDROCK_ENEMY
+                | e::MIST_ENEMY
+                | e::PHANTOM_ENEMY
+                | e::GLOWY_ENEMY
+                | e::FIREFLY_ENEMY
+                | e::QUICKSAND_ENEMY
+                | e::LAVA_ENEMY
+                | e::WAVY_SWITCH_ENEMY
+                | e::SPIRAL_SWITCH_ENEMY
+                | e::HOMING_SWITCH_ENEMY
+                | e::OSCILLATING_SWITCH_ENEMY
+                | e::ZIGZAG_SWITCH_ENEMY
+                | e::ZONING_SWITCH_ENEMY
                 | e::GRAVITY_GHOST_ENEMY
                 | e::REPELLING_GHOST_ENEMY
                 | e::ICE_GHOST_ENEMY
@@ -218,10 +252,18 @@ impl Behavior {
             shot_interval: 3000.,
             shot_remaining: 3000.,
             trail_distance: 0.,
+            brightness: 1.,
+            brightness_delta: 1.8 / 60.,
+            switch_interval: 180,
+            switch_remaining: 180,
+            quicksand_strength: 105.,
+            reverse_homing: false,
         })
     }
     pub fn aura(self) -> Option<(i32, f32)> {
         let (kind, radius) = match self.kind {
+            e::QUICKSAND_ENEMY => (effect_type::ENEMY_QUICKSAND_EFFECT, 150.),
+            e::LAVA_ENEMY => (effect_type::ENEMY_LAVA_EFFECT, 150.),
             e::REDUCING_ENEMY => (effect_type::ENEMY_REDUCING_EFFECT, 140.),
             e::WITHERING_ENEMY => (effect_type::ENEMY_WITHERING_EFFECT, 100.),
             e::MAGNETIC_REDUCTION_ENEMY => (effect_type::ENEMY_MAGNETIC_REDUCTION_EFFECT, 125.),
@@ -264,6 +306,34 @@ impl Behavior {
                 return Err("invalid sniper interval".into());
             }
         }
+        if self.kind == e::QUICKSAND_ENEMY {
+            self.quicksand_strength = spawn["quicksand_strength"].as_f64().unwrap_or(105.) as f32;
+            if !self.quicksand_strength.is_finite() || self.quicksand_strength < 0. {
+                return Err("invalid quicksand strength".into());
+            }
+        }
+        if self.kind == e::FIREFLY_ENEMY {
+            let start = -0.5 + random * 2.;
+            self.brightness = start - start.rem_euclid(self.brightness_delta);
+        }
+        if self.is_switch() && spawn["authored"].as_bool() == Some(true) {
+            let interval = spawn["switch_interval"].as_f64().unwrap_or(3000.);
+            if !interval.is_finite() || interval <= 0. {
+                return Err("invalid switch interval".into());
+            }
+            self.switch_interval = (interval * 0.06).ceil().max(1.) as u32;
+            self.switch_remaining = if spawn["randomize_state"].as_bool() == Some(false) {
+                (spawn["switch_time"].as_f64().unwrap_or(0.) * 0.06)
+                    .ceil()
+                    .max(0.) as u32
+            } else if random < 0.5 {
+                0
+            } else {
+                self.switch_interval
+            };
+            self.switch_disabled = false;
+            self.reverse_homing = spawn["reverse"].as_bool().unwrap_or(false);
+        }
         Ok(())
     }
     pub fn set_aura_radius(&mut self, radius: f32) {
@@ -280,10 +350,10 @@ impl Behavior {
         if self.kind == e::TURNING_ENEMY {
             self.turn = turn_speed.unwrap_or(self.base_speed * 2. / 150.);
         }
-        if self.kind == e::WAVY_ENEMY {
+        if self.motion_kind() == e::WAVY_ENEMY {
             self.angle = 0.;
         }
-        if matches!(self.kind, e::ZONING_ENEMY | e::ZIGZAG_ENEMY) {
+        if matches!(self.motion_kind(), e::ZONING_ENEMY | e::ZIGZAG_ENEMY) {
             self.angle =
                 (self.angle / (std::f32::consts::FRAC_PI_2)).round() * std::f32::consts::FRAC_PI_2;
         }
@@ -338,9 +408,42 @@ impl Behavior {
                 | e::NEGATIVE_MAGNETIC_GHOST_ENEMY
         )
     }
+    pub fn quicksand_strength(&self) -> f32 {
+        self.quicksand_strength
+    }
+    pub fn is_switch(&self) -> bool {
+        matches!(
+            self.kind,
+            e::SWITCH_ENEMY
+                | e::WAVY_SWITCH_ENEMY
+                | e::SPIRAL_SWITCH_ENEMY
+                | e::HOMING_SWITCH_ENEMY
+                | e::OSCILLATING_SWITCH_ENEMY
+                | e::ZIGZAG_SWITCH_ENEMY
+                | e::ZONING_SWITCH_ENEMY
+        )
+    }
+    pub fn alpha(&self) -> Option<f32> {
+        matches!(
+            self.kind,
+            e::MIST_ENEMY | e::PHANTOM_ENEMY | e::GLOWY_ENEMY | e::FIREFLY_ENEMY
+        )
+        .then_some(self.brightness.clamp(0., 1.))
+    }
+    fn motion_kind(&self) -> i32 {
+        match self.kind {
+            e::WAVY_SWITCH_ENEMY => e::WAVY_ENEMY,
+            e::SPIRAL_SWITCH_ENEMY => e::SPIRAL_ENEMY,
+            e::HOMING_SWITCH_ENEMY => e::HOMING_ENEMY,
+            e::OSCILLATING_SWITCH_ENEMY => e::OSCILLATING_ENEMY,
+            e::ZIGZAG_SWITCH_ENEMY => e::ZIGZAG_ENEMY,
+            e::ZONING_SWITCH_ENEMY => e::ZONING_ENEMY,
+            _ => self.kind,
+        }
+    }
     pub fn harmless(&self) -> bool {
         self.ghost()
-            || (self.kind == e::SWITCH_ENEMY && self.switch_disabled)
+            || (self.is_switch() && self.switch_disabled)
             || (self.kind == e::GRASS_ENEMY && self.grass_idle)
     }
     pub fn immune(&self) -> bool {
@@ -352,7 +455,8 @@ impl Behavior {
             )
     }
     pub fn switch_time(&self) -> Option<f32> {
-        (self.kind == e::SWITCH_ENEMY).then_some((180 - self.age % 180) as f32 / 60.)
+        self.is_switch()
+            .then_some(self.switch_remaining as f32 / 60.)
     }
     fn nearest(motion: &SimEntity, targets: &[Target], range: f32) -> Option<(f32, f32)> {
         targets
@@ -376,8 +480,12 @@ impl Behavior {
         if !hit {
             return;
         }
+        if self.kind == e::STAR_ENEMY {
+            return;
+        }
         self.angle = motion.vy.atan2(motion.vx);
         match self.kind {
+            e::SANDROCK_ENEMY => self.ramp_speed = self.base_speed,
             e::CHARGING_ENEMY => {
                 self.ramp_speed = 0.;
                 self.charging = false;
@@ -523,10 +631,19 @@ impl Behavior {
     /// Direction is retained during a zero-speed phase; collision reflection
     /// feeds back through the base velocity on the next tick.
     pub fn prepare(&mut self, motion: &mut SimEntity, targets: &[Target]) {
+        let movement_kind = self.motion_kind();
+        if self.is_switch() {
+            self.switch_remaining = self.switch_remaining.saturating_sub(1);
+            if self.switch_remaining == 0 {
+                self.switch_disabled = !self.switch_disabled;
+                self.switch_remaining = self.switch_interval;
+            }
+        }
         if motion.vx.hypot(motion.vy) > 1e-6
             && !matches!(
-                self.kind,
-                e::PUMPKIN_ENEMY
+                movement_kind,
+                e::STAR_ENEMY
+                    | e::PUMPKIN_ENEMY
                     | e::LUNGING_ENEMY
                     | e::WAVY_ENEMY
                     | e::TREE_ENEMY
@@ -535,7 +652,41 @@ impl Behavior {
         {
             self.angle = motion.vy.atan2(motion.vx);
         }
-        match self.kind {
+        match movement_kind {
+            e::STAR_ENEMY => {
+                let jump = self.base_speed > 0. && (self.age + 1) % 21 == 0;
+                if jump {
+                    self.angle += std::f32::consts::PI;
+                }
+                self.velocity(motion, if jump { self.base_speed * 84. } else { 0. });
+            }
+            e::SANDROCK_ENEMY => {
+                self.ramp_speed =
+                    (self.ramp_speed - self.base_speed * 0.005).max(self.base_speed * 0.1);
+                self.velocity(motion, self.ramp_speed);
+            }
+            e::MIST_ENEMY | e::PHANTOM_ENEMY => {
+                let phantom = self.kind == e::PHANTOM_ENEMY;
+                let range = 200. + if phantom { self.base_speed * 32. } else { 0. };
+                let near = targets.iter().any(|t| {
+                    t.detectable
+                        && (t.position[0] - motion.x).hypot(t.position[1] - motion.y) < range
+                });
+                self.brightness = (self.brightness
+                    + if near == phantom {
+                        1.5 / 60.
+                    } else {
+                        -1.5 / 60.
+                    })
+                .clamp(0., 1.);
+            }
+            e::GLOWY_ENEMY | e::FIREFLY_ENEMY => {
+                self.brightness += self.brightness_delta;
+                if self.brightness > 1.5 || self.brightness < -0.5 {
+                    self.brightness = self.brightness.clamp(-0.5, 1.5);
+                    self.brightness_delta = -self.brightness_delta;
+                }
+            }
             e::CHARGING_ENEMY => {
                 let delta = if self.charging { 3. } else { 1.5 };
                 self.ramp_speed =
@@ -587,6 +738,11 @@ impl Behavior {
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0));
                 if let Some((_, angle)) = nearest {
+                    let angle = if self.reverse_homing {
+                        angle + std::f32::consts::PI
+                    } else {
+                        angle
+                    };
                     let delta = (angle - self.angle).sin().atan2((angle - self.angle).cos());
                     if delta.abs() >= 0.05 {
                         self.angle += delta.signum() * 0.05 * (1000. / 60. / 30.);
@@ -639,17 +795,32 @@ impl Behavior {
                 }
                 let step = if self.turn < 0.05 { 0.0011 } else { 0.002 };
                 self.turn += if self.growing { step } else { -step };
-                self.angle += self.turn * 0.5 * self.turn_sign;
+                self.angle += self.turn
+                    * if self.kind == e::SPIRAL_SWITCH_ENEMY {
+                        1.
+                    } else {
+                        0.5
+                    }
+                    * self.turn_sign;
                 self.velocity(motion, self.base_speed);
             }
             e::WAVY_ENEMY => {
-                let interval = (192. / self.base_speed.max(0.001)).ceil() as u32;
-                if self.age > 0 && self.age % interval.max(1) == 0 {
-                    self.turn_sign = -self.turn_sign;
+                if self.kind == e::WAVY_SWITCH_ENEMY {
+                    let interval = (192. / self.base_speed.max(0.001)).ceil() as u32;
+                    if self.age > 0 && self.age % interval.saturating_add(1).max(1) == 0 {
+                        self.turn_sign = -self.turn_sign;
+                    }
+                    self.angle += (0.0175 * self.base_speed * 60. * 10000.).round() / 10000. / 60.
+                        * self.turn_sign;
+                } else {
+                    let interval = (192. / self.base_speed.max(0.001)).ceil() as u32;
+                    if self.age > 0 && self.age % interval.max(1) == 0 {
+                        self.turn_sign = -self.turn_sign;
+                    }
+                    self.angle += (0.0175 * self.base_speed * 2. * 10000.).round() / 10000.
+                        * 0.5
+                        * self.turn_sign;
                 }
-                self.angle += (0.0175 * self.base_speed * 2. * 10000.).round() / 10000.
-                    * 0.5
-                    * self.turn_sign;
                 self.velocity(motion, self.base_speed);
             }
             e::LIQUID_ENEMY => {
@@ -662,11 +833,6 @@ impl Behavior {
                             1.
                         },
                 );
-            }
-            e::SWITCH_ENEMY => {
-                if self.age > 0 && self.age % 180 == 0 {
-                    self.switch_disabled = !self.switch_disabled;
-                }
             }
             e::TELEPORTING_ENEMY => {
                 let interval = (84. / (self.base_speed * 2.).max(0.001)).ceil() as u32;
@@ -697,12 +863,12 @@ impl Behavior {
                 self.velocity(motion, self.base_speed * self.sizing);
             }
             e::OSCILLATING_ENEMY | e::ZIGZAG_ENEMY | e::ZONING_ENEMY => {
-                let zigzag = self.kind == e::ZIGZAG_ENEMY;
+                let zigzag = movement_kind == e::ZIGZAG_ENEMY;
                 let interval = if zigzag { 30 } else { 60 };
                 let phase = self.age % interval;
                 let maximum = self.base_speed * if zigzag { 1.5 } else { 1.4 };
                 if phase == 0 && self.age > 0 {
-                    let turn = if self.kind == e::OSCILLATING_ENEMY {
+                    let turn = if movement_kind == e::OSCILLATING_ENEMY {
                         std::f32::consts::PI
                     } else {
                         std::f32::consts::FRAC_PI_2 * self.turn_sign
@@ -858,5 +1024,85 @@ mod imported_behavior_tests {
         assert!(b.grass_resets_on_hit());
         b.reset_grass();
         assert!(b.harmless());
+    }
+}
+
+#[cfg(test)]
+mod authored_cycle_tests {
+    use super::*;
+
+    #[test]
+    fn star_reverses_and_jumps_on_tick_21() {
+        let mut motion = SimEntity::new(100., 100., 2., 0., 15., e::STAR_ENEMY);
+        let mut behavior = Behavior::new(e::STAR_ENEMY, motion).unwrap();
+        for _ in 0..20 {
+            behavior.prepare(&mut motion, &[]);
+            assert_eq!(motion.vx, 0.);
+        }
+        behavior.prepare(&mut motion, &[]);
+        assert!((motion.vx + 168.).abs() < 0.001);
+        for _ in 0..20 {
+            behavior.prepare(&mut motion, &[]);
+            assert_eq!(motion.vx, 0.);
+        }
+        behavior.prepare(&mut motion, &[]);
+        assert!((motion.vx - 168.).abs() < 0.001);
+    }
+
+    #[test]
+    fn sandrock_decelerates_to_one_tenth_and_resets_on_bounce() {
+        let mut motion = SimEntity::new(100., 100., 4., 0., 15., e::SANDROCK_ENEMY);
+        let mut behavior = Behavior::new(e::SANDROCK_ENEMY, motion).unwrap();
+        for _ in 0..100 {
+            behavior.prepare(&mut motion, &[]);
+        }
+        assert!((motion.vx - 2.).abs() < 0.0001);
+        for _ in 0..100 {
+            behavior.prepare(&mut motion, &[]);
+        }
+        assert!((motion.vx - 0.4).abs() < 0.0001);
+        motion.vx = -motion.vx;
+        behavior.reflected(&motion, [0.4, 0.], &[]);
+        behavior.prepare(&mut motion, &[]);
+        assert!((motion.vx + 3.98).abs() < 0.0001);
+    }
+
+    #[test]
+    fn authored_switch_phase_respects_interval_and_initial_time() {
+        let mut motion = SimEntity::new(100., 100., 3., 0., 15., e::WAVY_SWITCH_ENEMY);
+        let mut behavior = Behavior::new(e::WAVY_SWITCH_ENEMY, motion).unwrap();
+        behavior.configure_authored(&serde_json::json!({
+            "authored":true, "switch_interval":500, "randomize_state":false, "switch_time":100
+        }), 0.5).unwrap();
+        for _ in 0..5 {
+            behavior.prepare(&mut motion, &[]);
+            assert!(!behavior.harmless());
+        }
+        behavior.prepare(&mut motion, &[]);
+        assert!(behavior.harmless());
+        assert_eq!(behavior.switch_time(), Some(0.5));
+        for _ in 0..30 {
+            behavior.prepare(&mut motion, &[]);
+        }
+        assert!(!behavior.harmless());
+    }
+
+    #[test]
+    fn mist_fades_near_hero_but_remains_harmful() {
+        let mut motion = SimEntity::new(100., 100., 1., 0., 15., e::MIST_ENEMY);
+        let mut behavior = Behavior::new(e::MIST_ENEMY, motion).unwrap();
+        let target = [Target {
+            position: [110., 110.],
+            detectable: true,
+        }];
+        for _ in 0..40 {
+            behavior.prepare(&mut motion, &target);
+        }
+        assert!(behavior.alpha().unwrap() < 0.0001);
+        assert!(!behavior.harmless());
+        for _ in 0..20 {
+            behavior.prepare(&mut motion, &[]);
+        }
+        assert!((behavior.alpha().unwrap() - 0.5).abs() < 0.0001);
     }
 }

@@ -67,6 +67,7 @@ pub(crate) struct Player {
     sticky_ticks: u32,
     magnetic_polarity: f64,
     reduced_radius: f32,
+    lava_burn_ticks: u32,
 }
 struct Enemy {
     state: Entity,
@@ -387,6 +388,14 @@ impl Simulation {
                         kind,
                         entity_type::NEGATIVE_MAGNETIC_SNIPER_ENEMY
                             | entity_type::POSITIVE_MAGNETIC_SNIPER_ENEMY
+                            | entity_type::FIREFLY_ENEMY
+                            | entity_type::SWITCH_ENEMY
+                            | entity_type::WAVY_SWITCH_ENEMY
+                            | entity_type::SPIRAL_SWITCH_ENEMY
+                            | entity_type::HOMING_SWITCH_ENEMY
+                            | entity_type::OSCILLATING_SWITCH_ENEMY
+                            | entity_type::ZIGZAG_SWITCH_ENEMY
+                            | entity_type::ZONING_SWITCH_ENEMY
                     ) {
                         sim.random() as f32
                     } else {
@@ -652,6 +661,7 @@ impl Simulation {
                 sticky_ticks: 0,
                 magnetic_polarity: 1.,
                 reduced_radius: 0.,
+                lava_burn_ticks: 0,
             },
         );
         Ok(id)
@@ -893,6 +903,7 @@ impl Simulation {
                     p.state.energy = p.state.max_energy as f32;
                     p.magnetic_polarity = 1.;
                     p.reduced_radius = 0.;
+                    p.lava_burn_ticks = 0;
                     p.flow = false;
                     p.harden = false;
                     p.paralysis = false;
@@ -951,6 +962,8 @@ impl Simulation {
             let mut enlarged = false;
             let mut withering = false;
             let mut reducing = false;
+            let mut lava = false;
+            let mut quicksand = None;
             let mut magnetic_multiplier: f64 = 1.;
             let mut slippery = false;
             let mut force = [0.0f64; 2];
@@ -993,6 +1006,18 @@ impl Simulation {
                                     force[0] += a * dx / d;
                                     force[1] += a * dy / d;
                                 }
+                            }
+                            if kind == effect_type::ENEMY_QUICKSAND_EFFECT
+                                && !p.harden
+                                && !p.state.night_activated
+                            {
+                                quicksand = Some(f64::from(enemy.behavior.quicksand_strength()));
+                            }
+                            if kind == effect_type::ENEMY_LAVA_EFFECT
+                                && !p.harden
+                                && !p.state.night_activated
+                            {
+                                lava = true;
                             }
                             if kind == effect_type::ENEMY_BARRIER_EFFECT {
                                 p.barrier = true;
@@ -1084,6 +1109,21 @@ impl Simulation {
                 + if enlarged { 10. } else { 0. };
             p.state.is_enlarging = enlarged;
             p.state.set(Entity::FIELD_IS_ENLARGING);
+            if lava {
+                if p.state.energy >= p.state.max_energy as f32 {
+                    p.state.energy = 0.;
+                    p.lava_burn_ticks = 90;
+                } else {
+                    p.state.energy = (p.state.energy + 8. / 60.).min(p.state.max_energy as f32);
+                }
+            }
+            p.state.is_burning = p.lava_burn_ticks > 0;
+            p.state.is_burning_time = p.lava_burn_ticks as f32 * 1000. / 60.;
+            p.state.lava_gaining_energy = lava;
+            p.state.set(Entity::FIELD_IS_BURNING);
+            p.state.set(Entity::FIELD_IS_BURNING_TIME);
+            p.state.set(Entity::FIELD_LAVA_GAINING_ENERGY);
+            p.lava_burn_ticks = p.lava_burn_ticks.saturating_sub(1);
             let mut movement_state = p.state.clone();
             movement_state.is_enlarging = false;
 
@@ -1124,6 +1164,14 @@ impl Simulation {
                     force[1] +=
                         magnetic * magnetic_multiplier * p.magnetic_polarity * speed_multiplier
                             / 60.;
+                }
+                if let Some(quicksand) = quicksand {
+                    let heading = p.input.heading();
+                    force = [heading[0] * quicksand / 60., heading[1] * quicksand / 60.];
+                    next.x = p.motion.x;
+                    next.y = p.motion.y;
+                    next.vx = force[0];
+                    next.vy = force[1];
                 }
                 if force != [0., 0.] {
                     let shifted = physics.resolve_position(next.x + force[0], next.y + force[1]);
@@ -1308,6 +1356,14 @@ impl Simulation {
                     }),
             })
             .collect();
+        let visible_targets: Vec<_> = self
+            .players
+            .values()
+            .map(|p| Target {
+                position: [p.state.x, p.state.y],
+                detectable: !p.state.night_activated,
+            })
+            .collect();
         let mut enemy_shots = Vec::new();
         for enemy in self.enemies.values_mut() {
             enemy.previous = [enemy.state.x, enemy.state.y];
@@ -1320,7 +1376,14 @@ impl Simulation {
             enemy.behavior.advance_grass();
             let frozen = enemy.freeze_ticks > 0 || enemy.paralysis_ticks > 0;
             if !frozen {
-                enemy.behavior.prepare(&mut enemy.motion, &targets);
+                enemy.behavior.prepare(
+                    &mut enemy.motion,
+                    if enemy.state.entity_type == entity_type::PHANTOM_ENEMY {
+                        &visible_targets
+                    } else {
+                        &targets
+                    },
+                );
             }
             let mut motion = enemy.motion;
             // Keep base velocity, including the reflected sign. Apply speed
@@ -1338,7 +1401,15 @@ impl Simulation {
                     motion.radius *= 0.25;
                 }
                 let old = [motion.vx, motion.vy];
-                motion.predict(1, enemy.bounds);
+                if enemy.state.entity_type == entity_type::STAR_ENEMY {
+                    let b = enemy.bounds;
+                    motion.x = (motion.x + motion.vx)
+                        .clamp(b.left + motion.radius, b.right - motion.radius);
+                    motion.y = (motion.y + motion.vy)
+                        .clamp(b.top + motion.radius, b.bottom - motion.radius);
+                } else {
+                    motion.predict(1, enemy.bounds);
+                }
                 if !self.walls.is_empty() {
                     let mut position = Motion {
                         x: f64::from(motion.x),
@@ -1364,6 +1435,14 @@ impl Simulation {
                 enemy.motion.vx = motion.vx / scale;
                 enemy.motion.vy = motion.vy / scale;
                 enemy.motion.wall_dir = motion.wall_dir;
+                if enemy.state.entity_type == entity_type::STAR_ENEMY {
+                    enemy.motion.vx = 0.;
+                    enemy.motion.vy = 0.;
+                }
+            }
+            if let Some(alpha) = enemy.behavior.alpha() {
+                enemy.state.alpha = alpha;
+                enemy.state.set(Entity::FIELD_ALPHA);
             }
             enemy.state.x = enemy.motion.x;
             enemy.state.y = enemy.motion.y;
@@ -1910,6 +1989,43 @@ mod tests {
         p.set(ClientPayload::FIELD_KEYS);
         sim.apply_input(id, &p).unwrap();
     }
+    #[test]
+    fn quicksand_uses_input_direction_and_lava_overflow_burns() {
+        let (mut s, b) = empty_arena();
+        let mut z = crate::proto::Zone::default();
+        z.width = 2000;
+        z.height = 2000;
+        z.r#type = zone_type::ACTIVE_ZONE;
+        s.area.zones.push(z);
+        let id = s
+            .spawn_player(hero_type::MAGMAX, "target", [500., 500.])
+            .unwrap();
+        s.spawn_enemy(entity_type::QUICKSAND_ENEMY, [600., 500.], [0., 0.], 15., b)
+            .unwrap();
+        key(&mut s, id, key_type::D_KEY, true);
+        s.step();
+        assert!((s.players[&id].state.x - 501.75).abs() < 0.001);
+        key(&mut s, id, key_type::D_KEY, false);
+        s.step();
+        assert!((s.players[&id].state.x - 501.75).abs() < 0.001);
+
+        s.enemies.clear();
+        s.spawn_enemy(entity_type::LAVA_ENEMY, [600., 500.], [0., 0.], 15., b)
+            .unwrap();
+        let p = s.players.get_mut(&id).unwrap();
+        p.state.energy = p.state.max_energy as f32;
+        s.step();
+        assert_eq!(s.players[&id].state.energy, 0.);
+        assert!(s.players[&id].state.is_burning);
+        assert_eq!(s.players[&id].lava_burn_ticks, 89);
+        s.enemies.clear();
+        for _ in 0..90 {
+            s.step();
+        }
+        assert!(!s.players[&id].state.is_burning);
+        assert!(s.is_alive(id));
+    }
+
     #[test]
     fn magnetic_ghost_switches_polarity_and_speed_ghost_reduces_stat() {
         let (mut s, b) = empty_arena();
