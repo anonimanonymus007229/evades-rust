@@ -66,7 +66,7 @@ To inspect available starting regions or choose another one:
 .\target\release\evades-server.exe --region "Central Core Hard"
 ```
 
-The bundled catalog contains 68 map definitions (3,461 authored/static areas), including all 25 main-ring regions. Data is derived from the local Evades playtest bridge export (2.4.0) and historical [Ravel](https://github.com/Pifary-dev/ravel) maps. It targets the current legacy protocol, not the new playtest protocol. Exact official physics and complete play-throughs are not yet verified. Unsupported enemy types, special map assets, gated portals and procedural continuation (including Endless Echo) remain limitations. Run `evades-server.exe --list-regions` for current arena-loading coverage.
+The bundled catalog contains 53 authored map definitions (2,686 static areas), including all 25 main-ring regions. The sole map source is the local Evades playtest bridge export (2.4.0). The server targets the legacy protocol, not the new playtest protocol. Exact official physics and complete play-throughs are not yet verified. Special map mechanics, gated portals and procedural continuation (including Endless Echo) remain limitations. Run `evades-server.exe --list-regions` for current arena-loading coverage.
 
 Local chat supports public messages, private messages, replies, blocking, spectating, session reset, surrender and region warps. Enter `/help` for the command list or `/rules` for the game guidelines. For example, `/warp ww` goes to Wacky Wonderland, `/warp random` selects an available destination, and `/reset Magmax` starts a new run. Block lists are session-local. Spectating leaves your original character in the simulation without active movement input; it can still be affected by the game.
 

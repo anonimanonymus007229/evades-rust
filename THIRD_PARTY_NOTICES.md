@@ -8,13 +8,7 @@ Source and reference: [Evades](https://evades.io).
 
 The bundled [texture atlas](assets/packed-texture-0.5aaa5840.webp) originates from the original game. The protocol schema, game configuration and rendering metadata in [data/](data/) include information derived from the original game and its client. The Evades name and original game assets belong to their respective rights holders. No separate open-source license for the original game artwork is established by this repository; the MIT license does not relicense it. Confirm applicable redistribution permissions before distributing those assets.
 
-## Ravel
-
-Source: [Pifary-dev/ravel](https://github.com/Pifary-dev/ravel).
-
-Copyright (c) 2024 Pifary-dev. MIT license; the complete notice is preserved in [data/RAVEL-LICENSE.txt](data/RAVEL-LICENSE.txt).
-
-The region catalog ([data/regions.json](data/regions.json)) includes historical Ravel map definitions and derived map data from the local Evades playtest bridge export (2.4.0). The Evades material remains subject to its original rights holders; the Ravel MIT license applies to Ravel material only. Parts of the local simulation are informed by Ravel's historical single-player implementation. See [tools/import_playtest_maps.py](tools/import_playtest_maps.py) for the combined import process.
+The region catalog ([data/regions.json](data/regions.json)) is generated solely from the local Evades playtest bridge export (2.4.0). This material remains subject to its original rights holders. See [tools/import_playtest_maps.py](tools/import_playtest_maps.py) for the import process.
 
 ## Rust dependencies
 

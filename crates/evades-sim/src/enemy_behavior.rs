@@ -5,11 +5,7 @@ use crate::{
     proto::{effect_type, entity_type as e},
 };
 
-// Local-only wire types for Ravel enemies absent from the official schema.
-pub const LOCAL_BURNING: i32 = 10001;
-pub const LOCAL_STICKY_SNIPER: i32 = 10002;
-pub const LOCAL_STICKY_SHOT: i32 = 10003;
-pub const LOCAL_STICKY_TRAIL: i32 = 10004;
+// Local identity for the authored Fake Pumpkin prefab, which uses the legacy pumpkin wire type.
 pub const LOCAL_FAKE_PUMPKIN: i32 = 10005;
 #[derive(Clone, Copy, Debug)]
 pub struct Target {
@@ -115,7 +111,7 @@ pub fn kind(name: &str) -> Option<i32> {
         "trisniper" => e::TRISNIPER_ENEMY,
         "multisniper" => e::MULTISNIPER_ENEMY,
         "wind_sniper" => e::WIND_SNIPER_ENEMY,
-        "wind" | "wind_ghost" => e::WIND_GHOST_ENEMY,
+        "wind_ghost" => e::WIND_GHOST_ENEMY,
         "blocking" => e::BLOCKING_ENEMY,
         "star" => e::STAR_ENEMY,
         "sandrock" => e::SANDROCK_ENEMY,
@@ -167,8 +163,7 @@ pub fn kind(name: &str) -> Option<i32> {
         "experience_drain" => e::EXPERIENCE_DRAIN_ENEMY,
         "poison_ghost" => e::POISON_GHOST_ENEMY,
         "crumbling" => e::CRUMBLING_ENEMY,
-        "burning" => LOCAL_BURNING,
-        "sticky_sniper" => LOCAL_STICKY_SNIPER,
+
         "gravity" => e::GRAVITY_ENEMY,
         "repelling" => e::REPELLING_ENEMY,
         "wall" => e::WALL_ENEMY,
@@ -305,8 +300,6 @@ impl Behavior {
                 | e::EXPERIENCE_DRAIN_ENEMY
                 | e::POISON_GHOST_ENEMY
                 | e::CRUMBLING_ENEMY
-                | LOCAL_BURNING
-                | LOCAL_STICKY_SNIPER
                 | e::GRAVITY_ENEMY
                 | e::REPELLING_ENEMY
                 | e::WALL_ENEMY
@@ -952,7 +945,7 @@ impl Behavior {
         }
         let (kind, speed, radius, life) = match self.kind {
             e::SNIPER_ENEMY => (e::SNIPER_PROJECTILE, 5., motion.radius / 2., 420),
-            LOCAL_STICKY_SNIPER => (LOCAL_STICKY_SHOT, 6., motion.radius / 1.5, 420),
+
             e::TREE_ENEMY => {
                 if self.age % 264 != 0 {
                     return Vec::new();
@@ -1006,14 +999,7 @@ impl Behavior {
             }
             _ => return Vec::new(),
         };
-        if self.age
-            % if self.kind == LOCAL_STICKY_SNIPER {
-                120
-            } else {
-                180
-            }
-            != 0
-        {
+        if self.age % 180 != 0 {
             return Vec::new();
         }
         let Some((_, angle)) = Self::nearest(motion, targets, 600.) else {

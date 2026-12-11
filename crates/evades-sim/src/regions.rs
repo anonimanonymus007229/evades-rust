@@ -1,4 +1,4 @@
-//! Single-file catalog of authored map references and historical Ravel maps.
+//! Single-file catalog of authored map references.
 //! Original source properties remain available; unimplemented rules must
 //! never be silently interpreted as supported gameplay.
 use crate::proto::{Area, Zone, texture_type, zone_type};
@@ -195,7 +195,7 @@ impl Region {
                 zone.texture = v;
                 zone.set(Zone::FIELD_TEXTURE);
             }
-            // Ravel friction is the discarded velocity fraction; preserve
+            // Legacy friction is the discarded velocity fraction; preserve
             // the original numerical convention used by MovementPhysics.
             if let Some(v) = z.properties["friction"]
                 .as_f64()
@@ -208,7 +208,7 @@ impl Region {
                 zone.friction = v as f32;
                 zone.set(Zone::FIELD_FRICTION);
             }
-            // Ravel legacy movement speeds are in world units per 30 Hz tick.
+            // Catalog movement speeds are in world units per 30 Hz tick.
             for (name, field) in [
                 ("minimum_speed", Zone::FIELD_MINIMUM_SPEED),
                 ("maximum_speed", Zone::FIELD_MAXIMUM_SPEED),
@@ -270,11 +270,18 @@ mod tests {
     #[test]
     fn imported_catalog_has_all_source_areas() {
         let c = Catalog::load().unwrap();
-        assert_eq!(c.regions.len(), 68);
+        assert_eq!(c.regions.len(), 53);
         assert_eq!(
             c.regions.values().map(|r| r.areas.len()).sum::<usize>(),
-            3461
+            2686
         );
+        assert!(
+            c.regions
+                .values()
+                .all(|r| r.authored_origin().is_some()
+                    && r.properties["authored_source"].is_string())
+        );
+        assert_eq!(c.region("Sparkling Shrine Hard").unwrap().areas.len(), 51);
         let r = c.region("Central Core").unwrap();
         assert_eq!(r.areas.len(), 41);
         let a = r.protocol_area(0).unwrap();

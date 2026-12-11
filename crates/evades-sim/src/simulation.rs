@@ -63,8 +63,7 @@ pub(crate) struct Player {
     harden: bool,
     paralysis: bool,
     barrier: bool,
-    burn_ticks: u32,
-    sticky_ticks: u32,
+
     magnetic_polarity: f64,
     reduced_radius: f32,
     lava_burn_ticks: u32,
@@ -209,26 +208,35 @@ pub struct Simulation {
     events: Vec<Event>,
     pending_events: Vec<Event>,
 }
-fn wind_displace(p: &mut Player, source: [f32; 2], r: f32, world: &World, projectile: bool) {
-    if r <= 0. {
-        return;
-    }
+// The authored wind prefabs specify a contact displacement kernel. Its
+// native implementation is not exported; resolve circle penetration locally
+// through the same collision solver as hero movement.
+fn wind_displace(p: &mut Player, source: [f32; 2], r: f32, world: &World) {
     let mut own = p.state.clone();
     own.lead_time = 0.;
     own.void_time = 0.;
     own.is_enlarging = false;
     let physics = MovementPhysics::authoritative(world, &own);
-    for _ in 0..if projectile { 25 } else { 100 } {
-        let dx = p.motion.x - f64::from(source[0]);
-        let dy = p.motion.y - f64::from(source[1]);
-        let d = dx.hypot(dy);
-        if d >= f64::from(r + p.state.radius) {
-            break;
-        }
-        let a = dy.atan2(dx);
-        let step = if projectile { 32. } else { 8. } * 2f64.powf(-d / (f64::from(r) / 2.));
-        let next =
-            physics.resolve_position(p.motion.x + a.cos() * step, p.motion.y + a.sin() * step);
+    let dx = p.motion.x - f64::from(source[0]);
+    let dy = p.motion.y - f64::from(source[1]);
+    let distance = dx.hypot(dy);
+    let penetration = f64::from(r + p.state.radius) - distance;
+    if penetration <= 0. || r <= 0. {
+        return;
+    }
+    let direction = if distance > 1e-9 {
+        [dx / distance, dy / distance]
+    } else {
+        [1., 0.]
+    };
+    // Sweep in small steps so contact displacement cannot skip thin walls.
+    let steps = (penetration / 2.).ceil().max(1.) as usize;
+    let step = penetration / steps as f64;
+    for _ in 0..steps {
+        let next = physics.resolve_position(
+            p.motion.x + direction[0] * step,
+            p.motion.y + direction[1] * step,
+        );
         if (next.x - p.motion.x).hypot(next.y - p.motion.y) < 1e-8 {
             break;
         }
@@ -352,7 +360,7 @@ impl Simulation {
                     spawn["radius"].as_f64().ok_or("missing enemy radius")? as f32;
                 let compound = types.iter().all(|t| t.as_str() == Some("crystal_wall"));
                 let radius = if compound { 0. } else { authored_radius };
-                // Ravel velocity is per legacy 30Hz tick.
+                // Catalog speed uses legacy 30 Hz units.
                 let raw_speed = spawn["speed"].as_f64().ok_or("missing enemy speed")? as f32 * 0.5;
                 let reverse = raw_speed < 0.
                     && spawn["reverse"].as_bool() == Some(true)
@@ -451,7 +459,7 @@ impl Simulation {
                         previous_spawn.map(|p| p[1]),
                     )?;
                     let (mut px, mut py, vx, vy) = if t == "wall" {
-                        // Evenly spaced along the inset perimeter, as in Ravel.
+                        // Distribute wall-followers along the inset perimeter.
                         let clockwise = spawn["move_clockwise"].as_bool().unwrap_or(true);
                         let mut wall = SimEntity::new(
                             x + w / 2.,
@@ -973,8 +981,7 @@ impl Simulation {
                 harden: false,
                 paralysis: false,
                 barrier: false,
-                burn_ticks: 0,
-                sticky_ticks: 0,
+
                 magnetic_polarity: 1.,
                 reduced_radius: 0.,
                 lava_burn_ticks: 0,
@@ -1501,8 +1508,6 @@ impl Simulation {
                     z.r#type == zone_type::ACTIVE_ZONE && contains(z, p.state.x, p.state.y)
                 });
             p.barrier = false;
-            p.sticky_ticks = p.sticky_ticks.saturating_sub(1);
-            let mut burning = false;
             let mut disabled = !p.harden
                 && self.enemies.values().any(|enemy| {
                     enemy.state.entity_type == entity_type::DISABLING_GHOST_ENEMY
@@ -1527,12 +1532,6 @@ impl Simulation {
                     if enemy.freeze_ticks > 0 || enemy.paralysis_ticks > 0 {
                         continue;
                     }
-                    if enemy.behavior.kind == enemy_behavior::LOCAL_BURNING
-                        && (p.state.x - enemy.state.x).hypot(p.state.y - enemy.state.y)
-                            < 120. + p.state.radius
-                    {
-                        burning = true;
-                    }
                     if let Some((kind, radius)) = enemy.behavior.aura() {
                         if (p.state.x - enemy.state.x).hypot(p.state.y - enemy.state.y)
                             < radius + p.state.radius
@@ -1555,7 +1554,7 @@ impl Simulation {
                                 let dy = f64::from(p.state.y - enemy.state.y);
                                 let d = dx.hypot(dy);
                                 if d > 0. {
-                                    // Ravel: six legacy units/tick, decaying by half every 100 units.
+                                    // Authored aura magnitude is 180 units/s, halved every 100 units.
                                     let a = 3.
                                         * 2.0f64.powf(-d / 100.)
                                         * if kind == effect_type::ENEMY_GRAVITY_EFFECT {
@@ -1663,20 +1662,7 @@ impl Simulation {
             if !active {
                 p.blocked_auras.clear();
             }
-            p.burn_ticks = if burning {
-                p.burn_ticks.saturating_add(1)
-            } else {
-                p.burn_ticks.saturating_sub(1)
-            };
-            if p.burn_ticks > 60 && !p.barrier && !p.harden {
-                p.state.death_timer = 10.;
-                p.burn_ticks = 0;
-                p.flow = false;
-                p.harden = false;
-                p.paralysis = false;
-                p.state.effects.clear();
-                continue;
-            }
+
             if void_drain && !p.barrier {
                 p.void_drain_ticks = p.void_drain_ticks.saturating_sub(1);
                 if p.void_drain_ticks == 0 {
@@ -1749,9 +1735,6 @@ impl Simulation {
                 p.motion.vy = 0.;
             }
 
-            if p.sticky_ticks > 0 {
-                movement_state.speed *= 0.7;
-            }
             let physics = MovementPhysics::authoritative(&world, &movement_state);
             let mut next = physics.step(p.motion, &p.input, 0., 1.);
             if p.state.lead_time > 0. && !p.harden && !p.state.is_iced && p.void_ticks == 0 {
@@ -2625,8 +2608,6 @@ impl Simulation {
                         | entity_type::ICE_SNIPER_PROJECTILE
                         | entity_type::NEGATIVE_MAGNETIC_SNIPER_PROJECTILE
                         | entity_type::POSITIVE_MAGNETIC_SNIPER_PROJECTILE
-                        | enemy_behavior::LOCAL_STICKY_SHOT
-                        | enemy_behavior::LOCAL_STICKY_TRAIL
                 );
                 state.set(Entity::FIELD_IS_HARMLESS);
                 self.enemy_shots.push(EnemyShot {
@@ -2635,36 +2616,6 @@ impl Simulation {
                     bounds,
                     life: shot.life,
                     initial_radius: shot.radius,
-                    hit_players: Vec::new(),
-                    stopped_star: false,
-                });
-            }
-        }
-        let trails: Vec<_> = self
-            .players
-            .values()
-            .filter(|p| {
-                p.sticky_ticks > 0
-                    && p.sticky_ticks % 15 == 0
-                    && p.state.death_timer < 0.
-                    && self.area.zones.iter().any(|z| {
-                        z.r#type == zone_type::ACTIVE_ZONE && contains(z, p.state.x, p.state.y)
-                    })
-            })
-            .map(|p| [p.state.x, p.state.y])
-            .collect();
-        for pos in trails {
-            if let Ok(id) = self.id() {
-                let mut state =
-                    base_entity(id, enemy_behavior::LOCAL_STICKY_TRAIL, pos[0], pos[1], 8.);
-                state.is_harmless = true;
-                state.set(Entity::FIELD_IS_HARMLESS);
-                self.enemy_shots.push(EnemyShot {
-                    state,
-                    velocity: [0., 0.],
-                    bounds: bounds(&self.area),
-                    life: 300,
-                    initial_radius: 8.,
                     hit_players: Vec::new(),
                     stopped_star: false,
                 });
@@ -2707,9 +2658,7 @@ impl Simulation {
                 let speed = shot.velocity[0].hypot(shot.velocity[1]);
                 shot.velocity = [a.cos() * speed, a.sin() * speed];
             }
-            if shot.state.entity_type == enemy_behavior::LOCAL_STICKY_TRAIL {
-                shot.state.radius = (300 - shot.life).min(150) as f32 / 3.;
-            }
+
             shot.state.x += shot.velocity[0];
             shot.state.y += shot.velocity[1];
             let r = shot.state.radius;
@@ -2811,7 +2760,7 @@ impl Simulation {
                     continue;
                 }
                 if shot.state.entity_type == entity_type::WIND_SNIPER_PROJECTILE {
-                    wind_displace(p, [shot.state.x, shot.state.y], r, &world, true);
+                    wind_displace(p, [shot.state.x, shot.state.y], r, &world);
                     continue;
                 }
                 if matches!(
@@ -2847,13 +2796,6 @@ impl Simulation {
                         ] {
                             p.state.set(f);
                         }
-                    }
-                    enemy_behavior::LOCAL_STICKY_SHOT => {
-                        p.sticky_ticks = 60;
-                    }
-                    enemy_behavior::LOCAL_STICKY_TRAIL => {
-                        p.sticky_ticks = p.sticky_ticks.max(2);
-                        continue;
                     }
                     entity_type::NEGATIVE_MAGNETIC_SNIPER_PROJECTILE => {
                         p.magnetic_polarity = 1.;
@@ -3053,7 +2995,7 @@ impl Simulation {
                 if (p.state.x - e.state.x).hypot(p.state.y - e.state.y)
                     < p.state.radius + e.state.radius
                 {
-                    wind_displace(p, [e.state.x, e.state.y], e.state.radius, &world, false);
+                    wind_displace(p, [e.state.x, e.state.y], e.state.radius, &world);
                 }
             }
         }
@@ -3858,7 +3800,7 @@ mod tests {
                 total += 1;
             }
         }
-        assert_eq!(total, 3461);
+        assert_eq!(total, 2686);
     }
     #[test]
     fn deterministic_multi_player_and_world_view() {

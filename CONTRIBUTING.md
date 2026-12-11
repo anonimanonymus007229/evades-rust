@@ -16,7 +16,7 @@ Until then, useful work includes fixing reproducible client bugs, improving rend
 
 ## Set up and find the right code
 
-Follow the Windows prerequisites and build instructions in the [Quick start](README.md#quick-start). Python is needed for the data generators, not normal client or server runtime. Keep the original browser client and [Ravel](https://github.com/Pifary-dev/ravel) as separate references rather than copying their behavior into the project without validation.
+Follow the Windows prerequisites and build instructions in the [Quick start](README.md#quick-start). Python is needed for the data generators, not normal client or server runtime. Use the original browser client and the authored playtest scripts as references; validate behavior against the target protocol.
 
 | Location | Responsibility |
 | --- | --- |
@@ -45,16 +45,14 @@ python tools/gen_schema.py data/schema.json crates/evades-proto/src/schema.rs --
 
 The shared [game configuration](data/config.json) contains hero and ability definitions. [data/render.json](data/render.json) holds visual and UI metadata. Check reference versions before changing these files; an older browser snapshot may not describe the current service.
 
-The map catalog [data/regions.json](data/regions.json) combines authored maps from the local Evades playtest bridge export (2.4.0) with historical Ravel map definitions. Keep the extracted source trees separate from tracked code. Use `evades-playtest/extracted-luau/bridge/map` and a separate checkout at `ravel/`. The importer filters authored names against the legacy client region list and main ring. Preserve the [Ravel license notice](data/RAVEL-LICENSE.txt).
+The map catalog [data/regions.json](data/regions.json) is generated exclusively from the local Evades playtest bridge export (2.4.0). Keep the extracted source tree separate from tracked code at `evades-playtest/extracted-luau/bridge/map`. The importer preserves all exported regions and their authored properties.
 
 ```powershell
 python tools/import_playtest_maps.py
 python tools/import_playtest_maps.py --check
 ```
 
-The older Ravel-only importer remains available for historical data. Imported playtest rules are references to validate against legacy behavior, not proof of exact compatibility.
-
-Ravel is a historical single-player reference, not the official authoritative simulation. Imported map definitions can contain unsupported zones, enemy behavior or assets. Do not silently substitute normal enemies or empty arenas to make a region pass validation. Distinguish verified, inferred and unimplemented rules.
+Imported playtest rules are references to validate against legacy behavior, not proof of exact compatibility. Imported map definitions can contain unsupported zones, enemy behavior or assets. Do not silently substitute normal enemies or empty arenas to make a region pass validation. Distinguish verified, inferred and unimplemented rules.
 
 ## Reconstruct and verify game mechanics
 

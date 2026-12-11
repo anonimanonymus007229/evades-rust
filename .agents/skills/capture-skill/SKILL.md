@@ -5,7 +5,7 @@ description: Reconstruct and validate game ability or enemy physics from opt-in 
 
 # Capture, reconstruct, validate
 
-Use this workflow when an ability or enemy mechanic is not fully understood. Treat the official server as the source of observations, not as source code you possess. Ravel and ability descriptions are references, not proof of server behavior. Read AGENTS.md and inspect the current branch. Keep game mechanics independent from rendering, transport, and user-input policy.
+Use this workflow when an ability or enemy mechanic is not fully understood. Treat the official server as the source of observations, not as source code you possess. Authored playtest scripts and ability descriptions are references, not proof of legacy server behavior. Read AGENTS.md and inspect the current branch. Keep game mechanics independent from rendering, transport, and user-input policy.
 
 ## 1. Inspect before instrumenting
 

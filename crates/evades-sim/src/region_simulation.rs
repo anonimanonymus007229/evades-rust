@@ -36,7 +36,7 @@ pub enum RegionEvent {
     },
 }
 pub struct RegionSimulation {
-    regions: Vec<(Region, [f64; 2])>,
+    regions: Vec<Region>,
     start: usize,
     seed: u64,
     tick: u64,
@@ -149,35 +149,6 @@ fn ring_arrival(
     };
     Ok([x, y])
 }
-// Ravel main.js world placements for lateral portals and legacy maps.
-// Keep order for nearest-world ties. Different layouts are separate networks.
-const MAIN: &[(&str, [f64; 2])] = &[
-    ("centralCore", [0., 0.]),
-    ("hauntedHalls", [0., 2560.]),
-    ("peculiarPyramid", [0., 5120.]),
-    ("wackyWonderland", [0., 16800.]),
-    ("glacialGorge", [0., 18240.]),
-    ("viciousValley", [0., 19680.]),
-    ("humongousHollow", [0., 21120.]),
-    ("eliteExpanse", [0., 22560.]),
-    ("centralCoreHard", [0., 24000.]),
-    ("dangerousDistrict", [0., 25440.]),
-    ("quietQuarry", [0., 26880.]),
-    ("monumentalMigration", [0., 28320.]),
-    ("ominousOccult", [0., 29760.]),
-    ("viciousValleyHard", [0., 31040.]),
-    ("frozenFjord", [0., 32480.]),
-    ("restlessRidge", [-1952., 46880.]),
-    ("toxicTerritory", [-1952., 43680.]),
-    ("magnetic_monopole", [-1952., 44800.]),
-    ("assorted_alcove", [-1952., 46080.]),
-    ("stellarSquare", [-1952., -480.]),
-    ("magnetic_monopole_hard", [92748., 44800.]),
-];
-fn distance_to(rect: [f64; 4], p: [f64; 2]) -> f64 {
-    (p[0] - p[0].clamp(rect[0], rect[0] + rect[2]))
-        .hypot(p[1] - p[1].clamp(rect[1], rect[1] + rect[3]))
-}
 fn geometry_map(region: &Region) -> Result<BinaryMap, String> {
     if region.areas.is_empty() {
         return Err("empty region".into());
@@ -225,53 +196,13 @@ impl RegionSimulation {
         // before admission, rather than making an entire region unjoinable.
         let spawn = Simulation::from_region(region, 0, seed_for(seed, 0))?.default_spawn();
         let catalog = Catalog::load()?;
-        let mut regions = Vec::new();
-        if MAIN
-            .iter()
-            .any(|(key, _)| catalog.region(key).is_some_and(|r| r.name == region.name))
-        {
-            for (key, offset) in MAIN {
-                let r = catalog.region(key).ok_or("missing linked region")?;
-                regions.push((
-                    if r.name == region.name {
-                        region.clone()
-                    } else {
-                        r.clone()
-                    },
-                    *offset,
-                ));
-            }
-        } else {
-            regions.push((region.clone(), [0., 0.]));
-        }
-        let start = regions
-            .iter()
-            .position(|(r, _)| r.name == region.name)
-            .ok_or("missing start region")?;
-        // New maps can be added to the catalog without editing legacy offsets.
-        // The ordered ring resolves by name, not world coordinates.
-        for name in UPWARD_RING
-            .iter()
-            .filter(|_| ring_destination(&region.name, true).is_some())
-        {
-            if !regions
-                .iter()
-                .any(|(r, _)| r.name.eq_ignore_ascii_case(name))
-            {
-                if let Some(r) = catalog.region(name) {
-                    regions.push((r.clone(), [0., 0.]));
-                }
+        let mut regions = vec![region.clone()];
+        for r in catalog.regions.values() {
+            if r.name != region.name {
+                regions.push(r.clone());
             }
         }
-        for r in catalog
-            .regions
-            .values()
-            .filter(|r| r.authored_origin().is_some())
-        {
-            if !regions.iter().any(|(existing, _)| existing.name == r.name) {
-                regions.push((r.clone(), [0., 0.]));
-            }
-        }
+        let start = 0;
         let result = Self {
             regions,
             start,
@@ -293,7 +224,7 @@ impl RegionSimulation {
     }
     fn load(&mut self, key: (usize, usize)) -> Result<(), String> {
         if !self.arenas.contains_key(&key) {
-            let (region, _) = self.regions.get(key.0).ok_or("unknown region")?;
+            let region = self.regions.get(key.0).ok_or("unknown region")?;
             let seed = if key.0 == self.start {
                 self.seed
             } else {
@@ -330,7 +261,7 @@ impl RegionSimulation {
     pub fn region_name(&self, id: EntityId) -> Option<&str> {
         self.locations
             .get(&id)
-            .map(|key| self.regions[key.0].0.name.as_str())
+            .map(|key| self.regions[key.0].name.as_str())
     }
     pub fn stop_input(&mut self, id: EntityId) {
         if let Some(key) = self.locations.get(&id) {
@@ -356,8 +287,7 @@ impl RegionSimulation {
                 .flat_map(char::to_lowercase)
                 .collect::<String>()
         };
-        // Common game abbreviations take precedence over legacy/custom
-        // maps with identical initials (e.g. Crowded Cavern).
+        // Common game abbreviations take precedence over ambiguous initials.
         let q = match normalize(query).as_str() {
             "cc" => normalize("Central Core"),
             "ww" => normalize("Wacky Wonderland"),
@@ -367,11 +297,7 @@ impl RegionSimulation {
             "sps" => normalize("Sparkling Shrine"),
             other => other.to_owned(),
         };
-        let mut candidates: Vec<_> = catalog
-            .regions
-            .values()
-            .filter(|r| r.name != "Missing Map")
-            .collect();
+        let mut candidates: Vec<_> = catalog.regions.values().collect();
         if q == "random" {
             self.warp_serial = self.warp_serial.wrapping_add(1);
             let start =
@@ -415,45 +341,12 @@ impl RegionSimulation {
         }
         let mut error = "No available region".to_string();
         for region in candidates {
-            let world =
-                if let Some(i) = self.regions.iter().position(|(r, _)| r.name == region.name) {
-                    i
-                } else {
-                    let offset = MAIN
-                        .iter()
-                        .find(|(key, _)| catalog.region(key).is_some_and(|r| r.name == region.name))
-                        .map_or([0., 0.], |(_, o)| *o);
-                    self.regions.push((region.clone(), offset));
-                    self.regions.len() - 1
-                };
-            if ring_destination(&region.name, true).is_some()
-                || MAIN
-                    .iter()
-                    .any(|(key, _)| catalog.region(key).is_some_and(|r| r.name == region.name))
-            {
-                for (key, offset) in MAIN {
-                    if let Some(r) = catalog.region(key) {
-                        if !self
-                            .regions
-                            .iter()
-                            .any(|(existing, _)| existing.name == r.name)
-                        {
-                            self.regions.push((r.clone(), *offset));
-                        }
-                    }
-                }
-                for name in UPWARD_RING {
-                    if let Some(r) = catalog.region(name) {
-                        if !self
-                            .regions
-                            .iter()
-                            .any(|(existing, _)| existing.name == r.name)
-                        {
-                            self.regions.push((r.clone(), [0., 0.]));
-                        }
-                    }
-                }
-            }
+            let world = if let Some(i) = self.regions.iter().position(|r| r.name == region.name) {
+                i
+            } else {
+                self.regions.push(region.clone());
+                self.regions.len() - 1
+            };
             let to = (world, 0);
             if let Err(e) = self.load(to) {
                 error = e;
@@ -578,7 +471,7 @@ impl RegionSimulation {
                 let p = self.arenas.get(&area)?.player(player)?;
                 let mut e = p.clone();
                 e.area_number = (area.1 + 1) as i32;
-                e.region_name = self.regions[area.0].0.name.clone();
+                e.region_name = self.regions[area.0].name.clone();
                 e.set(Entity::FIELD_REGION_NAME);
                 e.set(Entity::FIELD_AREA_NUMBER);
                 Some(e)
@@ -612,11 +505,11 @@ impl RegionSimulation {
                 if !p.void_pending {
                     return None;
                 }
-                let rule = &self.regions[from.0].0.areas[from.1].properties["void_destination"];
+                let rule = &self.regions[from.0].areas[from.1].properties["void_destination"];
                 let name = rule["region"].as_str()?;
-                let to_region = self.regions.iter().position(|(r, _)| r.name == name)?;
+                let to_region = self.regions.iter().position(|r| r.name == name)?;
                 let to_index = usize::try_from(rule["index"].as_u64()?).ok()?;
-                self.regions[to_region].0.areas.get(to_index)?;
+                self.regions[to_region].areas.get(to_index)?;
                 let returning = rule["returning"].as_bool()?;
                 Some((
                     id,
@@ -645,9 +538,9 @@ impl RegionSimulation {
                 .take_player(id)
                 .expect("void source");
             let target = if returning {
-                let from_origin = self.regions[from.0].0.authored_origin().unwrap_or([0., 0.]);
-                let to_origin = self.regions[to.0].0.authored_origin().unwrap_or([0., 0.]);
-                let [x, y, w, h] = self.regions[to.0].0.areas[to.1].rect.map(|v| v as f32);
+                let from_origin = self.regions[from.0].authored_origin().unwrap_or([0., 0.]);
+                let to_origin = self.regions[to.0].authored_origin().unwrap_or([0., 0.]);
+                let [x, y, w, h] = self.regions[to.0].areas[to.1].rect.map(|v| v as f32);
                 let r = player.state.radius;
                 [
                     (position[0] + (from_origin[0] - to_origin[0]) as f32).clamp(x + r, x + w - r),
@@ -662,7 +555,7 @@ impl RegionSimulation {
             if self.visited.entry(id).or_default().insert(to) {
                 crate::progression::grant_experience(
                     &mut player.state,
-                    self.regions[to.0].0.discovery_experience(to.1),
+                    self.regions[to.0].discovery_experience(to.1),
                 );
             }
             self.arenas
@@ -695,7 +588,7 @@ impl RegionSimulation {
             {
                 self.events.push(RegionEvent::Victory(id));
             }
-            let (region, offset) = &self.regions[index.0];
+            let region = &self.regions[index.0];
             let exiled = arena.players[&id].void_exiled;
             let eligible = |zi: usize| {
                 let requirements = &region.areas[index.1].zones[zi].properties["requirements"];
@@ -753,7 +646,7 @@ impl RegionSimulation {
                         .regions
                         .iter()
                         .enumerate()
-                        .filter_map(|(ri, (r, _))| {
+                        .filter_map(|(ri, r)| {
                             let origin = r.authored_origin()?;
                             let local =
                                 [(dest[0] - origin[0]) as f32, (dest[1] - origin[1]) as f32];
@@ -790,7 +683,7 @@ impl RegionSimulation {
                     let Some(world) = self
                         .regions
                         .iter()
-                        .position(|(r, _)| r.name.eq_ignore_ascii_case(name))
+                        .position(|r| r.name.eq_ignore_ascii_case(name))
                     else {
                         if self.portal_latch.insert(id) {
                             self.events.push(RegionEvent::MissingRegionPortal {
@@ -800,59 +693,34 @@ impl RegionSimulation {
                         }
                         continue;
                     };
-                    let dest =
-                        match ring_arrival(exit, p, &self.regions[world].0, up, player.radius) {
-                            Ok(dest) => dest,
-                            Err(_) => {
-                                if self.portal_latch.insert(id) {
-                                    self.events.push(RegionEvent::PortalBlocked {
-                                        player: id,
-                                        region: world,
-                                        area: 0,
-                                    });
-                                }
-                                continue;
+                    let dest = match ring_arrival(exit, p, &self.regions[world], up, player.radius)
+                    {
+                        Ok(dest) => dest,
+                        Err(_) => {
+                            if self.portal_latch.insert(id) {
+                                self.events.push(RegionEvent::PortalBlocked {
+                                    player: id,
+                                    region: world,
+                                    area: 0,
+                                });
                             }
-                        };
+                            continue;
+                        }
+                    };
                     ((world, 0), dest)
                 } else {
-                    let legacy = |name: &str| {
-                        self.regions.iter().any(|(r, o)| {
-                            r.name == name && (name == "Central Core" || *o != [0., 0.])
-                        })
-                    };
-                    if self.regions.len() == 1 || !legacy(&region.name) {
-                        continue;
+                    // A portal without an authored destination or ring link
+                    // cannot safely be assigned to a different region.
+                    if self.portal_latch.insert(id) {
+                        self.events.push(RegionEvent::PortalBlocked {
+                            player: id,
+                            region: index.0,
+                            area: index.1,
+                        });
                     }
-                    let global = [
-                        f64::from(local[0]) + offset[0],
-                        f64::from(local[1]) + offset[1],
-                    ];
-                    let Some((world, (_, dest_offset))) = self
-                        .regions
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, (r, _))| legacy(&r.name))
-                        .min_by(|(_, (a, ao)), (_, (b, bo))| {
-                            let dist = |r: &Region, o: &[f64; 2]| {
-                                let [x, y, w, h] = r.areas[0].rect;
-                                distance_to([x + o[0], y + o[1], w, h], global)
-                            };
-                            dist(a, ao).total_cmp(&dist(b, bo))
-                        })
-                    else {
-                        continue;
-                    };
-                    if world == index.0 {
-                        continue;
-                    }
-                    let dest = [
-                        (global[0] - dest_offset[0]) as f32,
-                        (global[1] - dest_offset[1]) as f32,
-                    ];
-                    ((world, 0), dest)
+                    continue;
                 };
-                let [x, y, w, h] = self.regions[to.0].0.areas[to.1].rect.map(|v| v as f32);
+                let [x, y, w, h] = self.regions[to.0].areas[to.1].rect.map(|v| v as f32);
                 let r = player.radius;
                 if w > 2. * r && h > 2. * r {
                     transfers.push((
@@ -895,14 +763,13 @@ impl RegionSimulation {
                 .unwrap()
                 .take_player(id)
                 .expect("transfer source");
-            if self.regions[to.0].0.areas[to.1].properties["void_destination"]["returning"]
-                .as_bool()
+            if self.regions[to.0].areas[to.1].properties["void_destination"]["returning"].as_bool()
                 != Some(true)
             {
                 player.clear_void();
             }
             if self.visited.entry(id).or_default().insert(to) {
-                let xp = self.regions[to.0].0.discovery_experience(to.1);
+                let xp = self.regions[to.0].discovery_experience(to.1);
                 crate::progression::grant_experience(&mut player.state, xp);
             }
             self.arenas
@@ -1013,25 +880,7 @@ mod tests {
             assert_eq!(ring_destination(next, false), Some(*name));
         }
         let c = Catalog::load().unwrap();
-        // The current Ravel snapshot does not supply this region's geometry.
-        if c.region("Sparkling Shrine").is_none() {
-            let mut sim = RegionSimulation::new(c.region("Central Core").unwrap(), 42).unwrap();
-            let id = sim
-                .spawn_at(0, hero_type::SHADE, "traveler", [192., 90.])
-                .unwrap();
-            sim.apply_input(id, &mouse_command(1, 0, -150)).unwrap();
-            let mut blocked = false;
-            for _ in 0..30 {
-                sim.step().unwrap();
-                blocked |= sim.events().contains(&RegionEvent::MissingRegionPortal {
-                    player: id,
-                    region: "Sparkling Shrine",
-                });
-            }
-            assert!(blocked);
-            assert_eq!(sim.region_name(id), Some("Central Core"));
-            assert_eq!(sim.loaded_area_count(), 1);
-        }
+        assert!(UPWARD_RING.iter().all(|name| c.region(name).is_some()));
     }
     #[test]
     fn cc_34_to_35_and_back_regenerates_only_when_last_player_leaves() {

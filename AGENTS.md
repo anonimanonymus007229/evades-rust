@@ -9,7 +9,7 @@ Rendering supports Vulkan and OpenGL without SDL. Honor the selected backend; ne
 - https://evades.io is the source of the current web client and game assets. Use the original browser client as a reference for protocol, behavior, and visual parity, not as this application's source.
 - Local browser snapshots and extracted data may lag behind the live site. Verify the reference version before regenerating data.
 - The browser client does not contain the server simulation: movement, damage, and enemy behavior are resolved server-side. Client-side prediction is not authoritative server logic.
-- Ravel (https://github.com/Pifary-dev/ravel) is an additional single-player reference for maps and movement, not the original Evades client or authoritative server simulation. Generate data/regions.json with tools/import_playtest_maps.py from the local playtest bridge export and Ravel maps.js; preserve source provenance and the Ravel license. Treat playtest behavior as a reference, not proof of current legacy parity. Label inferred mechanics and unsupported content.
+- Generate data/regions.json with tools/import_playtest_maps.py from the local Evades playtest bridge export. Preserve original-source provenance. Treat playtest behavior as a reference, not proof of current legacy parity. Label inferred mechanics and unsupported content.
 
 ## Project scope
 

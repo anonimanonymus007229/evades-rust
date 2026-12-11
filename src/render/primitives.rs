@@ -22,12 +22,6 @@ pub(super) fn frame_uv(frame: [u32; 4], size: [u32; 2], crop: Rect, flip_y: bool
 }
 
 pub(super) fn visual(catalog: &Catalog, kind: i32) -> &Visual {
-    use evades_sim::enemy_behavior::{LOCAL_BURNING,LOCAL_STICKY_SNIPER,LOCAL_STICKY_SHOT,LOCAL_STICKY_TRAIL};
-    static LOCAL:std::sync::OnceLock<[Visual;4]>=std::sync::OnceLock::new();
-    let local_index=match kind{LOCAL_BURNING=>Some(0),LOCAL_STICKY_SNIPER=>Some(1),LOCAL_STICKY_SHOT=>Some(2),LOCAL_STICKY_TRAIL=>Some(3),_=>None};
-    if let Some(i)=local_index{
-        return &LOCAL.get_or_init(||[(0xffa500,"Enemy"),(0x000037,"Sniper"),(0x000037,"Enemy"),(0x202045,"Enemy")].map(|(fill,kind)|Visual{kind:kind.into(),fill,stroke:0x000000,radius:18.}))[i];
-    }
     usize::try_from(kind)
         .ok()
         .and_then(|i| catalog.visuals.get(i))

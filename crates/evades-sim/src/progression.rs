@@ -1,4 +1,4 @@
-//! Shared local progression. XP curve follows the Ravel reference; stat caps
+//! Shared local progression. Experience follows the authored progression rules; stat caps
 //! and increments are read from the bundled game definitions.
 use crate::{
     definitions::{self, config},
@@ -7,7 +7,7 @@ use crate::{
 pub const MAX_LEVEL: i32 = 100;
 pub fn threshold(level: i32) -> f32 {
     let l = level.clamp(0, MAX_LEVEL) as f64;
-    (l * (l + 1.) * 2. + (l * (l + 1.) * (2. * l - 179.) / 60. - 3535.).max(0.)).floor() as f32
+    (2. * l * (l + 1.)) as f32
 }
 pub fn grant_experience(e: &mut Entity, xp: f32) {
     if !xp.is_finite() || xp <= 0. {
