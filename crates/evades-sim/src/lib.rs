@@ -6,6 +6,7 @@ pub mod definitions;
 pub mod enemy_behavior;
 pub mod enemy_motion;
 mod frost_giant;
+mod garden;
 pub mod movement;
 pub mod progression;
 pub mod region_simulation;

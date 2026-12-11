@@ -68,6 +68,9 @@ pub(crate) struct Player {
     magnetic_polarity: f64,
     reduced_radius: f32,
     lava_burn_ticks: u32,
+    knockback: [f64; 2],
+    knockback_ticks: u32,
+    knockback_multiplier: f64,
 }
 struct Enemy {
     state: Entity,
@@ -115,6 +118,7 @@ pub struct Simulation {
     partial_magnetism: bool,
     projectiles: Vec<Projectile>,
     enemy_shots: Vec<EnemyShot>,
+    garden: Vec<crate::garden::Attachment>,
     events: Vec<Event>,
     pending_events: Vec<Event>,
 }
@@ -186,6 +190,7 @@ impl Simulation {
             partial_magnetism: false,
             projectiles: Vec::new(),
             enemy_shots: Vec::new(),
+            garden: Vec::new(),
             events: Vec::new(),
             pending_events: Vec::new(),
         })
@@ -388,6 +393,7 @@ impl Simulation {
                         kind,
                         entity_type::NEGATIVE_MAGNETIC_SNIPER_ENEMY
                             | entity_type::POSITIVE_MAGNETIC_SNIPER_ENEMY
+                            | entity_type::SEEDLING_ENEMY
                             | entity_type::FIREFLY_ENEMY
                             | entity_type::SWITCH_ENEMY
                             | entity_type::WAVY_SWITCH_ENEMY
@@ -527,6 +533,7 @@ impl Simulation {
             + self.projectiles.len()
             + self.pellets.len()
             + self.enemy_shots.len()
+            + self.garden.len()
             >= MAX_ENTITIES
         {
             return Err("entity limit reached".into());
@@ -662,6 +669,9 @@ impl Simulation {
                 magnetic_polarity: 1.,
                 reduced_radius: 0.,
                 lava_burn_ticks: 0,
+                knockback: [0.; 2],
+                knockback_ticks: 0,
+                knockback_multiplier: 0.,
             },
         );
         Ok(id)
@@ -730,6 +740,35 @@ impl Simulation {
                 night_harmless_ticks: 0,
             },
         );
+        let count = match kind {
+            entity_type::FLOWER_ENEMY => 5,
+            entity_type::SEEDLING_ENEMY => 1,
+            _ => 0,
+        };
+        for i in 0..count {
+            let attachment_id = match self.id() {
+                Ok(id) => id,
+                Err(error) => {
+                    self.enemies.remove(&id);
+                    self.garden.retain(|p| p.state.source_entity_id != id);
+                    return Err(error);
+                }
+            };
+            let (projectile, angle) = if kind == entity_type::FLOWER_ENEMY {
+                (
+                    entity_type::FLOWER_PROJECTILE,
+                    (126.0 + i as f32 * 72.).to_radians(),
+                )
+            } else {
+                (entity_type::SEEDLING_PROJECTILE, behavior.orbit_angle)
+            };
+            let mut attachment =
+                crate::garden::Attachment::new(attachment_id, id, projectile, angle, radius);
+            attachment.state.x = position[0] + angle.cos() * radius;
+            attachment.state.y = position[1] + angle.sin() * radius;
+            attachment.state.alpha = 1.;
+            self.garden.push(attachment);
+        }
         Ok(id)
     }
     pub fn remove_player(&mut self, id: EntityId) {
@@ -828,6 +867,7 @@ impl Simulation {
             .chain(self.static_entities.iter().cloned())
             .chain(self.pellets.values().cloned())
             .chain(self.enemy_shots.iter().map(|p| p.state.clone()))
+            .chain(self.garden.iter().map(|p| p.state.clone()))
             .collect();
         for p in &self.projectiles {
             let (kind, x, y, r) = match &p.ball {
@@ -904,6 +944,7 @@ impl Simulation {
                     p.magnetic_polarity = 1.;
                     p.reduced_radius = 0.;
                     p.lava_burn_ticks = 0;
+                    p.knockback_ticks = 0;
                     p.flow = false;
                     p.harden = false;
                     p.paralysis = false;
@@ -1173,6 +1214,12 @@ impl Simulation {
                     next.vx = force[0];
                     next.vy = force[1];
                 }
+                if p.knockback_ticks > 0 {
+                    force[0] += p.knockback[0] * p.knockback_multiplier;
+                    force[1] += p.knockback[1] * p.knockback_multiplier;
+                    p.knockback_ticks -= 1;
+                    p.knockback_multiplier = (p.knockback_multiplier - 5.1 / 60.).max(0.);
+                }
                 if force != [0., 0.] {
                     let shifted = physics.resolve_position(next.x + force[0], next.y + force[1]);
                     next.x = shifted.x;
@@ -1364,6 +1411,20 @@ impl Simulation {
                 detectable: !p.state.night_activated,
             })
             .collect();
+        let radar_targets: Vec<_> = self
+            .players
+            .values()
+            .map(|p| Target {
+                position: [p.state.x, p.state.y],
+                detectable: p.state.death_timer < 0.
+                    && !p.state.night_activated
+                    && p.input.heading() != [0., 0.]
+                    && !p.harden
+                    && self.area.zones.iter().any(|z| {
+                        z.r#type == zone_type::ACTIVE_ZONE && contains(z, p.state.x, p.state.y)
+                    }),
+            })
+            .collect();
         let mut enemy_shots = Vec::new();
         for enemy in self.enemies.values_mut() {
             enemy.previous = [enemy.state.x, enemy.state.y];
@@ -1427,7 +1488,14 @@ impl Simulation {
                     motion.y = position.y as f32;
                 }
                 enemy.behavior.reflected(&motion, old, &targets);
-                for shot in enemy.behavior.shots(&motion, &targets) {
+                for shot in enemy.behavior.shots(
+                    &motion,
+                    if enemy.state.entity_type == entity_type::RADAR_ENEMY {
+                        &radar_targets
+                    } else {
+                        &targets
+                    },
+                ) {
                     enemy_shots.push((enemy.state.id, enemy.bounds, shot));
                 }
                 enemy.motion.x = motion.x;
@@ -1543,6 +1611,15 @@ impl Simulation {
             shot.state.x += shot.velocity[0];
             shot.state.y += shot.velocity[1];
             let r = shot.state.radius;
+            if shot.state.entity_type == entity_type::RADAR_PROJECTILE {
+                let Some(source) = self.enemies.get(&shot.state.source_entity_id) else {
+                    return false;
+                };
+                let range = source.behavior.aura().map_or(150., |(_, r)| r);
+                if (shot.state.x - source.state.x).hypot(shot.state.y - source.state.y) > range {
+                    return false;
+                }
+            }
             if self.walls.iter().any(|&wall| {
                 crate::movement::overlap(
                     f64::from(shot.state.x),
@@ -1564,6 +1641,7 @@ impl Simulation {
                 if p.state.death_timer >= 0.
                     || self.area.zones.iter().any(|z| {
                         shot.state.entity_type != entity_type::FROST_GIANT_ICE_PROJECTILE
+                            && shot.state.entity_type != entity_type::RADAR_PROJECTILE
                             && matches!(z.r#type, zone_type::SAFE_ZONE | zone_type::VICTORY_ZONE)
                             && contains(z, p.state.x, p.state.y)
                     })
@@ -1630,10 +1708,71 @@ impl Simulation {
                     }
                 }
                 self.events.push(Event::Hit(shot.state.id, id));
+                if shot.state.entity_type == entity_type::RADAR_PROJECTILE {
+                    continue;
+                }
                 return false;
             }
             true
         });
+        self.garden.retain_mut(|attachment| {
+            let Some(source) = self.enemies.get(&attachment.state.source_entity_id) else {
+                return false;
+            };
+            let radius = source.state.radius;
+            let pos = [source.state.x, source.state.y];
+            let near = self.players.values().any(|p| {
+                p.state.death_timer < 0.
+                    && !p.state.night_activated
+                    && self.area.zones.iter().any(|z| {
+                        z.r#type == zone_type::ACTIVE_ZONE && contains(z, p.state.x, p.state.y)
+                    })
+                    && (p.state.x - pos[0]).hypot(p.state.y - pos[1])
+                        < 85. + radius * 2.5 + p.state.radius
+            });
+            let suppressed = source.freeze_ticks > 0 || source.paralysis_ticks > 0;
+            let harmless = suppressed
+                || source.reverse_ticks > 0
+                || source.night_harmless_ticks > 0
+                || source.behavior.harmless()
+                || radius < 1.;
+            attachment.advance(
+                pos,
+                radius,
+                source.behavior.orbit_angle,
+                near,
+                source.behavior.growth_multiplier,
+                suppressed,
+                harmless,
+            );
+            true
+        });
+        // Attached projectiles may hit multiple players and remain attached.
+        for attachment in &self.garden {
+            let shot = &attachment.state;
+            if shot.radius <= 0. || shot.is_harmless {
+                continue;
+            }
+            for (&id, p) in &mut self.players {
+                if p.state.death_timer >= 0. || p.harden || p.barrier {
+                    continue;
+                }
+                if (p.state.x - shot.x).hypot(p.state.y - shot.y) >= p.state.radius + shot.radius {
+                    continue;
+                }
+                if p.state.night_activated {
+                    p.state.night_activated = false;
+                    p.state.night_time = 0.;
+                } else {
+                    p.state.death_timer = 10.;
+                    p.flow = false;
+                    p.harden = false;
+                    p.paralysis = false;
+                    p.state.effects.clear();
+                    self.events.push(Event::Downed(id, shot.id));
+                }
+            }
+        }
         self.projectiles.retain_mut(|p| {
             let Some(owner) = self.players.get(&p.owner) else {
                 return false;
@@ -1722,6 +1861,20 @@ impl Simulation {
                     continue;
                 }
                 match e.state.entity_type {
+                    entity_type::CACTUS_ENEMY => {
+                        if !p.state.night_activated {
+                            let dx = f64::from(p.state.x - e.state.x);
+                            let dy = f64::from(p.state.y - e.state.y);
+                            let distance = dx.hypot(dy) - f64::from(p.state.radius);
+                            let step = (f64::from(e.state.radius) * 4. + 50. - distance) / 12.;
+                            let angle = dy.atan2(dx);
+                            p.knockback = [angle.cos() * step, angle.sin() * step];
+                            p.knockback_ticks = 12;
+                            p.knockback_multiplier = 1.;
+                            e.behavior.compress_cactus();
+                        }
+                        continue;
+                    }
                     entity_type::POISON_GHOST_ENEMY => {
                         if p.state.poisoned_time_left <= 0. {
                             p.state.is_poisoned = true;
@@ -1989,6 +2142,107 @@ mod tests {
         p.set(ClientPayload::FIELD_KEYS);
         sim.apply_input(id, &p).unwrap();
     }
+    #[test]
+    fn garden_projectiles_follow_source_and_retain_identity() {
+        let (mut s, b) = empty_arena();
+        let source = s
+            .spawn_enemy(entity_type::FLOWER_ENEMY, [1000., 1000.], [1., 0.], 20., b)
+            .unwrap();
+        let seed = s
+            .spawn_enemy(entity_type::SEEDLING_ENEMY, [500., 500.], [0., 0.], 20., b)
+            .unwrap();
+        let initial = s.snapshot(0).entities;
+        let petal_ids: Vec<_> = initial
+            .iter()
+            .filter(|e| e.entity_type == entity_type::FLOWER_PROJECTILE)
+            .map(|e| e.id)
+            .collect();
+        assert_eq!(petal_ids.len(), 5);
+        let satellite = initial
+            .iter()
+            .find(|e| e.entity_type == entity_type::SEEDLING_PROJECTILE)
+            .unwrap()
+            .id;
+        for _ in 0..18 {
+            s.step();
+        }
+        let snapshot = s.snapshot(0);
+        let parent = &s.enemies[&source].state;
+        assert_eq!(parent.x, 1018.);
+        for id in petal_ids {
+            let p = snapshot.entities.iter().find(|e| e.id == id).unwrap();
+            assert_eq!(p.source_entity_id, source);
+            assert!(((p.x - parent.x).hypot(p.y - parent.y) - 20.).abs() < 0.001);
+        }
+        let p = snapshot
+            .entities
+            .iter()
+            .find(|e| e.id == satellite)
+            .unwrap();
+        assert_eq!(p.source_entity_id, seed);
+        assert!((p.x - 500.).abs() < 0.001);
+        assert!((p.y - 530.).abs() < 0.001);
+        s.enemies.remove(&source);
+        s.step();
+        assert_eq!(s.garden.len(), 1);
+    }
+
+    #[test]
+    fn radar_requires_moving_target_and_shot_expires_at_range() {
+        let (mut s, b) = empty_arena();
+        let mut z = crate::proto::Zone::default();
+        z.width = 2000;
+        z.height = 2000;
+        z.r#type = zone_type::ACTIVE_ZONE;
+        s.area.zones.push(z);
+        let source = s
+            .spawn_enemy(entity_type::RADAR_ENEMY, [500., 500.], [0., 0.], 15., b)
+            .unwrap();
+        let id = s
+            .spawn_player(hero_type::MAGMAX, "p", [600., 500.])
+            .unwrap();
+        for _ in 0..40 {
+            s.step();
+        }
+        assert!(s.enemy_shots.is_empty());
+        key(&mut s, id, key_type::D_KEY, true);
+        s.step();
+        assert_eq!(s.enemy_shots.len(), 1);
+        assert_eq!(s.enemy_shots[0].state.source_entity_id, source);
+        assert_eq!(s.enemy_shots[0].state.radius, 5.);
+        assert_eq!(s.enemy_shots[0].velocity, [2.5, 0.]);
+        s.remove_player(id);
+        for _ in 0..61 {
+            s.step();
+        }
+        assert!(s.enemy_shots.is_empty());
+    }
+
+    #[test]
+    fn cactus_contact_shrinks_source_and_knocks_back_without_damage() {
+        let (mut s, b) = empty_arena();
+        let mut z = crate::proto::Zone::default();
+        z.width = 2000;
+        z.height = 2000;
+        z.r#type = zone_type::ACTIVE_ZONE;
+        s.area.zones.push(z);
+        let cactus = s
+            .spawn_enemy(entity_type::CACTUS_ENEMY, [500., 500.], [0., 0.], 20., b)
+            .unwrap();
+        let id = s
+            .spawn_player(hero_type::MAGMAX, "p", [526., 500.])
+            .unwrap();
+        s.step();
+        assert!(s.is_alive(id));
+        assert!(s.enemies[&cactus].behavior.immune());
+        assert_eq!(s.players[&id].knockback_ticks, 12);
+        s.step();
+        assert!(s.enemies[&cactus].state.radius > 5. && s.enemies[&cactus].state.radius < 6.);
+        assert!(s.players[&id].state.x > 530.);
+        assert_eq!(s.players[&id].knockback_ticks, 11);
+        assert!(s.is_alive(id));
+    }
+
     #[test]
     fn quicksand_uses_input_direction_and_lava_overflow_burns() {
         let (mut s, b) = empty_arena();

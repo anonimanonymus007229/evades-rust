@@ -48,6 +48,10 @@ pub struct Behavior {
     switch_remaining: u32,
     quicksand_strength: f32,
     reverse_homing: bool,
+    pub(crate) growth_multiplier: f32,
+    pub(crate) orbit_angle: f32,
+    orbit_direction: f32,
+    radar_ready: bool,
 }
 pub fn kind(name: &str) -> Option<i32> {
     Some(match name {
@@ -65,6 +69,10 @@ pub fn kind(name: &str) -> Option<i32> {
         "oscillating_switch" => e::OSCILLATING_SWITCH_ENEMY,
         "zigzag_switch" => e::ZIGZAG_SWITCH_ENEMY,
         "zoning_switch" => e::ZONING_SWITCH_ENEMY,
+        "cactus" => e::CACTUS_ENEMY,
+        "flower" => e::FLOWER_ENEMY,
+        "seedling" => e::SEEDLING_ENEMY,
+        "radar" => e::RADAR_ENEMY,
         "gravity_ghost" => e::GRAVITY_GHOST_ENEMY,
         "repelling_ghost" => e::REPELLING_GHOST_ENEMY,
         "ice_ghost" => e::ICE_GHOST_ENEMY,
@@ -137,6 +145,10 @@ impl Behavior {
         if !matches!(
             kind,
             e::NORMAL_ENEMY
+                | e::CACTUS_ENEMY
+                | e::RADAR_ENEMY
+                | e::SEEDLING_ENEMY
+                | e::FLOWER_ENEMY
                 | e::STAR_ENEMY
                 | e::SANDROCK_ENEMY
                 | e::MIST_ENEMY
@@ -250,7 +262,7 @@ impl Behavior {
             ramp_speed: base_speed,
 
             shot_interval: 3000.,
-            shot_remaining: 3000.,
+            shot_remaining: if kind == e::RADAR_ENEMY { 250. } else { 3000. },
             trail_distance: 0.,
             brightness: 1.,
             brightness_delta: 1.8 / 60.,
@@ -258,10 +270,15 @@ impl Behavior {
             switch_remaining: 180,
             quicksand_strength: 105.,
             reverse_homing: false,
+            growth_multiplier: 1.,
+            orbit_angle: motion.vy.atan2(motion.vx),
+            orbit_direction: 1.,
+            radar_ready: false,
         })
     }
     pub fn aura(self) -> Option<(i32, f32)> {
         let (kind, radius) = match self.kind {
+            e::RADAR_ENEMY => (effect_type::ENEMY_RADAR_EFFECT, 150.),
             e::QUICKSAND_ENEMY => (effect_type::ENEMY_QUICKSAND_EFFECT, 150.),
             e::LAVA_ENEMY => (effect_type::ENEMY_LAVA_EFFECT, 150.),
             e::REDUCING_ENEMY => (effect_type::ENEMY_REDUCING_EFFECT, 140.),
@@ -333,6 +350,16 @@ impl Behavior {
             };
             self.switch_disabled = false;
             self.reverse_homing = spawn["reverse"].as_bool().unwrap_or(false);
+        }
+        if self.kind == e::FLOWER_ENEMY {
+            self.growth_multiplier = spawn["growth_multiplier"]
+                .as_f64()
+                .filter(|v| v.is_finite() && *v > 0.)
+                .unwrap_or(1.) as f32;
+        }
+        if self.kind == e::SEEDLING_ENEMY {
+            self.orbit_angle = (random * 360.).round().to_radians();
+            self.orbit_direction = if random < 0.5 { -1. } else { 1. };
         }
         Ok(())
     }
@@ -408,6 +435,11 @@ impl Behavior {
                 | e::NEGATIVE_MAGNETIC_GHOST_ENEMY
         )
     }
+    pub(crate) fn compress_cactus(&mut self) {
+        if self.kind == e::CACTUS_ENEMY {
+            self.sizing = 0.25;
+        }
+    }
     pub fn quicksand_strength(&self) -> f32 {
         self.quicksand_strength
     }
@@ -442,7 +474,8 @@ impl Behavior {
         }
     }
     pub fn harmless(&self) -> bool {
-        self.ghost()
+        self.kind == e::CACTUS_ENEMY
+            || self.ghost()
             || (self.is_switch() && self.switch_disabled)
             || (self.kind == e::GRASS_ENEMY && self.grass_idle)
     }
@@ -451,7 +484,11 @@ impl Behavior {
             || self.frost.is_some_and(|f| f.immune)
             || matches!(
                 self.kind,
-                e::WALL_ENEMY | e::IMMUNE_ENEMY | e::BARRIER_ENEMY
+                e::WALL_ENEMY
+                    | e::IMMUNE_ENEMY
+                    | e::BARRIER_ENEMY
+                    | e::SEEDLING_ENEMY
+                    | e::CACTUS_ENEMY
             )
     }
     pub fn switch_time(&self) -> Option<f32> {
@@ -508,6 +545,27 @@ impl Behavior {
     pub fn shots(&mut self, motion: &SimEntity, targets: &[Target]) -> Vec<Shot> {
         if let Some(frost) = &mut self.frost {
             return frost.tick([motion.x, motion.y]);
+        }
+        if self.kind == e::RADAR_ENEMY {
+            if !self.radar_ready {
+                self.shot_remaining -= 1000. / 60.;
+                self.radar_ready = self.shot_remaining <= 0.;
+                return Vec::new();
+            }
+            let range = self.aura_radius.unwrap_or(150.) * motion.radius / self.base_radius;
+            let Some((_, angle)) = Self::nearest(motion, targets, range) else {
+                return Vec::new();
+            };
+            self.shot_remaining = 250.;
+            self.radar_ready = false;
+            return vec![Shot {
+                kind: e::RADAR_PROJECTILE,
+                position: [motion.x, motion.y],
+                angle,
+                speed: self.base_speed + 2.5,
+                radius: motion.radius / 3.,
+                life: 3600,
+            }];
         }
         if self.kind == e::FIRE_TRAIL_ENEMY {
             self.trail_distance += self.base_speed;
@@ -653,6 +711,15 @@ impl Behavior {
             self.angle = motion.vy.atan2(motion.vx);
         }
         match movement_kind {
+            e::CACTUS_ENEMY => {
+                self.sizing = (self.sizing + 0.0425 / 60. * (21. - self.sizing * 20.)).min(1.);
+                motion.radius = self.base_radius * self.sizing;
+            }
+            e::SEEDLING_ENEMY => {
+                self.orbit_angle = (self.orbit_angle
+                    + std::f32::consts::PI / 36. * self.orbit_direction)
+                    .rem_euclid(std::f32::consts::TAU);
+            }
             e::STAR_ENEMY => {
                 let jump = self.base_speed > 0. && (self.age + 1) % 21 == 0;
                 if jump {
