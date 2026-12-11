@@ -35,9 +35,33 @@ pub struct Behavior {
     grass_timer: u32,
     grass_powered: bool,
     grass_power_timer: u32,
+    frost: Option<crate::frost_giant::Emitter>,
+    charging: bool,
+    ramp_speed: f32,
+
+    shot_interval: f32,
+    shot_remaining: f32,
+    trail_distance: f32,
 }
 pub fn kind(name: &str) -> Option<i32> {
     Some(match name {
+        "gravity_ghost" => e::GRAVITY_GHOST_ENEMY,
+        "repelling_ghost" => e::REPELLING_GHOST_ENEMY,
+        "ice_ghost" => e::ICE_GHOST_ENEMY,
+        "disabling_ghost" => e::DISABLING_GHOST_ENEMY,
+        "speed_ghost" => e::SPEED_GHOST_ENEMY,
+        "regen_ghost" => e::REGEN_GHOST_ENEMY,
+        "negative_magnetic_ghost" => e::NEGATIVE_MAGNETIC_GHOST_ENEMY,
+        "positive_magnetic_ghost" => e::POSITIVE_MAGNETIC_GHOST_ENEMY,
+        "negative_magnetic_sniper" => e::NEGATIVE_MAGNETIC_SNIPER_ENEMY,
+        "positive_magnetic_sniper" => e::POSITIVE_MAGNETIC_SNIPER_ENEMY,
+        "reducing" => e::REDUCING_ENEMY,
+        "fire_trail" => e::FIRE_TRAIL_ENEMY,
+        "frost_giant" => e::FROST_GIANT_ENEMY,
+        "charging" => e::CHARGING_ENEMY,
+        "withering" => e::WITHERING_ENEMY,
+        "magnetic_reduction" => e::MAGNETIC_REDUCTION_ENEMY,
+        "magnetic_nullification" => e::MAGNETIC_NULLIFICATION_ENEMY,
         "normal" => e::NORMAL_ENEMY,
         "grass" => e::GRASS_ENEMY,
         "growing" => e::GROWING_ENEMY,
@@ -93,6 +117,23 @@ impl Behavior {
         if !matches!(
             kind,
             e::NORMAL_ENEMY
+                | e::GRAVITY_GHOST_ENEMY
+                | e::REPELLING_GHOST_ENEMY
+                | e::ICE_GHOST_ENEMY
+                | e::DISABLING_GHOST_ENEMY
+                | e::SPEED_GHOST_ENEMY
+                | e::REGEN_GHOST_ENEMY
+                | e::POSITIVE_MAGNETIC_GHOST_ENEMY
+                | e::NEGATIVE_MAGNETIC_GHOST_ENEMY
+                | e::POSITIVE_MAGNETIC_SNIPER_ENEMY
+                | e::NEGATIVE_MAGNETIC_SNIPER_ENEMY
+                | e::REDUCING_ENEMY
+                | e::FIRE_TRAIL_ENEMY
+                | e::FROST_GIANT_ENEMY
+                | e::CHARGING_ENEMY
+                | e::WITHERING_ENEMY
+                | e::MAGNETIC_REDUCTION_ENEMY
+                | e::MAGNETIC_NULLIFICATION_ENEMY
                 | e::GRASS_ENEMY
                 | e::GROWING_ENEMY
                 | e::BLIND_ENEMY
@@ -170,10 +211,23 @@ impl Behavior {
             grass_timer: 0,
             grass_powered: false,
             grass_power_timer: 240,
+            frost: None,
+            charging: false,
+            ramp_speed: base_speed,
+
+            shot_interval: 3000.,
+            shot_remaining: 3000.,
+            trail_distance: 0.,
         })
     }
     pub fn aura(self) -> Option<(i32, f32)> {
         let (kind, radius) = match self.kind {
+            e::REDUCING_ENEMY => (effect_type::ENEMY_REDUCING_EFFECT, 140.),
+            e::WITHERING_ENEMY => (effect_type::ENEMY_WITHERING_EFFECT, 100.),
+            e::MAGNETIC_REDUCTION_ENEMY => (effect_type::ENEMY_MAGNETIC_REDUCTION_EFFECT, 125.),
+            e::MAGNETIC_NULLIFICATION_ENEMY => {
+                (effect_type::ENEMY_MAGNETIC_NULLIFICATION_EFFECT, 125.)
+            }
             e::SLOWING_ENEMY => (effect_type::ENEMY_SLOWING_EFFECT, 150.),
             e::ENLARGING_ENEMY => (effect_type::ENEMY_ENLARGING_EFFECT, 150.),
             e::SLIPPERY_ENEMY => (effect_type::ENEMY_SLIPPERY_EFFECT, 165.),
@@ -188,6 +242,29 @@ impl Behavior {
             _ => return None,
         };
         Some((kind, self.aura_radius.unwrap_or(radius)))
+    }
+    pub fn configure_authored(
+        &mut self,
+        spawn: &serde_json::Value,
+        random: f32,
+    ) -> Result<(), String> {
+        if self.kind == e::FROST_GIANT_ENEMY {
+            self.frost = Some(crate::frost_giant::Emitter::new(spawn, self.angle)?);
+        }
+        if matches!(
+            self.kind,
+            e::NEGATIVE_MAGNETIC_SNIPER_ENEMY | e::POSITIVE_MAGNETIC_SNIPER_ENEMY
+        ) {
+            self.shot_interval = spawn["release_interval"].as_f64().unwrap_or(3000.) as f32;
+            self.shot_remaining = spawn["release_time"]
+                .as_f64()
+                .map(|v| v as f32)
+                .unwrap_or((random * self.shot_interval).floor() + 1.);
+            if self.shot_interval <= 0. || self.shot_remaining <= 0. {
+                return Err("invalid sniper interval".into());
+            }
+        }
+        Ok(())
     }
     pub fn set_aura_radius(&mut self, radius: f32) {
         if radius.is_finite() && radius >= 0. {
@@ -247,16 +324,32 @@ impl Behavior {
             }
         }
     }
+    fn ghost(&self) -> bool {
+        matches!(
+            self.kind,
+            e::POISON_GHOST_ENEMY
+                | e::GRAVITY_GHOST_ENEMY
+                | e::REPELLING_GHOST_ENEMY
+                | e::ICE_GHOST_ENEMY
+                | e::DISABLING_GHOST_ENEMY
+                | e::SPEED_GHOST_ENEMY
+                | e::REGEN_GHOST_ENEMY
+                | e::POSITIVE_MAGNETIC_GHOST_ENEMY
+                | e::NEGATIVE_MAGNETIC_GHOST_ENEMY
+        )
+    }
     pub fn harmless(&self) -> bool {
-        self.kind == e::POISON_GHOST_ENEMY
+        self.ghost()
             || (self.kind == e::SWITCH_ENEMY && self.switch_disabled)
             || (self.kind == e::GRASS_ENEMY && self.grass_idle)
     }
     pub fn immune(&self) -> bool {
-        matches!(
-            self.kind,
-            e::WALL_ENEMY | e::IMMUNE_ENEMY | e::BARRIER_ENEMY | e::POISON_GHOST_ENEMY
-        )
+        self.ghost()
+            || self.frost.is_some_and(|f| f.immune)
+            || matches!(
+                self.kind,
+                e::WALL_ENEMY | e::IMMUNE_ENEMY | e::BARRIER_ENEMY
+            )
     }
     pub fn switch_time(&self) -> Option<f32> {
         (self.kind == e::SWITCH_ENEMY).then_some((180 - self.age % 180) as f32 / 60.)
@@ -278,13 +371,22 @@ impl Behavior {
         motion.vy = self.angle.sin() * speed;
     }
     /// Called after wall reflection; retain its new direction during a pause.
-    pub fn reflected(&mut self, motion: &SimEntity, old_velocity: [f32; 2]) {
+    pub fn reflected(&mut self, motion: &SimEntity, old_velocity: [f32; 2], targets: &[Target]) {
         let hit = (old_velocity[0] * motion.vx < 0.) || (old_velocity[1] * motion.vy < 0.);
         if !hit {
             return;
         }
         self.angle = motion.vy.atan2(motion.vx);
         match self.kind {
+            e::CHARGING_ENEMY => {
+                self.ramp_speed = 0.;
+                self.charging = false;
+                if let Some((_, angle)) = Self::nearest(motion, targets, 256.) {
+                    self.angle = angle;
+                    self.ramp_speed = self.base_speed;
+                    self.charging = true;
+                }
+            }
             e::ICICLE_ENEMY => self.pause = 60,
             e::SNOWMAN_ENEMY => {
                 self.pause = 90;
@@ -295,7 +397,50 @@ impl Behavior {
             _ => {}
         }
     }
-    pub fn shots(&self, motion: &SimEntity, targets: &[Target]) -> Vec<Shot> {
+    pub fn shots(&mut self, motion: &SimEntity, targets: &[Target]) -> Vec<Shot> {
+        if let Some(frost) = &mut self.frost {
+            return frost.tick([motion.x, motion.y]);
+        }
+        if self.kind == e::FIRE_TRAIL_ENEMY {
+            self.trail_distance += self.base_speed;
+            if self.trail_distance > self.base_radius * 2. {
+                self.trail_distance = 0.;
+                return vec![Shot {
+                    kind: e::FIRE_TRAIL_ENEMY,
+                    position: [motion.x, motion.y],
+                    angle: 0.,
+                    speed: 0.,
+                    radius: motion.radius,
+                    life: 60,
+                }];
+            }
+            return Vec::new();
+        }
+        if matches!(
+            self.kind,
+            e::NEGATIVE_MAGNETIC_SNIPER_ENEMY | e::POSITIVE_MAGNETIC_SNIPER_ENEMY
+        ) {
+            self.shot_remaining -= 1000. / 60.;
+            if self.shot_remaining > 0. {
+                return Vec::new();
+            }
+            let Some((_, angle)) = Self::nearest(motion, targets, 600.) else {
+                return Vec::new();
+            };
+            self.shot_remaining = self.shot_interval;
+            return vec![Shot {
+                kind: if self.kind == e::NEGATIVE_MAGNETIC_SNIPER_ENEMY {
+                    e::NEGATIVE_MAGNETIC_SNIPER_PROJECTILE
+                } else {
+                    e::POSITIVE_MAGNETIC_SNIPER_PROJECTILE
+                },
+                position: [motion.x, motion.y],
+                angle,
+                speed: 8.,
+                radius: 10.,
+                life: 260,
+            }];
+        }
         let (kind, speed, radius, life) = match self.kind {
             e::SNIPER_ENEMY => (e::SNIPER_PROJECTILE, 5., motion.radius / 2., 420),
             LOCAL_STICKY_SNIPER => (LOCAL_STICKY_SHOT, 6., motion.radius / 1.5, 420),
@@ -381,12 +526,28 @@ impl Behavior {
         if motion.vx.hypot(motion.vy) > 1e-6
             && !matches!(
                 self.kind,
-                e::PUMPKIN_ENEMY | e::LUNGING_ENEMY | e::WAVY_ENEMY | e::TREE_ENEMY
+                e::PUMPKIN_ENEMY
+                    | e::LUNGING_ENEMY
+                    | e::WAVY_ENEMY
+                    | e::TREE_ENEMY
+                    | e::CHARGING_ENEMY
             )
         {
             self.angle = motion.vy.atan2(motion.vx);
         }
         match self.kind {
+            e::CHARGING_ENEMY => {
+                let delta = if self.charging { 3. } else { 1.5 };
+                self.ramp_speed =
+                    (self.ramp_speed + self.base_speed * delta / 60.).min(self.base_speed * 2.5);
+                self.velocity(motion, self.ramp_speed);
+            }
+            e::FROST_GIANT_ENEMY => {
+                if let Some(angle) = self.frost.and_then(|f| f.movement_angle()) {
+                    self.angle = angle;
+                    self.velocity(motion, self.base_speed);
+                }
+            }
             e::GROWING_ENEMY => {
                 // Authored EnemyGrowingState: previous tick's proximity
                 // selects the rate, then proximity is sampled for the next tick.

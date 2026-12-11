@@ -65,6 +65,8 @@ pub(crate) struct Player {
     barrier: bool,
     burn_ticks: u32,
     sticky_ticks: u32,
+    magnetic_polarity: f64,
+    reduced_radius: f32,
 }
 struct Enemy {
     state: Entity,
@@ -103,9 +105,13 @@ pub struct Simulation {
     next_id: EntityId,
     pub(crate) players: BTreeMap<EntityId, Player>,
     enemies: BTreeMap<EntityId, Enemy>,
+    static_entities: Vec<Entity>,
+    walls: Vec<crate::movement::MovementRect>,
     pellets: BTreeMap<EntityId, Entity>,
     pellet_zones: Vec<Bounds>,
     pellet_multiplier: f32,
+    magnetism: bool,
+    partial_magnetism: bool,
     projectiles: Vec<Projectile>,
     enemy_shots: Vec<EnemyShot>,
     events: Vec<Event>,
@@ -170,9 +176,13 @@ impl Simulation {
             next_id: 1,
             players: BTreeMap::new(),
             enemies: BTreeMap::new(),
+            static_entities: Vec::new(),
+            walls: Vec::new(),
             pellets: BTreeMap::new(),
             pellet_zones: Vec::new(),
             pellet_multiplier: 1.,
+            magnetism: false,
+            partial_magnetism: false,
             projectiles: Vec::new(),
             enemy_shots: Vec::new(),
             events: Vec::new(),
@@ -182,10 +192,19 @@ impl Simulation {
     pub fn from_region(region: &Region, index: usize, seed: u64) -> Result<Self, String> {
         let area = region.protocol_area(index)?;
         let definition = &region.areas[index];
-        if !definition.assets.is_empty() {
-            return Err("arena assets are not simulated yet".into());
-        }
         let mut sim = Self::new(area, seed)?;
+        for asset in &definition.assets {
+            let id = sim.id()?;
+            let (entity, wall) = crate::arena_assets::decode(definition, asset, id)?;
+            sim.static_entities.push(entity);
+            sim.walls.extend(wall);
+        }
+        sim.magnetism = definition.properties["magnetism"]
+            .as_bool()
+            .unwrap_or(false);
+        sim.partial_magnetism = definition.properties["partial_magnetism"]
+            .as_bool()
+            .unwrap_or(false);
         let mut previous_spawn = None;
         for zone in &definition.zones {
             let [x, y, w, h] = zone.rect.map(|v| v as f32);
@@ -224,7 +243,9 @@ impl Simulation {
                 }
                 if count > MAX_ENTITIES as u64
                     || !b.is_valid()
-                    || radius <= 0.
+                    || radius < 0.
+                    || (radius == 0.
+                        && (speed != 0. || types.iter().any(|t| t.as_str() != Some("repelling"))))
                     || !radius.is_finite()
                     || speed < 0.
                     || !speed.is_finite()
@@ -290,7 +311,7 @@ impl Simulation {
                         y + h - radius,
                         previous_spawn.map(|p| p[1]),
                     )?;
-                    let (px, py, vx, vy) = if t == "wall" {
+                    let (mut px, mut py, vx, vy) = if t == "wall" {
                         // Evenly spaced along the inset perimeter, as in Ravel.
                         let clockwise = spawn["move_clockwise"].as_bool().unwrap_or(true);
                         let mut wall = SimEntity::new(
@@ -314,8 +335,63 @@ impl Simulation {
                     } else {
                         (px, py, angle.cos() * speed, angle.sin() * speed)
                     };
+                    // Random positions in authored zones may land inside a wall.
+                    // Resolve their circle against solid geometry before admission.
+                    let mut position = Motion {
+                        x: f64::from(px),
+                        y: f64::from(py),
+                        ..Motion::default()
+                    };
+                    crate::movement::resolve(&mut position, f64::from(radius), &sim.walls);
+                    px = (position.x as f32).clamp(b.left + radius, b.right - radius);
+                    py = (position.y as f32).clamp(b.top + radius, b.bottom - radius);
+                    if sim.walls.iter().any(|&wall| {
+                        crate::movement::overlap(
+                            f64::from(px),
+                            f64::from(py),
+                            f64::from(radius),
+                            wall,
+                        )
+                    }) {
+                        // Rejection sampling for random spawns only. A conflicting
+                        // explicitly authored placement remains an error.
+                        if t == "wall"
+                            || !spawn["position_x"].is_null()
+                            || !spawn["position_y"].is_null()
+                        {
+                            return Err("authored spawn overlaps wall".into());
+                        }
+                        let mut found = false;
+                        for _ in 0..128 {
+                            px = x + radius + (w - 2. * radius) * sim.random() as f32;
+                            py = y + radius + (h - 2. * radius) * sim.random() as f32;
+                            if !sim.walls.iter().any(|&wall| {
+                                crate::movement::overlap(
+                                    f64::from(px),
+                                    f64::from(py),
+                                    f64::from(radius),
+                                    wall,
+                                )
+                            }) {
+                                found = true;
+                                break;
+                            }
+                        }
+                        if !found {
+                            return Err("no free enemy spawn".into());
+                        }
+                    }
                     let id = sim.spawn_enemy(kind, [px, py], [vx, vy], radius, b)?;
                     previous_spawn = Some([px, py]);
+                    let random = if matches!(
+                        kind,
+                        entity_type::NEGATIVE_MAGNETIC_SNIPER_ENEMY
+                            | entity_type::POSITIVE_MAGNETIC_SNIPER_ENEMY
+                    ) {
+                        sim.random() as f32
+                    } else {
+                        0.
+                    };
                     let enemy = sim.enemies.get_mut(&id).unwrap();
                     enemy.behavior.configure_spawn(
                         spawn_index,
@@ -325,6 +401,7 @@ impl Simulation {
                     enemy
                         .behavior
                         .configure_grass(spawn["powered"].as_bool().unwrap_or(false));
+                    enemy.behavior.configure_authored(spawn, random)?;
                     if let Some(radius) = spawn["effect_radius"].as_f64() {
                         enemy.behavior.set_aura_radius(radius as f32);
                         if let Some((_, radius)) = enemy.behavior.aura() {
@@ -437,6 +514,7 @@ impl Simulation {
     fn id(&mut self) -> Result<EntityId, String> {
         if self.players.len()
             + self.enemies.len()
+            + self.static_entities.len()
             + self.projectiles.len()
             + self.pellets.len()
             + self.enemy_shots.len()
@@ -466,10 +544,22 @@ impl Simulation {
                 choice < 0.
             })
             .unwrap_or_else(|| self.pellet_zones.last().unwrap());
-        [
+        let mut pos = [
             b.left + 10. + (b.right - b.left - 20.) * self.random() as f32,
             b.top + 10. + (b.bottom - b.top - 20.) * self.random() as f32,
-        ]
+        ];
+        for _ in 0..128 {
+            if !self.walls.iter().any(|&wall| {
+                crate::movement::overlap(f64::from(pos[0]), f64::from(pos[1]), 5., wall)
+            }) {
+                break;
+            }
+            pos = [
+                b.left + 10. + (b.right - b.left - 20.) * self.random() as f32,
+                b.top + 10. + (b.bottom - b.top - 20.) * self.random() as f32,
+            ];
+        }
+        pos
     }
     pub fn area(&self) -> &Area {
         &self.area
@@ -560,6 +650,8 @@ impl Simulation {
                 barrier: false,
                 burn_ticks: 0,
                 sticky_ticks: 0,
+                magnetic_polarity: 1.,
+                reduced_radius: 0.,
             },
         );
         Ok(id)
@@ -583,7 +675,8 @@ impl Simulation {
         let behavior = Behavior::new(kind, motion).ok_or("unsupported enemy")?;
         if !motion.is_valid()
             || !b.is_valid()
-            || radius <= 0.
+            || radius < 0.
+            || (radius == 0. && (kind != entity_type::REPELLING_ENEMY || velocity != [0., 0.]))
             || position[0] < b.left + radius
             || position[0] > b.right - radius
             || position[1] < b.top + radius
@@ -722,6 +815,7 @@ impl Simulation {
             .values()
             .map(|p| p.state.clone())
             .chain(self.enemies.values().map(|e| e.state.clone()))
+            .chain(self.static_entities.iter().cloned())
             .chain(self.pellets.values().cloned())
             .chain(self.enemy_shots.iter().map(|p| p.state.clone()))
             .collect();
@@ -797,6 +891,8 @@ impl Simulation {
                         ..Default::default()
                     };
                     p.state.energy = p.state.max_energy as f32;
+                    p.magnetic_polarity = 1.;
+                    p.reduced_radius = 0.;
                     p.flow = false;
                     p.harden = false;
                     p.paralysis = false;
@@ -846,8 +942,16 @@ impl Simulation {
             p.barrier = false;
             p.sticky_ticks = p.sticky_ticks.saturating_sub(1);
             let mut burning = false;
-            let mut disabled = false;
+            let mut disabled = !p.harden
+                && self.enemies.values().any(|enemy| {
+                    enemy.state.entity_type == entity_type::DISABLING_GHOST_ENEMY
+                        && (p.state.x - enemy.state.x).hypot(p.state.y - enemy.state.y)
+                            < p.state.radius + enemy.state.radius
+                });
             let mut enlarged = false;
+            let mut withering = false;
+            let mut reducing = false;
+            let mut magnetic_multiplier: f64 = 1.;
             let mut slippery = false;
             let mut force = [0.0f64; 2];
             if active {
@@ -900,9 +1004,19 @@ impl Simulation {
                             if !p.harden && !p.state.night_activated {
                                 enlarged |= kind == effect_type::ENEMY_ENLARGING_EFFECT;
                                 slippery |= kind == effect_type::ENEMY_SLIPPERY_EFFECT;
+                                reducing |= kind == effect_type::ENEMY_REDUCING_EFFECT;
                             }
                             if kind == effect_type::ENEMY_DISABLING_EFFECT {
                                 disabled = true;
+                            }
+                            if kind == effect_type::ENEMY_WITHERING_EFFECT {
+                                withering = true;
+                            }
+                            if kind == effect_type::ENEMY_MAGNETIC_REDUCTION_EFFECT {
+                                magnetic_multiplier = magnetic_multiplier.min(0.5);
+                            }
+                            if kind == effect_type::ENEMY_MAGNETIC_NULLIFICATION_EFFECT {
+                                magnetic_multiplier = 0.;
                             }
                             if kind == effect_type::ENEMY_DRAINING_EFFECT {
                                 drain = true;
@@ -913,6 +1027,9 @@ impl Simulation {
                             }
                         }
                     }
+                }
+                if withering {
+                    p.state.energy = (p.state.energy - 12. / 60.).max(0.);
                 }
                 if drain {
                     p.state.energy = (p.state.energy - 15. / TICK_RATE as f32).max(0.);
@@ -945,9 +1062,25 @@ impl Simulation {
                 a.disabled = disabled;
                 a.set(crate::proto::Ability::FIELD_DISABLED);
             }
+            let reducing = reducing && !enlarged;
+            p.reduced_radius =
+                (p.reduced_radius + if reducing { 0.5 / 60. } else { -0.5 / 60. }).clamp(0., 1.);
+            if p.reduced_radius >= 1. - 1e-6 && !p.harden && !p.barrier && !p.state.night_activated
+            {
+                p.reduced_radius = 0.;
+                p.state.death_timer = 10.;
+                p.flow = false;
+                p.harden = false;
+                p.paralysis = false;
+                p.state.effects.clear();
+                continue;
+            }
+            p.state.reduced = reducing;
+            p.state.set(Entity::FIELD_REDUCED);
             p.state.radius = definitions::player_defaults()["radius"]
                 .as_f64()
                 .unwrap_or(15.) as f32
+                * (1. - p.reduced_radius)
                 + if enlarged { 10. } else { 0. };
             p.state.is_enlarging = enlarged;
             p.state.set(Entity::FIELD_IS_ENLARGING);
@@ -972,6 +1105,26 @@ impl Simulation {
                 }
             }
             if !next.unsupported {
+                if active
+                    && !p.harden
+                    && !p.state.is_iced
+                    && (self.magnetism || self.partial_magnetism)
+                {
+                    let speed_multiplier = if withering { 0.8 } else { 1. };
+                    let magnetic = (if self.magnetism { 300. } else { 0. })
+                        + if self.partial_magnetism {
+                            f64::from(p.state.speed) / 2.
+                        } else {
+                            0.
+                        };
+                    if self.magnetism {
+                        next.y = p.motion.y;
+                        next.vy = 0.;
+                    }
+                    force[1] +=
+                        magnetic * magnetic_multiplier * p.magnetic_polarity * speed_multiplier
+                            / 60.;
+                }
                 if force != [0., 0.] {
                     let shifted = physics.resolve_position(next.x + force[0], next.y + force[1]);
                     next.x = shifted.x;
@@ -1186,7 +1339,23 @@ impl Simulation {
                 }
                 let old = [motion.vx, motion.vy];
                 motion.predict(1, enemy.bounds);
-                enemy.behavior.reflected(&motion, old);
+                if !self.walls.is_empty() {
+                    let mut position = Motion {
+                        x: f64::from(motion.x),
+                        y: f64::from(motion.y),
+                        ..Motion::default()
+                    };
+                    crate::movement::resolve(&mut position, f64::from(motion.radius), &self.walls);
+                    if position.hit_x {
+                        motion.vx = -motion.vx;
+                    }
+                    if position.hit_y {
+                        motion.vy = -motion.vy;
+                    }
+                    motion.x = position.x as f32;
+                    motion.y = position.y as f32;
+                }
+                enemy.behavior.reflected(&motion, old, &targets);
                 for shot in enemy.behavior.shots(&motion, &targets) {
                     enemy_shots.push((enemy.state.id, enemy.bounds, shot));
                 }
@@ -1233,6 +1402,8 @@ impl Simulation {
                         | entity_type::SPEED_SNIPER_PROJECTILE
                         | entity_type::REGEN_SNIPER_PROJECTILE
                         | entity_type::ICE_SNIPER_PROJECTILE
+                        | entity_type::NEGATIVE_MAGNETIC_SNIPER_PROJECTILE
+                        | entity_type::POSITIVE_MAGNETIC_SNIPER_PROJECTILE
                         | enemy_behavior::LOCAL_STICKY_SHOT
                         | enemy_behavior::LOCAL_STICKY_TRAIL
                 );
@@ -1277,6 +1448,10 @@ impl Simulation {
                 return false;
             }
             shot.life -= 1;
+            if shot.state.entity_type == entity_type::FIRE_TRAIL_ENEMY {
+                shot.state.alpha = (shot.life as f32 / 30. + 0.2).min(1.);
+                shot.state.set(Entity::FIELD_ALPHA);
+            }
             let previous = [shot.state.x, shot.state.y];
             if shot.state.entity_type == entity_type::LEAF_PROJECTILE {
                 let a = shot.velocity[1].atan2(shot.velocity[0]) + 0.02;
@@ -1289,6 +1464,16 @@ impl Simulation {
             shot.state.x += shot.velocity[0];
             shot.state.y += shot.velocity[1];
             let r = shot.state.radius;
+            if self.walls.iter().any(|&wall| {
+                crate::movement::overlap(
+                    f64::from(shot.state.x),
+                    f64::from(shot.state.y),
+                    f64::from(r),
+                    wall,
+                )
+            }) {
+                return false;
+            }
             if shot.state.x - r < shot.bounds.left
                 || shot.state.x + r > shot.bounds.right
                 || shot.state.y - r < shot.bounds.top
@@ -1299,7 +1484,8 @@ impl Simulation {
             for (&id, p) in &mut self.players {
                 if p.state.death_timer >= 0.
                     || self.area.zones.iter().any(|z| {
-                        matches!(z.r#type, zone_type::SAFE_ZONE | zone_type::VICTORY_ZONE)
+                        shot.state.entity_type != entity_type::FROST_GIANT_ICE_PROJECTILE
+                            && matches!(z.r#type, zone_type::SAFE_ZONE | zone_type::VICTORY_ZONE)
                             && contains(z, p.state.x, p.state.y)
                     })
                 {
@@ -1327,6 +1513,13 @@ impl Simulation {
                         p.sticky_ticks = p.sticky_ticks.max(2);
                         continue;
                     }
+                    entity_type::NEGATIVE_MAGNETIC_SNIPER_PROJECTILE => {
+                        p.magnetic_polarity = 1.;
+                    }
+                    entity_type::POSITIVE_MAGNETIC_SNIPER_PROJECTILE => {
+                        p.magnetic_polarity = -1.;
+                    }
+
                     entity_type::ICE_SNIPER_PROJECTILE => {
                         p.state.is_iced = true;
                         p.state.iced_time_left = 1000.;
@@ -1433,6 +1626,9 @@ impl Simulation {
                 continue;
             }
             for (&enemy_id, e) in &mut self.enemies {
+                if e.state.radius == 0. {
+                    continue;
+                }
                 if (e.state.x - p.state.x).hypot(e.state.y - p.state.y)
                     > e.state.radius + p.state.radius
                 {
@@ -1446,10 +1642,61 @@ impl Simulation {
                 if (p.harden || p.barrier) && e.state.entity_type != entity_type::CORROSIVE_ENEMY {
                     continue;
                 }
-                if e.state.entity_type == entity_type::POISON_GHOST_ENEMY {
-                    p.state.is_poisoned = true;
-                    p.state.poisoned_time_left = 150.;
-                    continue;
+                match e.state.entity_type {
+                    entity_type::POISON_GHOST_ENEMY => {
+                        if p.state.poisoned_time_left <= 0. {
+                            p.state.is_poisoned = true;
+                            p.state.poisoned_time_left = 150.;
+                        }
+                        continue;
+                    }
+                    entity_type::ICE_GHOST_ENEMY => {
+                        if p.state.iced_time_left <= 0. {
+                            p.state.is_iced = true;
+                            p.state.iced_time_left = 150.;
+                        }
+                        continue;
+                    }
+                    entity_type::SPEED_GHOST_ENEMY => {
+                        p.state.speed = (p.state.speed - 225. / 60.).max(p.state.speed.min(150.));
+                        continue;
+                    }
+                    entity_type::REGEN_GHOST_ENEMY => {
+                        p.state.energy_regen = (p.state.energy_regen - 3. / 60.).max(1.);
+                        continue;
+                    }
+                    entity_type::NEGATIVE_MAGNETIC_GHOST_ENEMY => {
+                        p.magnetic_polarity = 1.;
+                        continue;
+                    }
+                    entity_type::POSITIVE_MAGNETIC_GHOST_ENEMY => {
+                        p.magnetic_polarity = -1.;
+                        continue;
+                    }
+                    entity_type::GRAVITY_GHOST_ENEMY | entity_type::REPELLING_GHOST_ENEMY => {
+                        let dx = f64::from(e.state.x - p.state.x);
+                        let dy = f64::from(e.state.y - p.state.y);
+                        let d = dx.hypot(dy);
+                        if d > 0. {
+                            let displacement =
+                                if e.state.entity_type == entity_type::GRAVITY_GHOST_ENEMY {
+                                    d.min(3.)
+                                } else {
+                                    -3.
+                                };
+                            let physics = MovementPhysics::authoritative(&world, &p.state);
+                            let shifted = physics.resolve_position(
+                                p.motion.x + dx / d * displacement,
+                                p.motion.y + dy / d * displacement,
+                            );
+                            p.motion.x = shifted.x;
+                            p.motion.y = shifted.y;
+                            p.state.x = shifted.x as f32;
+                            p.state.y = shifted.y as f32;
+                        }
+                        continue;
+                    }
+                    _ => {}
                 }
                 if e.state.entity_type == entity_type::GRASS_ENEMY {
                     if reset_grass {
@@ -1662,6 +1909,77 @@ mod tests {
         p.keys.push(k);
         p.set(ClientPayload::FIELD_KEYS);
         sim.apply_input(id, &p).unwrap();
+    }
+    #[test]
+    fn magnetic_ghost_switches_polarity_and_speed_ghost_reduces_stat() {
+        let (mut s, b) = empty_arena();
+        let mut z = crate::proto::Zone::default();
+        z.width = 2000;
+        z.height = 2000;
+        z.r#type = zone_type::ACTIVE_ZONE;
+        s.area.zones.push(z);
+        let id = s
+            .spawn_player(hero_type::MAGMAX, "p", [500., 500.])
+            .unwrap();
+        s.players.get_mut(&id).unwrap().state.speed = 180.;
+        s.spawn_enemy(
+            entity_type::POSITIVE_MAGNETIC_GHOST_ENEMY,
+            [500., 500.],
+            [0., 0.],
+            15.,
+            b,
+        )
+        .unwrap();
+        s.spawn_enemy(
+            entity_type::SPEED_GHOST_ENEMY,
+            [500., 500.],
+            [0., 0.],
+            15.,
+            b,
+        )
+        .unwrap();
+        s.step();
+        assert!(s.is_alive(id));
+        assert_eq!(s.players[&id].magnetic_polarity, -1.);
+        assert_eq!(s.players[&id].state.speed, 176.25);
+    }
+    #[test]
+    fn authored_wall_is_replicated_and_reflects_enemy() {
+        let (mut s, b) = empty_arena();
+        let mut definition = crate::regions::AreaDefinition {
+            rect: [0., 0., 2000., 2000.],
+            origin: [0., 0.],
+            zones: vec![],
+            name: None,
+            boss: false,
+            properties: serde_json::Value::Null,
+            assets: vec![],
+        };
+        let asset = serde_json::json!({"rect":[500,100,40,1000],"components":{"WallAsset":{"texture_name":"Ice"}}});
+        let id = s.id().unwrap();
+        let (wall, rect) = crate::arena_assets::decode(&definition, &asset, id).unwrap();
+        s.static_entities.push(wall);
+        s.walls.extend(rect);
+        let enemy = s
+            .spawn_enemy(entity_type::NORMAL_ENEMY, [480., 500.], [10., 0.], 15., b)
+            .unwrap();
+        s.step();
+        assert_eq!(s.enemies[&enemy].motion.x, 485.);
+        assert_eq!(s.enemies[&enemy].motion.vx, -10.);
+        assert!(
+            s.snapshot(0)
+                .entities
+                .iter()
+                .any(|e| e.entity_type == entity_type::WALL && e.width == 40.)
+        );
+        definition.origin = [3000., 0.];
+        let (_, rect) = crate::arena_assets::decode(
+            &definition,
+            &serde_json::json!({"type":"wall","x":50,"y":0,"width":32,"height":32}),
+            id,
+        )
+        .unwrap();
+        assert_eq!(rect.unwrap().x, 3050.);
     }
     #[test]
     fn gravity_and_repelling_move_players_in_opposite_directions() {

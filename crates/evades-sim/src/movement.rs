@@ -85,7 +85,7 @@ fn rect(zone: &Zone) -> MovementRect {
         height: zone.height as f64,
     }
 }
-fn overlap(x: f64, y: f64, radius: f64, r: MovementRect) -> bool {
+pub(crate) fn overlap(x: f64, y: f64, radius: f64, r: MovementRect) -> bool {
     let dx = x - x.clamp(r.x, r.x + r.width);
     let dy = y - y.clamp(r.y, r.y + r.height);
     dx * dx + dy * dy < radius * radius
@@ -124,7 +124,7 @@ fn player_defaults() -> (f64, f64) {
         player["speed"].as_f64().expect("player speed"),
     )
 }
-fn resolve(p: &mut Motion, radius: f64, rects: &[MovementRect]) {
+pub(crate) fn resolve(p: &mut Motion, radius: f64, rects: &[MovementRect]) {
     for _ in 0..rects.len() {
         let mut hit = false;
         for &r in rects {
@@ -509,6 +509,11 @@ impl<'a> MovementPhysics<'a> {
             let ghost = matches!(
                 e.entity_type,
                 entity_type::GRAVITY_GHOST_ENEMY
+                    | entity_type::SPEED_GHOST_ENEMY
+                    | entity_type::REGEN_GHOST_ENEMY
+                    | entity_type::DISABLING_GHOST_ENEMY
+                    | entity_type::POSITIVE_MAGNETIC_GHOST_ENEMY
+                    | entity_type::NEGATIVE_MAGNETIC_GHOST_ENEMY
                     | entity_type::REPELLING_GHOST_ENEMY
                     | entity_type::WIND_GHOST_ENEMY
                     | entity_type::ICE_GHOST_ENEMY
@@ -518,7 +523,16 @@ impl<'a> MovementPhysics<'a> {
             );
             let travel = offset.max(0.0) * e.speed.max(0.0) as f64 / self.world.tick_rate as f64;
             let distance = (x - e.x as f64).hypot(y - e.y as f64);
-            if ghost && distance < self.radius + enemy_radius + travel {
+            if ghost
+                && (!self.authoritative
+                    || matches!(
+                        e.entity_type,
+                        entity_type::WIND_GHOST_ENEMY
+                            | entity_type::WIND_SNIPER_PROJECTILE
+                            | entity_type::ROBO_SCANNER_WIND_SNIPER_PROJECTILE
+                    ))
+                && distance < self.radius + enemy_radius + travel
+            {
                 return false;
             }
             for f in &e.effects {

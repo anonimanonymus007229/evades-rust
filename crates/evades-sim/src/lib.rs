@@ -1,9 +1,11 @@
 //! Headless game mechanics and deterministic simulation, independent of I/O.
 pub use evades_proto as proto;
 pub mod abilities;
+mod arena_assets;
 pub mod definitions;
 pub mod enemy_behavior;
 pub mod enemy_motion;
+mod frost_giant;
 pub mod movement;
 pub mod progression;
 pub mod region_simulation;
