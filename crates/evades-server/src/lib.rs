@@ -79,11 +79,7 @@ pub fn run() -> Result<(), String> {
     let region = catalog.region(&name).ok_or("unknown region")?;
     let sim = RegionSimulation::new(region, 42)?;
     let listener = TcpListener::bind(("127.0.0.1", LOCAL_PORT)).map_err(|e| e.to_string())?;
-    println!(
-        "Evades local server on 127.0.0.1:{LOCAL_PORT} (experimental: {}, {} areas)",
-        region.name,
-        region.areas.len()
-    );
+    println!("Evades local server on 127.0.0.1:{LOCAL_PORT}");
     serve(listener, sim, Arc::new(AtomicBool::new(false)))
 }
 
