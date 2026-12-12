@@ -1,0 +1,2464 @@
+{
+  "source": "Opt-in legacy Central Core area 1 captures, 2026-12-12; headings fitted from first displacement; effect speed samples use published velocity during recovery only (stale during active effect).",
+  "cases": [
+    {
+      "source": "minimize.txt",
+      "tick_rate": 60,
+      "level": 1,
+      "bounds": [
+        1952,
+        0,
+        5152,
+        480
+      ],
+      "owner_at_first": [
+        2097.830078125,
+        264.4300537109375
+      ],
+      "heading_from_first_displacement": -1.1144472922329656,
+      "points": [
+        {
+          "tick": 0,
+          "xy": [
+            2107.084228515625,
+            245.5790252685547
+          ]
+        },
+        {
+          "tick": 1,
+          "xy": [
+            2111.931640625,
+            235.70468139648438
+          ]
+        },
+        {
+          "tick": 2,
+          "xy": [
+            2116.779052734375,
+            225.83033752441406
+          ]
+        },
+        {
+          "tick": 3,
+          "xy": [
+            2121.62646484375,
+            215.95599365234375
+          ]
+        },
+        {
+          "tick": 4,
+          "xy": [
+            2126.473876953125,
+            206.08164978027344
+          ]
+        },
+        {
+          "tick": 5,
+          "xy": [
+            2131.3212890625,
+            196.20730590820312
+          ]
+        },
+        {
+          "tick": 6,
+          "xy": [
+            2136.168701171875,
+            186.3329620361328
+          ]
+        },
+        {
+          "tick": 7,
+          "xy": [
+            2141.01611328125,
+            176.4586181640625
+          ]
+        },
+        {
+          "tick": 8,
+          "xy": [
+            2145.863525390625,
+            166.5842742919922
+          ]
+        },
+        {
+          "tick": 9,
+          "xy": [
+            2150.7109375,
+            156.70993041992188
+          ]
+        },
+        {
+          "tick": 10,
+          "xy": [
+            2155.558349609375,
+            146.83558654785156
+          ]
+        },
+        {
+          "tick": 11,
+          "xy": [
+            2160.40576171875,
+            136.96124267578125
+          ]
+        },
+        {
+          "tick": 12,
+          "xy": [
+            2165.253173828125,
+            127.08690643310547
+          ]
+        },
+        {
+          "tick": 13,
+          "xy": [
+            2170.1005859375,
+            117.21256256103516
+          ]
+        },
+        {
+          "tick": 14,
+          "xy": [
+            2174.947998046875,
+            107.33821868896484
+          ]
+        },
+        {
+          "tick": 15,
+          "xy": [
+            2179.79541015625,
+            97.46387481689453
+          ]
+        },
+        {
+          "tick": 16,
+          "xy": [
+            2184.642822265625,
+            87.58953094482422
+          ]
+        },
+        {
+          "tick": 17,
+          "xy": [
+            2189.490234375,
+            77.7151870727539
+          ]
+        },
+        {
+          "tick": 18,
+          "xy": [
+            2194.337646484375,
+            67.8408432006836
+          ]
+        },
+        {
+          "tick": 19,
+          "xy": [
+            2199.184814453125,
+            57.96649932861328
+          ]
+        },
+        {
+          "tick": 20,
+          "xy": [
+            2204.0322265625,
+            48.09215545654297
+          ]
+        },
+        {
+          "tick": 21,
+          "xy": [
+            2208.879638671875,
+            38.217811584472656
+          ]
+        },
+        {
+          "tick": 22,
+          "xy": [
+            2213.72705078125,
+            28.343467712402344
+          ]
+        },
+        {
+          "tick": 23,
+          "xy": [
+            2218.574462890625,
+            18.46912384033203
+          ]
+        },
+        {
+          "tick": 24,
+          "xy": [
+            2223.421875,
+            10.999992370605469
+          ]
+        },
+        {
+          "tick": 25,
+          "xy": [
+            2228.269287109375,
+            20.87433624267578
+          ]
+        },
+        {
+          "tick": 26,
+          "xy": [
+            2233.11669921875,
+            30.748680114746094
+          ]
+        },
+        {
+          "tick": 27,
+          "xy": [
+            2237.964111328125,
+            40.623023986816406
+          ]
+        },
+        {
+          "tick": 28,
+          "xy": [
+            2242.8115234375,
+            50.49736785888672
+          ]
+        },
+        {
+          "tick": 29,
+          "xy": [
+            2247.658935546875,
+            60.37171173095703
+          ]
+        },
+        {
+          "tick": 30,
+          "xy": [
+            2252.50634765625,
+            70.24605560302734
+          ]
+        },
+        {
+          "tick": 31,
+          "xy": [
+            2257.353759765625,
+            80.12039947509766
+          ]
+        },
+        {
+          "tick": 32,
+          "xy": [
+            2262.201171875,
+            89.99474334716797
+          ]
+        },
+        {
+          "tick": 33,
+          "xy": [
+            2267.048583984375,
+            99.86908721923828
+          ]
+        },
+        {
+          "tick": 34,
+          "xy": [
+            2271.89599609375,
+            109.7434310913086
+          ]
+        },
+        {
+          "tick": 35,
+          "xy": [
+            2276.743408203125,
+            119.6177749633789
+          ]
+        },
+        {
+          "tick": 36,
+          "xy": [
+            2281.5908203125,
+            129.4921112060547
+          ]
+        },
+        {
+          "tick": 37,
+          "xy": [
+            2286.438232421875,
+            139.366455078125
+          ]
+        },
+        {
+          "tick": 38,
+          "xy": [
+            2291.28564453125,
+            149.2407989501953
+          ]
+        },
+        {
+          "tick": 39,
+          "xy": [
+            2296.133056640625,
+            159.11514282226562
+          ]
+        },
+        {
+          "tick": 40,
+          "xy": [
+            2300.98046875,
+            168.98948669433594
+          ]
+        }
+      ],
+      "removal_tick": 41
+    },
+    {
+      "source": "minimize_hitenemy.txt",
+      "tick_rate": 60,
+      "level": 1,
+      "bounds": [
+        1952,
+        0,
+        5152,
+        480
+      ],
+      "owner_at_first": [
+        2404.849365234375,
+        198.83265686035156
+      ],
+      "heading_from_first_displacement": 1.3744924799627722,
+      "points": [
+        {
+          "tick": 0,
+          "xy": [
+            2408.94482421875,
+            219.4293975830078
+          ]
+        },
+        {
+          "tick": 1,
+          "xy": [
+            2411.09033203125,
+            230.21817016601562
+          ]
+        },
+        {
+          "tick": 2,
+          "xy": [
+            2413.235595703125,
+            241.00694274902344
+          ]
+        },
+        {
+          "tick": 3,
+          "xy": [
+            2415.380859375,
+            251.79571533203125
+          ]
+        },
+        {
+          "tick": 4,
+          "xy": [
+            2417.526123046875,
+            262.5845031738281
+          ]
+        },
+        {
+          "tick": 5,
+          "xy": [
+            2419.67138671875,
+            273.3732604980469
+          ]
+        },
+        {
+          "tick": 6,
+          "xy": [
+            2421.81689453125,
+            284.16204833984375
+          ]
+        },
+        {
+          "tick": 7,
+          "xy": [
+            2423.962158203125,
+            294.9508056640625
+          ]
+        },
+        {
+          "tick": 8,
+          "xy": [
+            2426.107421875,
+            305.7395935058594
+          ]
+        },
+        {
+          "tick": 9,
+          "xy": [
+            2428.252685546875,
+            316.5283508300781
+          ]
+        },
+        {
+          "tick": 10,
+          "xy": [
+            2430.398193359375,
+            327.317138671875
+          ]
+        },
+        {
+          "tick": 11,
+          "xy": [
+            2432.54345703125,
+            338.10589599609375
+          ]
+        },
+        {
+          "tick": 12,
+          "xy": [
+            2434.688720703125,
+            348.8946838378906
+          ]
+        },
+        {
+          "tick": 13,
+          "xy": [
+            2436.833984375,
+            359.6834411621094
+          ]
+        },
+        {
+          "tick": 14,
+          "xy": [
+            2438.979248046875,
+            370.47222900390625
+          ]
+        },
+        {
+          "tick": 15,
+          "xy": [
+            2441.124755859375,
+            381.260986328125
+          ]
+        },
+        {
+          "tick": 16,
+          "xy": [
+            2443.27001953125,
+            392.0497741699219
+          ]
+        },
+        {
+          "tick": 17,
+          "xy": [
+            2445.415283203125,
+            402.8385314941406
+          ]
+        },
+        {
+          "tick": 18,
+          "xy": [
+            2447.560546875,
+            413.6273193359375
+          ]
+        },
+        {
+          "tick": 19,
+          "xy": [
+            2449.7060546875,
+            424.41607666015625
+          ]
+        },
+        {
+          "tick": 20,
+          "xy": [
+            2451.851318359375,
+            435.2048645019531
+          ]
+        },
+        {
+          "tick": 21,
+          "xy": [
+            2453.99658203125,
+            445.9936218261719
+          ]
+        },
+        {
+          "tick": 22,
+          "xy": [
+            2456.141845703125,
+            456.78240966796875
+          ]
+        },
+        {
+          "tick": 23,
+          "xy": [
+            2458.287109375,
+            467.5711669921875
+          ]
+        },
+        {
+          "tick": 24,
+          "xy": [
+            2460.4326171875,
+            468.9999694824219
+          ]
+        },
+        {
+          "tick": 25,
+          "xy": [
+            2462.577880859375,
+            458.211181640625
+          ]
+        },
+        {
+          "tick": 26,
+          "xy": [
+            2464.72314453125,
+            447.42242431640625
+          ]
+        },
+        {
+          "tick": 27,
+          "xy": [
+            2466.868408203125,
+            436.6336364746094
+          ]
+        },
+        {
+          "tick": 28,
+          "xy": [
+            2469.013916015625,
+            425.8448791503906
+          ]
+        },
+        {
+          "tick": 29,
+          "xy": [
+            2471.1591796875,
+            415.05609130859375
+          ]
+        },
+        {
+          "tick": 30,
+          "xy": [
+            2473.304443359375,
+            404.267333984375
+          ]
+        },
+        {
+          "tick": 31,
+          "xy": [
+            2475.44970703125,
+            393.4785461425781
+          ]
+        },
+        {
+          "tick": 32,
+          "xy": [
+            2477.594970703125,
+            382.6897888183594
+          ]
+        },
+        {
+          "tick": 33,
+          "xy": [
+            2479.740478515625,
+            371.9010009765625
+          ]
+        },
+        {
+          "tick": 34,
+          "xy": [
+            2481.8857421875,
+            361.11224365234375
+          ]
+        },
+        {
+          "tick": 35,
+          "xy": [
+            2484.031005859375,
+            350.3234558105469
+          ]
+        },
+        {
+          "tick": 36,
+          "xy": [
+            2486.17626953125,
+            339.5346984863281
+          ]
+        },
+        {
+          "tick": 37,
+          "xy": [
+            2488.32177734375,
+            328.74591064453125
+          ]
+        },
+        {
+          "tick": 38,
+          "xy": [
+            2490.467041015625,
+            317.9571533203125
+          ]
+        },
+        {
+          "tick": 39,
+          "xy": [
+            2492.6123046875,
+            307.1683654785156
+          ]
+        },
+        {
+          "tick": 40,
+          "xy": [
+            2494.757568359375,
+            296.3796081542969
+          ]
+        }
+      ],
+      "removal_tick": 41
+    }
+  ],
+  "effect": [
+    {
+      "tick": 0,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 1,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 2,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 3,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 4,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 5,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 6,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 7,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 8,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 9,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 10,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 11,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 12,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 13,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 14,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 15,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 16,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 17,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 18,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 19,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 20,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 21,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 22,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 23,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 24,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 25,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 26,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 27,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 28,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 29,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 30,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 31,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 32,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 33,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 34,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 35,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 36,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 37,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 38,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 39,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 40,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 41,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 42,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 43,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 44,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 45,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 46,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 47,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 48,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 49,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 50,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 51,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 52,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 53,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 54,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 55,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 56,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 57,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 58,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 59,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 60,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 61,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 62,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 63,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 64,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 65,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 66,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 67,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 68,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 69,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 70,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 71,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 72,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 73,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 74,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 75,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 76,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 77,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 78,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 79,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 80,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 81,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 82,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 83,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 84,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 85,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 86,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 87,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 88,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 89,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 90,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 91,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 92,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 93,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 94,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 95,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 96,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 97,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 98,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 99,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 100,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 101,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 102,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 103,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 104,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 105,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 106,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 107,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 108,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 109,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 110,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 111,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 112,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 113,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 114,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 115,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 116,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 117,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 118,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 119,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 120,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 121,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 122,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 123,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 124,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 125,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 126,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 127,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 128,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 129,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 130,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 131,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 132,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 133,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 134,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 135,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 136,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 137,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 138,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 139,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 140,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 141,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 142,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 143,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 144,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 145,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 146,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 147,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 148,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 149,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 150,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 151,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 152,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 153,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 154,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 155,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 156,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 157,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 158,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 159,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 160,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 161,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 162,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 163,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 164,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 165,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 166,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 167,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 168,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 169,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 170,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 171,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 172,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 173,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 174,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 175,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 176,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 177,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 178,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 179,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 180,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 181,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 182,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 183,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 184,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 185,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 186,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 187,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 188,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 189,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 190,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 191,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 192,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 193,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 194,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 195,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 196,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 197,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 198,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 199,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 200,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 201,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 202,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 203,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 204,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 205,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 206,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 207,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 208,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 209,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 210,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 211,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 212,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 213,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 214,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 215,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 216,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 217,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 218,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 219,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 220,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 221,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 222,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 223,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 224,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 225,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 226,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 227,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 228,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 229,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 230,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 231,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 232,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 233,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 234,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 235,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 236,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 237,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 238,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 239,
+      "radius": 9.0,
+      "speed": null
+    },
+    {
+      "tick": 240,
+      "radius": 9.0,
+      "speed": 0.6533333192359218
+    },
+    {
+      "tick": 241,
+      "radius": 9.140250205993652,
+      "speed": 0.6812652989567458
+    },
+    {
+      "tick": 242,
+      "radius": 9.278512954711914,
+      "speed": 0.7088015308348699
+    },
+    {
+      "tick": 243,
+      "radius": 9.414817810058594,
+      "speed": 0.7359476864772655
+    },
+    {
+      "tick": 244,
+      "radius": 9.549190521240234,
+      "speed": 0.7627092226394658
+    },
+    {
+      "tick": 245,
+      "radius": 9.681660652160645,
+      "speed": 0.7890917108214465
+    },
+    {
+      "tick": 246,
+      "radius": 9.812253952026367,
+      "speed": 0.8151004100212106
+    },
+    {
+      "tick": 247,
+      "radius": 9.940997123718262,
+      "speed": 0.8407406451559378
+    },
+    {
+      "tick": 248,
+      "radius": 10.067915916442871,
+      "speed": 0.8660176410358116
+    },
+    {
+      "tick": 249,
+      "radius": 10.193037033081055,
+      "speed": 0.890936573645749
+    },
+    {
+      "tick": 250,
+      "radius": 10.316386222839355,
+      "speed": 0.9155024529444937
+    },
+    {
+      "tick": 251,
+      "radius": 10.437987327575684,
+      "speed": 0.9397203548099659
+    },
+    {
+      "tick": 252,
+      "radius": 10.557866096496582,
+      "speed": 0.9635951085372908
+    },
+    {
+      "tick": 253,
+      "radius": 10.676046371459961,
+      "speed": 0.9871317240852125
+    },
+    {
+      "tick": 254,
+      "radius": 10.79255199432373,
+      "speed": 1.010334815897416
+    },
+    {
+      "tick": 255,
+      "radius": 10.907407760620117,
+      "speed": 1.0332092767317393
+    },
+    {
+      "tick": 256,
+      "radius": 11.020635604858398,
+      "speed": 1.0557596233813349
+    },
+    {
+      "tick": 257,
+      "radius": 11.1322603225708,
+      "speed": 1.0779905483900465
+    },
+    {
+      "tick": 258,
+      "radius": 11.242302894592285,
+      "speed": 1.0999065197257616
+    },
+    {
+      "tick": 259,
+      "radius": 11.350787162780762,
+      "speed": 1.1215120004434385
+    },
+    {
+      "tick": 260,
+      "radius": 11.457734107971191,
+      "speed": 1.1428114047727698
+    },
+    {
+      "tick": 261,
+      "radius": 11.563166618347168,
+      "speed": 1.163809083480735
+    },
+    {
+      "tick": 262,
+      "radius": 11.667104721069336,
+      "speed": 1.1845093189586742
+    },
+    {
+      "tick": 263,
+      "radius": 11.769571304321289,
+      "speed": 1.2049162275717538
+    },
+    {
+      "tick": 264,
+      "radius": 11.870585441589355,
+      "speed": 1.2250340428860471
+    },
+    {
+      "tick": 265,
+      "radius": 11.970169067382812,
+      "speed": 1.2448669642798083
+    },
+    {
+      "tick": 266,
+      "radius": 12.068341255187988,
+      "speed": 1.2644187809787832
+    },
+    {
+      "tick": 267,
+      "radius": 12.165122985839844,
+      "speed": 1.2836937558239405
+    },
+    {
+      "tick": 268,
+      "radius": 12.260534286499023,
+      "speed": 1.3026955950279404
+    },
+    {
+      "tick": 269,
+      "radius": 12.354593276977539,
+      "speed": 1.3214282342923307
+    },
+    {
+      "tick": 270,
+      "radius": 12.447319984436035,
+      "speed": 1.3398955067551999
+    },
+    {
+      "tick": 271,
+      "radius": 12.538732528686523,
+      "speed": 1.3581011870048474
+    },
+    {
+      "tick": 272,
+      "radius": 12.628850936889648,
+      "speed": 1.376048844502657
+    },
+    {
+      "tick": 273,
+      "radius": 12.717691421508789,
+      "speed": 1.3937423465745367
+    },
+    {
+      "tick": 274,
+      "radius": 12.805274963378906,
+      "speed": 1.4111851699442597
+    },
+    {
+      "tick": 275,
+      "radius": 12.891616821289062,
+      "speed": 1.4283808840732102
+    },
+    {
+      "tick": 276,
+      "radius": 12.97673511505127,
+      "speed": 1.4453329607722363
+    },
+    {
+      "tick": 277,
+      "radius": 13.060647964477539,
+      "speed": 1.4620449060400071
+    },
+    {
+      "tick": 278,
+      "radius": 13.143372535705566,
+      "speed": 1.4785200940368384
+    },
+    {
+      "tick": 279,
+      "radius": 13.224924087524414,
+      "speed": 1.4947618647352259
+    },
+    {
+      "tick": 280,
+      "radius": 13.30532169342041,
+      "speed": 1.5107735581076662
+    },
+    {
+      "tick": 281,
+      "radius": 13.3845796585083,
+      "speed": 1.5265584799388354
+    },
+    {
+      "tick": 282,
+      "radius": 13.462714195251465,
+      "speed": 1.542119774900163
+    },
+    {
+      "tick": 283,
+      "radius": 13.539742469787598,
+      "speed": 1.557460548562333
+    },
+    {
+      "tick": 284,
+      "radius": 13.615679740905762,
+      "speed": 1.5725840774351276
+    },
+    {
+      "tick": 285,
+      "radius": 13.69054126739502,
+      "speed": 1.5874932717881647
+    },
+    {
+      "tick": 286,
+      "radius": 13.764341354370117,
+      "speed": 1.6021912713799475
+    },
+    {
+      "tick": 287,
+      "radius": 13.83709716796875,
+      "speed": 1.6166810206679136
+    },
+    {
+      "tick": 288,
+      "radius": 13.908821105957031,
+      "speed": 1.6309655617600332
+    },
+    {
+      "tick": 289,
+      "radius": 13.97952938079834,
+      "speed": 1.64504770727539
+    },
+    {
+      "tick": 290,
+      "radius": 14.049236297607422,
+      "speed": 1.6589303332957823
+    },
+    {
+      "tick": 291,
+      "radius": 14.117955207824707,
+      "speed": 1.6726163500908278
+    },
+    {
+      "tick": 292,
+      "radius": 14.185701370239258,
+      "speed": 1.68610846771615
+    },
+    {
+      "tick": 293,
+      "radius": 14.252487182617188,
+      "speed": 1.6994094353281208
+    },
+    {
+      "tick": 294,
+      "radius": 14.318326950073242,
+      "speed": 1.7125219287945455
+    },
+    {
+      "tick": 295,
+      "radius": 14.383234024047852,
+      "speed": 1.7254486923588674
+    },
+    {
+      "tick": 296,
+      "radius": 14.447220802307129,
+      "speed": 1.7381924068018195
+    },
+    {
+      "tick": 297,
+      "radius": 14.510302543640137,
+      "speed": 1.7507555185023196
+    },
+    {
+      "tick": 298,
+      "radius": 14.572489738464355,
+      "speed": 1.76314063986546
+    },
+    {
+      "tick": 299,
+      "radius": 14.633795738220215,
+      "speed": 1.775350285645799
+    },
+    {
+      "tick": 300,
+      "radius": 14.694233894348145,
+      "speed": 1.7873870340606086
+    },
+    {
+      "tick": 301,
+      "radius": 14.753815650939941,
+      "speed": 1.7992531996504544
+    },
+    {
+      "tick": 302,
+      "radius": 14.812553405761719,
+      "speed": 1.810951262982076
+    },
+    {
+      "tick": 303,
+      "radius": 14.870458602905273,
+      "speed": 1.8224836069716779
+    },
+    {
+      "tick": 304,
+      "radius": 14.927543640136719,
+      "speed": 1.8338525461598265
+    },
+    {
+      "tick": 305,
+      "radius": 14.983819961547852,
+      "speed": 1.8450604927376217
+    },
+    {
+      "tick": 306,
+      "radius": 15.039299964904785,
+      "speed": 1.856109663595096
+    },
+    {
+      "tick": 307,
+      "radius": 15.093993186950684,
+      "speed": 1.8670022756222813
+    },
+    {
+      "tick": 308,
+      "radius": 15.147911071777344,
+      "speed": 1.8777406433597443
+    },
+    {
+      "tick": 309,
+      "radius": 15.201066017150879,
+      "speed": 1.8883267492957059
+    },
+    {
+      "tick": 310,
+      "radius": 15.253467559814453,
+      "speed": 1.8987629763463711
+    },
+    {
+      "tick": 311,
+      "radius": 15.305126190185547,
+      "speed": 1.909051306999962
+    },
+    {
+      "tick": 312,
+      "radius": 15.356054306030273,
+      "speed": 1.9191939288716147
+    },
+    {
+      "tick": 313,
+      "radius": 15.406259536743164,
+      "speed": 1.929192853724446
+    },
+    {
+      "tick": 314,
+      "radius": 15.455754280090332,
+      "speed": 1.939050132422314
+    },
+    {
+      "tick": 315,
+      "radius": 15.504548072814941,
+      "speed": 1.9487677181785479
+    },
+    {
+      "tick": 316,
+      "radius": 15.552650451660156,
+      "speed": 1.9583476618570062
+    },
+    {
+      "tick": 317,
+      "radius": 15.60007095336914,
+      "speed": 1.9677919459459108
+    },
+    {
+      "tick": 318,
+      "radius": 15.646820068359375,
+      "speed": 1.9771024260080525
+    },
+    {
+      "tick": 319,
+      "radius": 15.692906379699707,
+      "speed": 1.986280947780377
+    },
+    {
+      "tick": 320,
+      "radius": 15.738340377807617,
+      "speed": 1.9953294352013133
+    },
+    {
+      "tick": 321,
+      "radius": 15.783130645751953,
+      "speed": 2.004249773108552
+    },
+    {
+      "tick": 322,
+      "radius": 15.827286720275879,
+      "speed": 2.013043709588499
+    },
+    {
+      "tick": 323,
+      "radius": 15.870816230773926,
+      "speed": 2.0217131978544827
+    },
+    {
+      "tick": 324,
+      "radius": 15.913729667663574,
+      "speed": 2.0302597614169513
+    },
+    {
+      "tick": 325,
+      "radius": 15.956035614013672,
+      "speed": 2.038685216737952
+    },
+    {
+      "tick": 326,
+      "radius": 15.99774169921875,
+      "speed": 2.0469913510046394
+    },
+    {
+      "tick": 327,
+      "radius": 16.038856506347656,
+      "speed": 2.055179785377995
+    },
+    {
+      "tick": 328,
+      "radius": 16.079389572143555,
+      "speed": 2.063252170293893
+    },
+    {
+      "tick": 329,
+      "radius": 16.119348526000977,
+      "speed": 2.0712103613151283
+    },
+    {
+      "tick": 330,
+      "radius": 16.158740997314453,
+      "speed": 2.079055647550337
+    },
+    {
+      "tick": 331,
+      "radius": 16.197574615478516,
+      "speed": 2.0867898454615648
+    },
+    {
+      "tick": 332,
+      "radius": 16.23586082458496,
+      "speed": 2.094414478559262
+    },
+    {
+      "tick": 333,
+      "radius": 16.273601531982422,
+      "speed": 2.1019310996287697
+    },
+    {
+      "tick": 334,
+      "radius": 16.310810089111328,
+      "speed": 2.1093412321805367
+    },
+    {
+      "tick": 335,
+      "radius": 16.347490310668945,
+      "speed": 2.1166464289999043
+    },
+    {
+      "tick": 336,
+      "radius": 16.383649826049805,
+      "speed": 2.1238481452216815
+    },
+    {
+      "tick": 337,
+      "radius": 16.41929817199707,
+      "speed": 2.1309477383301436
+    },
+    {
+      "tick": 338,
+      "radius": 16.45444107055664,
+      "speed": 2.1379468587611656
+    },
+    {
+      "tick": 339,
+      "radius": 16.489086151123047,
+      "speed": 2.1448467663484903
+    },
+    {
+      "tick": 340,
+      "radius": 16.52324104309082,
+      "speed": 2.1516489162269266
+    },
+    {
+      "tick": 341,
+      "radius": 16.55691146850586,
+      "speed": 2.1583547928061755
+    },
+    {
+      "tick": 342,
+      "radius": 16.590105056762695,
+      "speed": 2.164965558269447
+    },
+    {
+      "tick": 343,
+      "radius": 16.62282943725586,
+      "speed": 2.1714826970264443
+    },
+    {
+      "tick": 344,
+      "radius": 16.65509033203125,
+      "speed": 2.1779075665614425
+    },
+    {
+      "tick": 345,
+      "radius": 16.686891555786133,
+      "speed": 2.1842413583325433
+    },
+    {
+      "tick": 346,
+      "radius": 16.718244552612305,
+      "speed": 2.190485429824021
+    },
+    {
+      "tick": 347,
+      "radius": 16.74915313720703,
+      "speed": 2.1966410994194088
+    },
+    {
+      "tick": 348,
+      "radius": 16.77962303161621,
+      "speed": 2.2027094609262745
+    },
+    {
+      "tick": 349,
+      "radius": 16.809661865234375,
+      "speed": 2.2086919694794265
+    },
+    {
+      "tick": 350,
+      "radius": 16.839275360107422,
+      "speed": 2.214589582135156
+    },
+    {
+      "tick": 351,
+      "radius": 16.86846923828125,
+      "speed": 2.2204037247533774
+    },
+    {
+      "tick": 352,
+      "radius": 16.897249221801758,
+      "speed": 2.2261355204165554
+    },
+    {
+      "tick": 353,
+      "radius": 16.925621032714844,
+      "speed": 2.2317861898576834
+    },
+    {
+      "tick": 354,
+      "radius": 16.953590393066406,
+      "speed": 2.237356660858161
+    },
+    {
+      "tick": 355,
+      "radius": 16.981164932250977,
+      "speed": 2.242848290902263
+    },
+    {
+      "tick": 356,
+      "radius": 17.00834846496582,
+      "speed": 2.248262105421919
+    },
+    {
+      "tick": 357,
+      "radius": 17.035146713256836,
+      "speed": 2.253599159123953
+    },
+    {
+      "tick": 358,
+      "radius": 17.061565399169922,
+      "speed": 2.2588607118421073
+    },
+    {
+      "tick": 359,
+      "radius": 17.087610244750977,
+      "speed": 2.2640476229821394
+    },
+    {
+      "tick": 360,
+      "radius": 17.1132869720459,
+      "speed": 2.269161181652685
+    },
+    {
+      "tick": 361,
+      "radius": 17.13859748840332,
+      "speed": 2.274202247259501
+    },
+    {
+      "tick": 362,
+      "radius": 17.163551330566406,
+      "speed": 2.279171845234519
+    },
+    {
+      "tick": 363,
+      "radius": 17.18815040588379,
+      "speed": 2.284071069385307
+    },
+    {
+      "tick": 364,
+      "radius": 17.21240234375,
+      "speed": 2.288900974418689
+    },
+    {
+      "tick": 365,
+      "radius": 17.236309051513672,
+      "speed": 2.2936623220898897
+    },
+    {
+      "tick": 366,
+      "radius": 17.259878158569336,
+      "speed": 2.2983562062064773
+    },
+    {
+      "tick": 367,
+      "radius": 17.283113479614258,
+      "speed": 2.3029836814752773
+    },
+    {
+      "tick": 368,
+      "radius": 17.306018829345703,
+      "speed": 2.307545675677686
+    }
+  ]
+}

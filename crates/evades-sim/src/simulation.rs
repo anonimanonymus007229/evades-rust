@@ -4,7 +4,7 @@ use crate::{
     abilities::{morfe, vengeance},
     definitions,
     enemy_behavior::{self, Behavior, Target},
-    enemy_motion::{Bounds, SimEntity, zone_bounds},
+    enemy_motion::{Bounds, SimEntity},
     movement::{Motion, MovementInput, MovementPhysics},
     progression,
     proto::{
@@ -131,7 +131,8 @@ struct Enemy {
     behavior: Behavior,
     bounds: Bounds,
     reverse_ticks: u32,
-    minimize_ticks: u32,
+    minimized: morfe::Minimized,
+    minimize_stamp: Option<(EntityId, u64)>,
     slow_ticks: u32,
     freeze_ticks: u32,
     paralysis_ticks: u32,
@@ -156,6 +157,7 @@ enum Ball {
 struct Projectile {
     id: EntityId,
     owner: EntityId,
+    cast_tick: u64,
     ball: Ball,
     hit_out: Vec<EntityId>,
     hit_return: Vec<EntityId>,
@@ -1084,7 +1086,8 @@ impl Simulation {
                 behavior,
                 bounds: b,
                 reverse_ticks: 0,
-                minimize_ticks: 0,
+                minimized: morfe::Minimized::default(),
+                minimize_stamp: None,
                 slow_ticks: 0,
                 freeze_ticks: 0,
                 paralysis_ticks: 0,
@@ -1950,7 +1953,7 @@ impl Simulation {
                 } else {
                     morfe::Spell::Minimize
                 };
-                let b = zone_bounds(&world);
+                let b = spell.bounds(&world);
                 for offset in morfe::offsets(level as u32).unwrap_or_default() {
                     if let Some(p) = morfe::Projectile::new(origin, angle + offset, spell, b) {
                         balls.push(Ball::Morfe(spell, p, b));
@@ -1962,6 +1965,7 @@ impl Simulation {
                     self.projectiles.push(Projectile {
                         id,
                         owner,
+                        cast_tick: self.tick,
                         ball,
                         hit_out: Vec::new(),
                         hit_return: Vec::new(),
@@ -2033,12 +2037,45 @@ impl Simulation {
         let active = targets.iter().any(|t| t.detectable);
 
         for enemy in self.enemies.values_mut() {
+            enemy.minimized.step();
+        }
+        // Minimize contact in the capture is followed by the reduced movement
+        // and radius on the next published tick. Check the preceding positions
+        // before stepping enemies; do not treat the unpublished birth as a hit.
+        for p in &mut self.projectiles {
+            let Ball::Morfe(morfe::Spell::Minimize, ball, _) = &p.ball else {
+                continue;
+            };
+            if ball.remaining >= morfe::Spell::Minimize.range() {
+                continue;
+            }
+            let stamp = (p.owner, p.cast_tick);
+            for (&id, enemy) in &mut self.enemies {
+                if enemy.behavior.immune()
+                    || enemy.minimize_stamp == Some(stamp)
+                    || p.hit_out.contains(&id)
+                    || !morfe::tick_contact(
+                        [ball.motion.x, ball.motion.y],
+                        [enemy.state.x, enemy.state.y],
+                        enemy.state.radius,
+                    )
+                {
+                    continue;
+                }
+                p.hit_out.push(id);
+                enemy.minimize_stamp = Some(stamp);
+                enemy.minimized.apply();
+                // The captured radius first grows 241 ticks after the hit.
+                self.events.push(Event::Hit(p.id, id));
+            }
+        }
+        for enemy in self.enemies.values_mut() {
             enemy.previous = [enemy.state.x, enemy.state.y];
             if let Some((index, timer)) = &mut enemy.cycling {
                 if enemy.freeze_ticks == 0
                     && enemy.paralysis_ticks == 0
                     && enemy.slow_ticks == 0
-                    && enemy.minimize_ticks == 0
+                    && !enemy.minimized.active()
                     && enemy.reverse_ticks == 0
                     && enemy.night_harmless_ticks == 0
                 {
@@ -2121,7 +2158,6 @@ impl Simulation {
                 continue;
             }
             enemy.reverse_ticks = enemy.reverse_ticks.saturating_sub(1);
-            enemy.minimize_ticks = enemy.minimize_ticks.saturating_sub(1);
             enemy.slow_ticks = enemy.slow_ticks.saturating_sub(1);
             enemy.freeze_ticks = enemy.freeze_ticks.saturating_sub(1);
             enemy.night_harmless_ticks = enemy.night_harmless_ticks.saturating_sub(1);
@@ -2245,18 +2281,15 @@ impl Simulation {
             let mut motion = enemy.motion;
             // Keep base velocity, including the reflected sign. Apply speed
             // and radius modifiers only to the current tick.
-            let scale = if enemy.slow_ticks > 0 || enemy.minimize_ticks > 0 {
-                0.25
-            } else {
-                1.
-            };
+            let scale = enemy
+                .minimized
+                .speed
+                .min(if enemy.slow_ticks > 0 { 0.25 } else { 1. });
             if !frozen {
                 motion.vx *= scale;
                 motion.vy *= scale;
                 motion.wall_speed *= scale;
-                if enemy.minimize_ticks > 0 {
-                    motion.radius *= 0.25;
-                }
+                motion.radius *= enemy.minimized.radius;
                 let old = [motion.vx, motion.vy];
                 if enemy.behavior.kind == entity_type::THUNDERBOLT_ENEMY {
                     motion.x = inset(
@@ -2356,11 +2389,7 @@ impl Simulation {
             }
             enemy.state.x = enemy.motion.x;
             enemy.state.y = enemy.motion.y;
-            enemy.state.radius = if enemy.minimize_ticks > 0 {
-                enemy.motion.radius * 0.25
-            } else {
-                enemy.motion.radius
-            };
+            enemy.state.radius = enemy.motion.radius * enemy.minimized.radius;
             enemy.state.speed = if frozen {
                 0.
             } else {
@@ -2921,11 +2950,10 @@ impl Simulation {
             let Some(owner) = self.players.get(&p.owner) else {
                 return false;
             };
-            let (position, previous, radius, returning, spell) = match &mut p.ball {
+            let (position, radius, returning, spell) = match &mut p.ball {
                 Ball::Morfe(spell, ball, b) => {
-                    let previous = [ball.motion.x, ball.motion.y];
                     let Some(x) = ball.step(*b) else { return false };
-                    (x, previous, ball.motion.radius, false, Some(*spell))
+                    (x, ball.motion.radius, false, Some(*spell))
                 }
                 Ball::Vengeance(ball, b) => {
                     let returning = ball.tick >= vengeance::OUT_TICKS;
@@ -2934,9 +2962,12 @@ impl Simulation {
                         return false;
                     };
                     let x = x.map(|v| v as f32);
-                    (x, x, ball.radius as f32, returning, None)
+                    (x, ball.radius as f32, returning, None)
                 }
             };
+            if spell == Some(morfe::Spell::Minimize) {
+                return true;
+            }
             for (&id, e) in &mut self.enemies {
                 if e.behavior.immune() {
                     continue;
@@ -2946,17 +2977,8 @@ impl Simulation {
                 } else {
                     &mut p.hit_out
                 };
-                let contact = if spell.is_some() {
-                    morfe::circle_contact(
-                        [previous[0] - e.previous[0], previous[1] - e.previous[1]],
-                        [position[0] - e.state.x, position[1] - e.state.y],
-                        radius + e.state.radius,
-                    )
-                    .is_some()
-                } else {
-                    (position[0] - e.state.x).hypot(position[1] - e.state.y)
-                        <= radius + e.state.radius
-                };
+                let contact = (position[0] - e.state.x).hypot(position[1] - e.state.y)
+                    <= radius + e.state.radius;
                 if hit.contains(&id) || !contact {
                     continue;
                 }
@@ -2970,7 +2992,7 @@ impl Simulation {
                         }
                         e.reverse_ticks = 240;
                     }
-                    Some(morfe::Spell::Minimize) => e.minimize_ticks = 240,
+                    Some(morfe::Spell::Minimize) => unreachable!("handled before enemy movement"),
                     None if returning => e.freeze_ticks = 360,
                     None => e.slow_ticks = 360,
                 }
@@ -3278,7 +3300,8 @@ impl Simulation {
                 e.state.set(Entity::FIELD_SWITCH_TIME);
                 e.state.set(Entity::FIELD_SWITCHED_HARMLESS);
             }
-            e.state.reduced = e.minimize_ticks > 0;
+            // Legacy Minimize changes radius and movement without the Reduced flag.
+            e.state.reduced = false;
             e.state.vengeance_frozen = e.freeze_ticks > 0;
             e.state.vengeance_time_left = e.freeze_ticks.max(e.slow_ticks) as f32 * 1000. / 60.;
             e.state.frozen_time_left = e.paralysis_ticks as f32 * 1000. / 60.;
