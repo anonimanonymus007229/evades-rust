@@ -13,7 +13,7 @@ pub struct Input {
     pub mouse_toggled: bool,
     pad: Option<gilrs::Gilrs>,
     active_pad: Option<gilrs::GamepadId>,
-    pad_keys: [bool; 21],
+    pad_buttons: HashSet<gilrs::Button>,
     stick: [f32; 2],
 }
 impl Default for Input {
@@ -29,7 +29,7 @@ impl Input {
             mouse_toggled: false,
             pad,
             active_pad: None,
-            pad_keys: [false; 21],
+            pad_buttons: HashSet::new(),
             stick: [0.; 2],
         }
     }
@@ -38,7 +38,7 @@ impl Input {
     }
     pub fn release_all(&mut self) {
         self.physical.clear();
-        self.pad_keys.fill(false);
+        self.pad_buttons.clear();
         self.mouse_toggled = false;
         self.stick = [0.; 2];
         self.commands.release_all();
@@ -132,7 +132,11 @@ impl Input {
                 let bound = cfg.bindings[cfg.loadout]
                     .get(action)
                     .is_some_and(|b| b.keys.iter().flatten().any(|s| self.physical.contains(s)));
-                desired[key as usize] = bound || self.pad_keys[key as usize];
+                desired[key as usize] = bound
+                    || self
+                        .pad_buttons
+                        .iter()
+                        .any(|&button| pad_key(button) == Some(key as usize));
             }
         }
         self.commands.update(desired, now);
@@ -145,9 +149,12 @@ impl Input {
     }
     fn pad_button(&mut self, button: gilrs::Button, down: bool, now: f64, accept_presses: bool) {
         if let Some(index) = pad_key(button) {
-            self.pad_keys[index] = down;
-            if down && accept_presses {
-                self.commands.note_press(index, now);
+            if down {
+                if self.pad_buttons.insert(button) && accept_presses {
+                    self.commands.note_press(index, now);
+                }
+            } else {
+                self.pad_buttons.remove(&button);
             }
         }
     }
@@ -163,7 +170,7 @@ impl Input {
             match event.event {
                 EventType::Disconnected => {
                     self.active_pad = None;
-                    self.pad_keys.fill(false);
+                    self.pad_buttons.clear();
                     self.stick = [0.; 2];
                 }
                 EventType::AxisChanged(Axis::LeftStickX, x, _) => self.stick[0] = x,
@@ -364,6 +371,60 @@ mod tests {
         assert_eq!(edges(&input).len(), 1);
         assert_eq!(edges(&input)[0].key_event, 1);
     }
+    #[test]
+    fn shared_controller_action_stays_held_until_both_buttons_are_released() {
+        use gilrs::Button;
+        for (first, second) in [
+            (Button::North, Button::RightTrigger),
+            (Button::RightTrigger, Button::North),
+        ] {
+            let mut input = Input::with_pad(None);
+            let ctx = egui::Context::default();
+            let cfg = Config::default();
+            input.pad_button(first, true, 1., true);
+            update(&mut input, &ctx, &cfg, 1., vec![]);
+            assert_eq!(edges(&input).len(), 1);
+            assert_eq!(
+                (edges(&input)[0].key_type, edges(&input)[0].key_event),
+                (4, 0)
+            );
+            input.sent();
+            // Repeated press events must not leave a phantom held source.
+            input.pad_button(first, true, 1.1, true);
+            input.pad_button(second, true, 1.1, true);
+            update(&mut input, &ctx, &cfg, 1.1, vec![]);
+            assert!(edges(&input).is_empty());
+            input.pad_button(first, false, 1.2, true);
+            update(&mut input, &ctx, &cfg, 1.2, vec![]);
+            assert!(input.commands.held[4]);
+            assert!(edges(&input).is_empty());
+            input.pad_button(second, false, 1.3, true);
+            update(&mut input, &ctx, &cfg, 1.3, vec![]);
+            assert!(!input.commands.held[4]);
+            assert_eq!(edges(&input).len(), 1);
+            assert_eq!(
+                (edges(&input)[0].key_type, edges(&input)[0].key_event),
+                (4, 1)
+            );
+        }
+    }
+
+    #[test]
+    fn release_all_clears_both_controller_sources() {
+        let mut input = Input::with_pad(None);
+        let ctx = egui::Context::default();
+        let cfg = Config::default();
+        input.pad_button(gilrs::Button::North, true, 1., true);
+        input.pad_button(gilrs::Button::RightTrigger, true, 1., true);
+        update(&mut input, &ctx, &cfg, 1., vec![]);
+        input.sent();
+        input.release_all();
+        update(&mut input, &ctx, &cfg, 2., vec![]);
+        assert!(!input.commands.held[4]);
+        assert_eq!(edges(&input).len(), 1);
+        assert_eq!(edges(&input)[0].key_event, 1);
+    }
+
     #[test]
     fn right_shoulder_is_action_not_upgrade() {
         assert_eq!(pad_key(gilrs::Button::RightTrigger), Some(4));
