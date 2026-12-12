@@ -217,6 +217,55 @@ fn utf8_limits_never_split_a_codepoint() {
 }
 
 #[test]
+fn heartbeat_is_attempted_without_stats_prediction_or_input_changes() {
+    let (mut app, ctx, _dir) = synthetic_app();
+    app.config
+        .game
+        .insert("display_performance_stats".into(), false.into());
+    app.config
+        .game
+        .insert("client_prediction".into(), false.into());
+    app.session.handshake = true;
+    app.session.joined = true;
+    app.session.sequence = 7;
+    app.input.commands.sent();
+    for phase in [Phase::Heroes, Phase::Playing] {
+        app.phase = phase;
+        for held in [false, true] {
+            app.input.commands.held[19] = held;
+            let nonce = app.session.ping_nonce;
+            app.send_inputs(2.);
+            // No transport is attached: verify the heartbeat attempt without
+            // opening sockets, accessing account data, or advancing input state.
+            assert_eq!(app.session.ping_nonce, nonce + 1);
+            assert_eq!(app.status, "Not connected");
+            assert_eq!(app.session.sequence, 7);
+            assert!(!app.input.commands.changed);
+        }
+    }
+    flush_textures(&ctx);
+}
+
+#[test]
+fn heartbeat_respects_handshake_shutdown_and_interval() {
+    let (mut app, ctx, _dir) = synthetic_app();
+    app.phase = Phase::Heroes;
+    app.session.last_ping = 2.;
+    app.send_inputs(3.);
+    assert_eq!(app.session.ping_nonce, 0);
+    app.session.handshake = true;
+    app.session.closing = true;
+    app.send_inputs(3.);
+    assert_eq!(app.session.ping_nonce, 0);
+    app.session.closing = false;
+    app.send_inputs(2.999);
+    assert_eq!(app.session.ping_nonce, 0);
+    app.send_inputs(3.);
+    assert_eq!(app.session.ping_nonce, 1);
+    flush_textures(&ctx);
+}
+
+#[test]
 fn ping_sequence_zero_is_not_a_join() {
     let p = ping_payload(81);
     let wire = p.to_bytes().unwrap();

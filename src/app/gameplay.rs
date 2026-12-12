@@ -30,9 +30,8 @@ impl App {
             }
             return;
         }
+        // Keep idle connections alive independently of stats and prediction.
         if now - self.session.last_ping >= 1.
-            && (self.config.flag("display_performance_stats")
-                || self.config.flag("client_prediction"))
             && let Err(e) = self.session.ping(now)
         {
             self.status = e;
