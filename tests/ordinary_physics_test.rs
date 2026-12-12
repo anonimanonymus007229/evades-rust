@@ -265,6 +265,44 @@ fn enemy_slows_are_unique_zone_gated_and_scanner_immune() {
     near(speed(f, 0.0), 300.0);
 }
 #[test]
+fn client_lookahead_can_use_moving_aura_without_mutating_world() {
+    let mut frame = own_frame();
+    let mut enemy = Entity::default();
+    enemy.id = 2;
+    enemy.entity_type = entity_type::FREEZING_ENEMY;
+    enemy.x = 200.;
+    enemy.y = 200.;
+    enemy.set(Entity::FIELD_ENTITY_TYPE);
+    let mut aura = Effect::default();
+    aura.effect_type = effect_type::ENEMY_FREEZING_EFFECT;
+    aura.radius = 100.;
+    enemy.effects.push(aura);
+    frame.entities.push(enemy);
+    let mut w = World::default();
+    w.apply(&mut frame);
+    let state = &w.own().unwrap().state;
+    let start = Motion {
+        x: 200.,
+        y: 200.,
+        ..Default::default()
+    };
+    let input = MovementInput {
+        mouse_active: true,
+        mouse_x: 300.,
+        ..Default::default()
+    };
+    let physics = MovementPhysics::new(&w, state);
+    let frozen = physics.step(start, &input, 0., 1.);
+    let free = physics.step_with_auras(start, &input, 1., 1., |id| {
+        (id == 2).then_some([900., 900.])
+    });
+    near(frozen.x - start.x, 300. * 0.15 / 60.);
+    near(free.x - start.x, 300. / 60.);
+    let authoritative = MovementPhysics::authoritative(&w, state);
+    let actual = authoritative.step_with_auras(start, &input, 1., 1., |_| Some([900., 900.]));
+    near(actual.x - start.x, frozen.x - start.x);
+}
+#[test]
 fn defaults_and_departed_reaper_collision_exception() {
     let mut f = own_frame();
     let mut missing = Entity::default();

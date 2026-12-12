@@ -280,6 +280,16 @@ impl<'a> MovementPhysics<'a> {
         self.radius
     }
     pub fn speed(&self, input: &MovementInput, x: f64, y: f64, offset: f64) -> f64 {
+        self.speed_with_auras(input, x, y, offset, |_| None)
+    }
+    fn speed_with_auras(
+        &self,
+        input: &MovementInput,
+        x: f64,
+        y: f64,
+        offset: f64,
+        aura_position: impl Fn(i32) -> Option<[f32; 2]>,
+    ) -> f64 {
         let e = self.own;
         let ms = offset * 1000.0 / self.world.tick_rate as f64;
         if effect(e, effect_type::HARDEN_EFFECT)
@@ -394,8 +404,14 @@ impl<'a> MovementPhysics<'a> {
                     {
                         continue;
                     }
-                    let dx = x - enemy.x as f64;
-                    let dy = y - enemy.y as f64;
+                    let center = if self.authoritative {
+                        None
+                    } else {
+                        aura_position(enemy.id).filter(|p| p.iter().all(|v| v.is_finite()))
+                    }
+                    .unwrap_or([enemy.x, enemy.y]);
+                    let dx = x - center[0] as f64;
+                    let dy = y - center[1] as f64;
                     let range = f.radius as f64 + self.radius;
                     if dx * dx + dy * dy < range * range {
                         slow *= 1.0 - amount * multiplier;
@@ -503,17 +519,21 @@ impl<'a> MovementPhysics<'a> {
             0.0
         }
     }
-    pub fn safe_at(&self, x: f64, y: f64, offset: f64) -> bool {
-        if !x.is_finite() || !y.is_finite() {
-            return false;
-        }
-        for z in &self.world.area.zones {
-            if !self.authoritative
-                && (z.r#type == zone_type::EXIT_ZONE || z.r#type == zone_type::TELEPORT_ZONE)
+    pub fn obstacles(&self) -> impl Iterator<Item = &MovementRect> {
+        self.walls.iter().chain(self.removals.iter())
+    }
+    pub fn tick_rate(&self) -> f64 {
+        f64::from(self.world.tick_rate)
+    }
+    pub fn transition_at(&self, x: f64, y: f64) -> bool {
+        self.world.area.zones.iter().any(|z| {
+            matches!(z.r#type, zone_type::EXIT_ZONE | zone_type::TELEPORT_ZONE)
                 && overlap(x, y, self.radius, rect(z))
-            {
-                return false;
-            }
+        })
+    }
+    pub fn safe_at(&self, x: f64, y: f64, offset: f64) -> bool {
+        if !x.is_finite() || !y.is_finite() || (!self.authoritative && self.transition_at(x, y)) {
+            return false;
         }
         for e in self.world.entities.iter().map(|w| &w.state) {
             if e.id == self.own.id {
@@ -632,7 +652,20 @@ impl<'a> MovementPhysics<'a> {
         friction
     }
     /// A fraction interpolates a full-tick endpoint, never scaled acceleration.
-    pub fn step(&self, mut p: Motion, input: &MovementInput, offset: f64, fraction: f64) -> Motion {
+    pub fn step(&self, p: Motion, input: &MovementInput, offset: f64, fraction: f64) -> Motion {
+        self.step_with_auras(p, input, offset, fraction, |_| None)
+    }
+    /// Client lookahead can supply predicted centers for modeled slowing
+    /// auras at the start of this tick. Authoritative movement still reads
+    /// the actual world; unsupported effects keep their original guards.
+    pub fn step_with_auras(
+        &self,
+        mut p: Motion,
+        input: &MovementInput,
+        offset: f64,
+        fraction: f64,
+        aura_position: impl Fn(i32) -> Option<[f32; 2]>,
+    ) -> Motion {
         p.hit_x = false;
         p.hit_y = false;
         if !self.supported || !self.safe_at(p.x, p.y, offset) {
@@ -640,7 +673,7 @@ impl<'a> MovementPhysics<'a> {
             return p;
         }
         let rate = self.world.tick_rate as f64;
-        let max_speed = self.speed(input, p.x, p.y, offset) / rate;
+        let max_speed = self.speed_with_auras(input, p.x, p.y, offset, aura_position) / rate;
         if max_speed <= 0.0 {
             p.vx = 0.0;
             p.vy = 0.0;
