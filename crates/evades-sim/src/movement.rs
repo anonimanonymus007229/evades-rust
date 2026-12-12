@@ -1,6 +1,5 @@
 //! Ordinary browser movement in world units per tick. Unsupported influences fail closed.
 use crate::{proto::*, world::World};
-use std::collections::HashSet;
 
 pub const MOVEMENT_KEY_COUNT: usize = key_type::W_KEY as usize + 1;
 #[derive(Clone, Debug, PartialEq)]
@@ -192,6 +191,35 @@ pub struct MovementPhysics<'a> {
     authoritative: bool,
     walls: Vec<MovementRect>,
     removals: Vec<MovementRect>,
+    slow_sources: Vec<&'a Entity>,
+    complex_sources: Vec<(&'a Entity, bool)>,
+}
+fn ghost_influence(kind: i32) -> bool {
+    matches!(
+        kind,
+        entity_type::GRAVITY_GHOST_ENEMY
+            | entity_type::SPEED_GHOST_ENEMY
+            | entity_type::REGEN_GHOST_ENEMY
+            | entity_type::DISABLING_GHOST_ENEMY
+            | entity_type::POSITIVE_MAGNETIC_GHOST_ENEMY
+            | entity_type::NEGATIVE_MAGNETIC_GHOST_ENEMY
+            | entity_type::REPELLING_GHOST_ENEMY
+            | entity_type::WIND_GHOST_ENEMY
+            | entity_type::ICE_GHOST_ENEMY
+            | entity_type::POISON_GHOST_ENEMY
+            | entity_type::WIND_SNIPER_PROJECTILE
+            | entity_type::ROBO_SCANNER_WIND_SNIPER_PROJECTILE
+    )
+}
+fn complex_influence(kind: i32) -> bool {
+    matches!(
+        kind,
+        effect_type::ENEMY_SLIPPERY_EFFECT
+            | effect_type::ENEMY_GRAVITY_EFFECT
+            | effect_type::ENEMY_REPELLING_EFFECT
+            | effect_type::ENEMY_QUICKSAND_EFFECT
+            | effect_type::ENEMY_ENLARGING_EFFECT
+    )
 }
 impl<'a> MovementPhysics<'a> {
     pub fn new(world: &'a World, own: &'a Entity) -> Self {
@@ -261,6 +289,34 @@ impl<'a> MovementPhysics<'a> {
             })
             .collect();
         walls.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
+        // A prediction can step the same immutable snapshot thousands of times.
+        // Index only entities relevant to these equations, preserving wire order.
+        let mut slow_sources = Vec::new();
+        let mut complex_sources = Vec::new();
+        for e in world.entities.iter().map(|w| &w.state) {
+            if e.effects.iter().any(|f| {
+                !f.removed
+                    && f.radius > 0.
+                    && matches!(
+                        f.effect_type,
+                        effect_type::ENEMY_SLOWING_EFFECT
+                            | effect_type::ENEMY_FREEZING_EFFECT
+                            | effect_type::ENEMY_WITHERING_EFFECT
+                    )
+            }) {
+                slow_sources.push(e);
+            }
+            if !authoritative && e.id != own.id {
+                let ghost = ghost_influence(e.entity_type);
+                if ghost
+                    || e.effects
+                        .iter()
+                        .any(|f| !f.removed && f.radius > 0. && complex_influence(f.effect_type))
+                {
+                    complex_sources.push((e, ghost));
+                }
+            }
+        }
         let mut physics = Self {
             world,
             own,
@@ -269,6 +325,8 @@ impl<'a> MovementPhysics<'a> {
             authoritative,
             walls,
             removals,
+            slow_sources,
+            complex_sources,
         };
         physics.supported &= physics.safe_at(own.x as f64, own.y as f64, 0.0);
         physics
@@ -385,19 +443,22 @@ impl<'a> MovementPhysics<'a> {
             (z.r#type == zone_type::ACTIVE_ZONE || z.r#type == zone_type::VICTORY_ZONE)
                 && overlap(x, y, self.radius, rect(z))
         });
-        let mut applied = HashSet::new();
+        let mut applied = 0u8;
         if active_zone && multiplier > 0.0 {
-            for enemy in self.world.entities.iter().map(|w| &w.state) {
+            for enemy in self.slow_sources.iter().copied() {
                 for f in &enemy.effects {
-                    if f.removed || f.radius <= 0.0 || applied.contains(&f.effect_type) {
+                    if f.removed || f.radius <= 0.0 {
                         continue;
                     }
-                    let (amount, scanner) = match f.effect_type {
-                        effect_type::ENEMY_SLOWING_EFFECT => (0.3, 1),
-                        effect_type::ENEMY_FREEZING_EFFECT => (0.85, 5),
-                        effect_type::ENEMY_WITHERING_EFFECT => (0.2, 49),
+                    let (amount, scanner, bit) = match f.effect_type {
+                        effect_type::ENEMY_SLOWING_EFFECT => (0.3, 1, 1),
+                        effect_type::ENEMY_FREEZING_EFFECT => (0.85, 5, 2),
+                        effect_type::ENEMY_WITHERING_EFFECT => (0.2, 49, 4),
                         _ => continue,
                     };
+                    if applied & bit != 0 {
+                        continue;
+                    }
                     if e.has(Entity::FIELD_ROBO_SCANNER_ID)
                         && e.robo_scanner_id == scanner as f32
                         && !e.ability_one.as_deref().is_some_and(|a| a.disabled)
@@ -415,7 +476,7 @@ impl<'a> MovementPhysics<'a> {
                     let range = f.radius as f64 + self.radius;
                     if dx * dx + dy * dy < range * range {
                         slow *= 1.0 - amount * multiplier;
-                        applied.insert(f.effect_type);
+                        applied |= bit;
                     }
                 }
             }
@@ -535,57 +596,24 @@ impl<'a> MovementPhysics<'a> {
         if !x.is_finite() || !y.is_finite() || (!self.authoritative && self.transition_at(x, y)) {
             return false;
         }
-        for e in self.world.entities.iter().map(|w| &w.state) {
-            if e.id == self.own.id {
-                continue;
-            }
+        for &(e, ghost) in &self.complex_sources {
             let enemy_radius = if e.radius > 0.0 {
                 e.radius as f64
             } else {
                 20.0
             };
-            let ghost = matches!(
-                e.entity_type,
-                entity_type::GRAVITY_GHOST_ENEMY
-                    | entity_type::SPEED_GHOST_ENEMY
-                    | entity_type::REGEN_GHOST_ENEMY
-                    | entity_type::DISABLING_GHOST_ENEMY
-                    | entity_type::POSITIVE_MAGNETIC_GHOST_ENEMY
-                    | entity_type::NEGATIVE_MAGNETIC_GHOST_ENEMY
-                    | entity_type::REPELLING_GHOST_ENEMY
-                    | entity_type::WIND_GHOST_ENEMY
-                    | entity_type::ICE_GHOST_ENEMY
-                    | entity_type::POISON_GHOST_ENEMY
-                    | entity_type::WIND_SNIPER_PROJECTILE
-                    | entity_type::ROBO_SCANNER_WIND_SNIPER_PROJECTILE
-            );
             let travel = offset.max(0.0) * e.speed.max(0.0) as f64 / self.world.tick_rate as f64;
             let distance = (x - e.x as f64).hypot(y - e.y as f64);
-            if ghost && !self.authoritative && distance < self.radius + enemy_radius + travel {
+            if ghost && distance < self.radius + enemy_radius + travel {
                 return false;
             }
             for f in &e.effects {
                 if f.removed || f.radius <= 0.0 {
                     continue;
                 }
-                let complex = matches!(
-                    f.effect_type,
-                    effect_type::ENEMY_SLIPPERY_EFFECT
-                        | effect_type::ENEMY_GRAVITY_EFFECT
-                        | effect_type::ENEMY_REPELLING_EFFECT
-                        | effect_type::ENEMY_QUICKSAND_EFFECT
-                        | effect_type::ENEMY_ENLARGING_EFFECT
-                );
-                let modeled_force = self.authoritative
-                    && matches!(
-                        f.effect_type,
-                        effect_type::ENEMY_GRAVITY_EFFECT
-                            | effect_type::ENEMY_REPELLING_EFFECT
-                            | effect_type::ENEMY_ENLARGING_EFFECT
-                            | effect_type::ENEMY_SLIPPERY_EFFECT
-                            | effect_type::ENEMY_QUICKSAND_EFFECT
-                    );
-                if complex && !modeled_force && distance < self.radius + f.radius as f64 + travel {
+                if complex_influence(f.effect_type)
+                    && distance < self.radius + f.radius as f64 + travel
+                {
                     return false;
                 }
             }
