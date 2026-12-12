@@ -45,6 +45,7 @@ pub struct Behavior {
     switch_remaining: u32,
     quicksand_strength: f32,
     reverse_homing: bool,
+    homing_home: f32,
     pub(crate) growth_multiplier: f32,
     pub(crate) orbit_angle: f32,
     orbit_direction: f32,
@@ -378,6 +379,7 @@ impl Behavior {
             switch_remaining: 180,
             quicksand_strength: 105.,
             reverse_homing: false,
+            homing_home: motion.vy.atan2(motion.vx),
             growth_multiplier: 1.,
             orbit_angle: motion.vy.atan2(motion.vx),
             orbit_direction: 1.,
@@ -728,6 +730,7 @@ impl Behavior {
         }
         self.angle = motion.vy.atan2(motion.vx);
         match self.kind {
+            e::HOMING_ENEMY | e::HOMING_SWITCH_ENEMY => self.homing_home = self.angle,
             e::STALACTITE_ENEMY => {
                 self.angle = old_velocity[1].atan2(old_velocity[0]) + std::f32::consts::PI;
                 self.pause = 30;
@@ -1306,17 +1309,12 @@ impl Behavior {
                         (distance < 200.).then_some((distance, dy.atan2(dx)))
                     })
                     .min_by(|a, b| a.0.total_cmp(&b.0));
-                if let Some((_, angle)) = nearest {
-                    let angle = if self.reverse_homing {
-                        angle + std::f32::consts::PI
-                    } else {
-                        angle
-                    };
-                    let delta = (angle - self.angle).sin().atan2((angle - self.angle).cos());
-                    if delta.abs() >= 0.05 {
-                        self.angle += delta.signum() * 0.05 * (1000. / 60. / 30.);
-                    }
-                }
+                self.angle = homing_heading(
+                    self.angle,
+                    self.homing_home,
+                    nearest.map(|(_, angle)| angle),
+                    self.reverse_homing,
+                );
                 motion.vx = self.angle.cos() * self.base_speed;
                 motion.vy = self.angle.sin() * self.base_speed;
             }
@@ -1518,6 +1516,32 @@ impl Behavior {
 
 /// Local reference cycle; not an assertion of live server parity.
 pub const DASHER_PERIOD: u32 = 270;
+/// Homing measurements from a manual 60 Hz Monumental Migration Area 11
+/// capture: fixed 0.025 rad/tick and return toward pre-chase heading.
+/// A reflection replaces the resting heading. The captured chase uses an
+/// asymmetric deadband: any positive angular difference turns positively,
+/// whereas a negative difference must reach one full turn step. Return to
+/// the resting heading uses a full-step deadband in both directions.
+/// Multiplayer selection and reverse variants remain unverified.
+pub const HOMING_TURN: f32 = 0.025;
+pub fn homing_heading(current: f32, home: f32, target: Option<f32>, reverse: bool) -> f32 {
+    let desired = target.map_or(home, |a| {
+        a + if reverse { std::f32::consts::PI } else { 0. }
+    });
+    let d = (desired - current).sin().atan2((desired - current).cos());
+    let positive_threshold = if target.is_some() {
+        1e-6
+    } else {
+        HOMING_TURN - 1e-6
+    };
+    if d > positive_threshold {
+        current + HOMING_TURN
+    } else if d <= -HOMING_TURN + 1e-6 {
+        current - HOMING_TURN
+    } else {
+        current
+    }
+}
 pub fn dasher_speed(base_speed: f32, phase: u32) -> f32 {
     let phase = phase % DASHER_PERIOD;
     if phase < 45 {
@@ -1563,6 +1587,93 @@ mod tests {
         );
         assert!(motion.vy > 0.);
         assert!((motion.vx.hypot(motion.vy) - 1.).abs() < 1e-6);
+    }
+    #[test]
+    fn homing_matches_reduced_authoritative_capture() {
+        #[derive(serde::Deserialize)]
+        struct Capture {
+            bounds: [f32; 4],
+            radius: f32,
+            tick_rate: u32,
+            cases: Vec<Case>,
+        }
+        #[derive(serde::Deserialize)]
+        struct Case {
+            case: String,
+            home_velocity: [f32; 2],
+            rows: Vec<[f64; 8]>,
+        }
+        let capture: Capture =
+            serde_json::from_str(include_str!("../fixtures/homing_live_reduced.json")).unwrap();
+        assert_eq!(capture.tick_rate, 60);
+        let [left, top, right, bottom] = capture.bounds;
+        let bounds = crate::enemy_motion::Bounds {
+            left,
+            top,
+            right,
+            bottom,
+        };
+        let wrap = |a: f32| a.sin().atan2(a.cos());
+        for case in capture.cases {
+            let mut home = case.home_velocity[1].atan2(case.home_velocity[0]);
+            let mut max_one = 0_f32;
+            let mut max_54 = 0_f32;
+            let mut count = 0;
+            for start in 0..case.rows.len() - 1 {
+                let row = case.rows[start];
+                if start > 0 {
+                    let prev = case.rows[start - 1];
+                    let turn = wrap(
+                        (row[4] as f32).atan2(row[3] as f32)
+                            - (prev[4] as f32).atan2(prev[3] as f32),
+                    );
+                    if turn.abs() > HOMING_TURN + 0.001 {
+                        home = (row[4] as f32).atan2(row[3] as f32);
+                    }
+                }
+                let mut motion = SimEntity::new(
+                    row[1] as f32,
+                    row[2] as f32,
+                    row[3] as f32,
+                    row[4] as f32,
+                    capture.radius,
+                    e::HOMING_ENEMY,
+                );
+                let mut behavior = Behavior::new(e::HOMING_ENEMY, motion).unwrap();
+                behavior.homing_home = home;
+                // Each window begins at an observed state; after that only
+                // measured PLAYER coordinates enter the model, not enemy samples.
+                for (i, next) in case.rows[start + 1..].iter().take(54).enumerate() {
+                    let target = Target {
+                        position: [next[5] as f32, next[6] as f32],
+                        detectable: next[7] != 0.,
+                    };
+                    behavior.prepare(&mut motion, &[target]);
+                    let v = [motion.vx, motion.vy];
+                    motion.tick_normal(bounds);
+                    behavior.reflected(&motion, v, &[target]);
+                    let err = (motion.x - next[1] as f32).hypot(motion.y - next[2] as f32);
+                    if i == 0 {
+                        max_one = max_one.max(err);
+                        count += 1;
+                        let measured = (next[4] as f32).atan2(next[3] as f32);
+                        assert!(
+                            wrap(motion.vy.atan2(motion.vx) - measured).abs() < 0.001,
+                            "{} sample {}: heading differs",
+                            case.case,
+                            start
+                        );
+                    }
+                    max_54 = max_54.max(err);
+                }
+            }
+            println!(
+                "{}: {} one-step samples; max one={max_one:.6}, max 1..54={max_54:.6}",
+                case.case, count
+            );
+            assert!(max_one < 0.012, "{}: {max_one}", case.case);
+            assert!(max_54 < 0.15, "{}: {max_54}", case.case);
+        }
     }
     #[test]
     fn dasher_has_preparation_dash_and_rest() {
