@@ -1321,14 +1321,7 @@ impl Behavior {
                 motion.vy = self.angle.sin() * self.base_speed;
             }
             e::DASHER_ENEMY => {
-                let phase = self.age % 270;
-                let speed = if phase < 45 {
-                    self.base_speed * 0.2 * (1. - phase as f32 / 45.)
-                } else if phase < 225 {
-                    self.base_speed * (1. - (phase - 45) as f32 / 180.)
-                } else {
-                    0.
-                };
+                let speed = dasher_speed(self.base_speed, self.age % DASHER_PERIOD);
                 motion.vx = self.angle.cos() * speed;
                 motion.vy = self.angle.sin() * speed;
             }
@@ -1520,6 +1513,19 @@ impl Behavior {
             _ => {}
         }
         self.age = self.age.wrapping_add(1);
+    }
+}
+
+/// Local reference cycle; not an assertion of live server parity.
+pub const DASHER_PERIOD: u32 = 270;
+pub fn dasher_speed(base_speed: f32, phase: u32) -> f32 {
+    let phase = phase % DASHER_PERIOD;
+    if phase < 45 {
+        base_speed * 0.2 * (1. - phase as f32 / 45.)
+    } else if phase < 225 {
+        base_speed * (1. - (phase - 45) as f32 / 180.)
+    } else {
+        0.
     }
 }
 
