@@ -11,6 +11,8 @@ pub struct WorldEntity {
     pub prev: [f32; 3],
     pub curr: [f32; 3],
     pub since_update: f32,
+    /// Radius deltas are sparse and must not restart when only position changes.
+    pub since_radius_update: f32,
 }
 impl WorldEntity {
     /// Authoritative collision radius, falling back to the type's catalog default.
@@ -30,10 +32,18 @@ impl WorldEntity {
             if axes[i] {
                 self.prev[i] = self.curr[i];
                 self.curr[i] = values[i];
+                // A missing initial radius is represented by zero, not a
+                // measured zero-size circle. Never animate out of that sentinel.
+                if i == 2 && (!self.prev[i].is_finite() || self.prev[i] <= 0.) {
+                    self.prev[i] = self.curr[i];
+                }
             }
         }
-        if axes.iter().any(|v| *v) {
+        if axes[0] || axes[1] {
             self.since_update = 0.0;
+        }
+        if axes[2] {
+            self.since_radius_update = 0.0;
         }
     }
 }
@@ -213,6 +223,7 @@ impl World {
                     prev: pos,
                     curr: pos,
                     since_update: 0.0,
+                    since_radius_update: 0.0,
                 });
             }
         }
@@ -268,6 +279,7 @@ impl World {
         self.time += dt;
         for entity in &mut self.entities {
             entity.since_update += dt;
+            entity.since_radius_update += dt;
         }
     }
     pub fn entity_pos(&self, entity: &WorldEntity, interpolate: bool) -> [f32; 3] {
@@ -280,11 +292,18 @@ impl World {
         if !interpolate {
             return entity.curr;
         }
-        let alpha = if self.tick_rate > 0.0 {
-            (entity.since_update * self.tick_rate).clamp(0.0, 1.0)
-        } else {
-            1.0
-        };
-        std::array::from_fn(|i| entity.prev[i] + (entity.curr[i] - entity.prev[i]) * alpha)
+        std::array::from_fn(|i| {
+            let elapsed = if i == 2 {
+                entity.since_radius_update
+            } else {
+                entity.since_update
+            };
+            let alpha = if self.tick_rate > 0.0 {
+                (elapsed * self.tick_rate).clamp(0.0, 1.0)
+            } else {
+                1.0
+            };
+            entity.prev[i] + (entity.curr[i] - entity.prev[i]) * alpha
+        })
     }
 }

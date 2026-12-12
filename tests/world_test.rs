@@ -34,6 +34,7 @@ fn collision_radius_uses_catalog_default_without_mutating_server_state() {
         prev: [0.; 3],
         curr: [0.; 3],
         since_update: 0.,
+        since_radius_update: 0.,
     };
     e.state.entity_type = entity_type::WALL_ENEMY;
     let default = catalog.visuals[entity_type::WALL_ENEMY as usize].radius;
@@ -379,6 +380,63 @@ fn interpolation_promotes_only_present_axes_and_clamps() {
     assert_eq!(w.entities[0].curr, [20.0, 40.0, 15.0]);
     w.tick(0.025);
     assert_eq!(w.entity_pos(&w.entities[0], true), [15.0, 30.0, 15.0]);
+}
+#[test]
+fn sparse_minimize_radius_does_not_restart_on_position_updates() {
+    let mut w = World::default();
+    let mut e = entity(493, true);
+    e.entity_type = entity_type::NORMAL_ENEMY;
+    e.x = 2400.;
+    e.y = 100.;
+    e.set(Entity::FIELD_X);
+    e.set(Entity::FIELD_Y);
+    w.apply(&mut Frame {
+        has_tick_rate: true,
+        tick_rate: 60.,
+        entities: vec![e],
+        ..Frame::default()
+    });
+    assert_eq!(w.entities[0].collision_radius(18.), 18.);
+    let radius = |r| PackedUpdate {
+        id: 493,
+        has_radius: true,
+        radius: r,
+        ..PackedUpdate::default()
+    };
+    w.apply(&mut Frame {
+        packed: vec![radius(9.)],
+        ..Frame::default()
+    });
+    assert_eq!(w.entity_pos(&w.entities[0], true)[2], 9.);
+    for i in 0..240 {
+        w.apply(&mut Frame {
+            packed: vec![packed(493, 2400. + i as f32 * 0.625)],
+            ..Frame::default()
+        });
+        assert_eq!(w.entity_pos(&w.entities[0], true)[2], 9.);
+        w.tick(1. / 120.);
+        assert_eq!(w.entity_pos(&w.entities[0], true)[2], 9.);
+        w.tick(1. / 120.);
+    }
+    w.apply(&mut Frame {
+        packed: vec![radius(9.14025)],
+        ..Frame::default()
+    });
+    w.tick(1. / 120.);
+    let half = w.entity_pos(&w.entities[0], true)[2];
+    assert!((half - 9.070125).abs() < 0.00001);
+    w.apply(&mut Frame {
+        packed: vec![packed(493, 2551.)],
+        ..Frame::default()
+    });
+    assert_eq!(w.entity_pos(&w.entities[0], true)[2], half);
+    w.tick(1. / 120.);
+    assert_eq!(w.entity_pos(&w.entities[0], true)[2], 9.14025);
+    w.apply(&mut Frame {
+        packed: vec![packed(493, 2552.)],
+        ..Frame::default()
+    });
+    assert_eq!(w.entity_pos(&w.entities[0], true)[2], 9.14025);
 }
 #[test]
 fn chat_ring_is_bounded_and_source_ordered() {

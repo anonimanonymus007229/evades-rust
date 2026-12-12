@@ -129,6 +129,7 @@ fn view_lightning_charge_keeps_catalog_opacity_with_effect_blending() {
         prev: [0., 0., 15.],
         curr: [0., 0., 15.],
         since_update: 0.,
+        since_radius_update: 0.,
     });
     let mut scene = Scene::default();
     scene.effect_sources.push(0);
