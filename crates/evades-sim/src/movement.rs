@@ -604,6 +604,33 @@ impl<'a> MovementPhysics<'a> {
             ..Default::default()
         })
     }
+    /// Retained velocity in the ordinary movement equation. The first
+    /// containing zone wins, just as in step().
+    pub fn retained_velocity(world: &World, own: &Entity, x: f64, y: f64) -> f64 {
+        let mut friction = 0.0;
+        for z in &world.area.zones {
+            if x >= z.x as f64
+                && x <= z.x as f64 + z.width as f64
+                && y >= z.y as f64
+                && y <= z.y as f64 + z.height as f64
+            {
+                if z.has(Zone::FIELD_FRICTION) && z.friction.is_finite() {
+                    friction = 1.0 - z.friction as f64;
+                }
+                break;
+            }
+        }
+        if own.has_water_debuff {
+            friction *= 1.0
+                + 2.5
+                    * if own.has(Entity::FIELD_EFFECTS_MULTIPLIER) {
+                        own.effects_multiplier.max(0.0) as f64
+                    } else {
+                        1.0
+                    };
+        }
+        friction
+    }
     /// A fraction interpolates a full-tick endpoint, never scaled acceleration.
     pub fn step(&self, mut p: Motion, input: &MovementInput, offset: f64, fraction: f64) -> Motion {
         p.hit_x = false;
@@ -619,28 +646,7 @@ impl<'a> MovementPhysics<'a> {
             p.vy = 0.0;
             return p;
         }
-        let mut friction = 0.0;
-        for z in &self.world.area.zones {
-            if p.x >= z.x as f64
-                && p.x <= z.x as f64 + z.width as f64
-                && p.y >= z.y as f64
-                && p.y <= z.y as f64 + z.height as f64
-            {
-                if z.has(Zone::FIELD_FRICTION) && z.friction.is_finite() {
-                    friction = 1.0 - z.friction as f64;
-                }
-                break;
-            }
-        }
-        if self.own.has_water_debuff {
-            friction *= 1.0
-                + 2.5
-                    * if self.own.has(Entity::FIELD_EFFECTS_MULTIPLIER) {
-                        self.own.effects_multiplier.max(0.0) as f64
-                    } else {
-                        1.0
-                    };
-        }
+        let friction = Self::retained_velocity(self.world, self.own, p.x, p.y);
         let up = input.down(key_type::W_KEY) || input.down(key_type::UP_KEY);
         let down = input.down(key_type::S_KEY) || input.down(key_type::DOWN_KEY);
         let right = input.down(key_type::D_KEY) || input.down(key_type::RIGHT_KEY);
