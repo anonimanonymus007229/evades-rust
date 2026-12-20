@@ -27,6 +27,13 @@ def generate(source):
         emit(f"pub mod {snake(name)} {{")
         for key, value in sorted(enum["values"].items()):
             emit(f"    pub const {key}: i32 = {value};")
+        emit("    pub fn name(value: i32) -> Option<&'static str> {")
+        emit("        match value {")
+        for key, value in sorted(enum["values"].items()):
+            emit(f'            {value} => Some("{key}"),')
+        emit("            _ => None,")
+        emit("        }")
+        emit("    }")
         emit("}")
     for name, enum in sorted(schema["enums"].items()):
         enum_module(name, enum)
@@ -37,6 +44,21 @@ def generate(source):
         emit("}")
     primitive = {"enum": "i32", "int32": "i32", "uint32": "u32", "float": "f32", "bool": "bool", "string": "String", "bytes": "Vec<u8>"}
     methods = {"enum": "i32", "int32": "i32", "uint32": "u32", "float": "f32", "bool": "bool", "string": "string", "bytes": "bytes"}
+    emit("#[derive(Clone, Copy, Debug)]")
+    emit("pub enum FieldValue<'a> {")
+    emit("    I32(i32),")
+    emit("    U32(u32),")
+    emit("    F32(f32),")
+    emit("    Bool(bool),")
+    emit("    Str(&'a str),")
+    emit("    Enum { value: i32, name: Option<&'static str> },")
+    emit("    F32Slice(&'a [f32]),")
+    emit("    Ability(&'a Ability),")
+    emit("    Effects(&'a [Effect]),")
+    emit("    Zones(&'a [Zone]),")
+    emit("}")
+    emit()
+    visit_messages = {"Entity", "Ability", "Effect", "Zone", "Area"}
     for name, message in sorted(schema["messages"].items()):
         fields = sorted(message["fields"], key=lambda f: f["number"])
         numbers = [f["number"] for f in fields]
@@ -76,6 +98,39 @@ def generate(source):
         emit("            self.presence[field / 64] |= 1u64 << (field % 64);")
         emit("        }")
         emit("    }")
+        if name in visit_messages:
+            emit("    /// Visit every explicitly present field, preserving zero/false/empty values.")
+            emit("    pub fn visit_present(&self, mut visit: impl FnMut(&'static str, FieldValue<'_>)) {")
+            for f in fields:
+                num, key, ty, label = f["number"], ident(f["name"]), f["type"], f["label"]
+                fname = f["name"]
+                if label == "repeated":
+                    if ty == "float":
+                        emit(f'        if self.has({num}) {{ visit("{fname}", FieldValue::F32Slice(&self.{key})); }}')
+                    elif ty == "message" and f["type_name"] == "Effect":
+                        emit(f'        if self.has({num}) {{ visit("{fname}", FieldValue::Effects(&self.{key})); }}')
+                    elif ty == "message" and f["type_name"] == "Zone":
+                        emit(f'        if self.has({num}) {{ visit("{fname}", FieldValue::Zones(&self.{key})); }}')
+                    else:
+                        raise ValueError(f"unsupported repeated field in visit_present: {name}.{fname}")
+                elif ty == "enum":
+                    enum_mod = snake(f["type_name"])
+                    emit(f'        if self.has({num}) {{ visit("{fname}", FieldValue::Enum {{ value: self.{key}, name: {enum_mod}::name(self.{key}) }}); }}')
+                elif ty == "int32":
+                    emit(f'        if self.has({num}) {{ visit("{fname}", FieldValue::I32(self.{key})); }}')
+                elif ty == "uint32":
+                    emit(f'        if self.has({num}) {{ visit("{fname}", FieldValue::U32(self.{key})); }}')
+                elif ty == "float":
+                    emit(f'        if self.has({num}) {{ visit("{fname}", FieldValue::F32(self.{key})); }}')
+                elif ty == "bool":
+                    emit(f'        if self.has({num}) {{ visit("{fname}", FieldValue::Bool(self.{key})); }}')
+                elif ty == "string":
+                    emit(f'        if self.has({num}) {{ visit("{fname}", FieldValue::Str(&self.{key})); }}')
+                elif ty == "message" and f["type_name"] == "Ability":
+                    emit(f'        if self.has({num}) && let Some(v) = self.{key}.as_deref() {{ visit("{fname}", FieldValue::Ability(v)); }}')
+                else:
+                    raise ValueError(f"unsupported field in visit_present: {name}.{fname}")
+            emit("    }")
         if name == "Entity":
             emit("    /// Plain debug rows for server-provided properties, including explicit defaults.")
             emit("    pub fn property_text(&self, out: &mut String) {")

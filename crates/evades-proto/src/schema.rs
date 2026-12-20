@@ -128,6 +128,136 @@ pub mod ability_type {
     pub const WIND_SNIPER: i32 = 120;
     pub const WITHERING: i32 = 121;
     pub const WORMHOLE: i32 = 122;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("ATONEMENT"),
+            1 => Some("ATTRACT"),
+            2 => Some("BACKTRACK"),
+            3 => Some("BANDAGES"),
+            4 => Some("BARRIER"),
+            5 => Some("BLACK_HOLE"),
+            6 => Some("BLOCKING"),
+            7 => Some("BLOOM"),
+            8 => Some("CHARGE"),
+            9 => Some("CONFECTIONER"),
+            10 => Some("CORROSIVE_SNIPER"),
+            11 => Some("CRUMBLE"),
+            12 => Some("CRUMBLING"),
+            124 => Some("CRYSTAL_GHOST"),
+            123 => Some("CRYSTAL_GIANT"),
+            13 => Some("DASH"),
+            14 => Some("DECAY"),
+            15 => Some("DEPART"),
+            16 => Some("DISABLING"),
+            17 => Some("DISTORT"),
+            18 => Some("DRAINING"),
+            19 => Some("EARTHQUAKE"),
+            20 => Some("ECHO"),
+            21 => Some("EMBER"),
+            22 => Some("ENERGIZE"),
+            23 => Some("ENFORCING"),
+            24 => Some("ENLARGING"),
+            25 => Some("EXPERIENCE_DRAIN"),
+            26 => Some("EXPLODIORB"),
+            27 => Some("FIRE_TRAIL"),
+            28 => Some("FLASHLIGHT"),
+            29 => Some("FLOW"),
+            30 => Some("FLOWER"),
+            31 => Some("FORCE_A"),
+            32 => Some("FORCE_B"),
+            33 => Some("FREEZING"),
+            34 => Some("FROST_GIANT"),
+            35 => Some("FUSION"),
+            36 => Some("GRASS"),
+            37 => Some("GRAVE"),
+            38 => Some("GRAVEKEEPER"),
+            39 => Some("GRAVITY"),
+            40 => Some("HARDEN"),
+            41 => Some("ICE_SNIPER"),
+            42 => Some("ICTOS"),
+            43 => Some("INCINERATE"),
+            44 => Some("LANTERN"),
+            45 => Some("LATCH"),
+            46 => Some("LAVA"),
+            47 => Some("LEAD_SNIPER"),
+            48 => Some("LIGHTNING"),
+            49 => Some("MAGNETIC_NULLIFICATION"),
+            50 => Some("MAGNETIC_REDUCTION"),
+            51 => Some("MAGNETISM_DOWN"),
+            52 => Some("MAGNETISM_UP"),
+            53 => Some("MINIMIZE"),
+            54 => Some("MORTAR"),
+            55 => Some("MOUSE_CONTROL"),
+            56 => Some("MULTISNIPER"),
+            57 => Some("MUTATIORB"),
+            58 => Some("MYSTERY_KEYCARD"),
+            59 => Some("NEGATIVE_SNIPER"),
+            60 => Some("NETWORK_CONTROL"),
+            61 => Some("NIGHT"),
+            62 => Some("NINJA_STAR_SNIPER"),
+            63 => Some("OBSCURE"),
+            64 => Some("ORBIT"),
+            65 => Some("PARALYSIS"),
+            66 => Some("PARRY"),
+            67 => Some("PETRIFY"),
+            68 => Some("POISON_SNIPER"),
+            69 => Some("POLLINATE"),
+            70 => Some("POSITIVE_SNIPER"),
+            71 => Some("PREDICTION_SNIPER"),
+            72 => Some("QUICKSAND"),
+            73 => Some("RADAR"),
+            74 => Some("RADIATING_BULLETS"),
+            75 => Some("RADIOACTIVE_GLOOP"),
+            76 => Some("REANIMATE"),
+            77 => Some("REDUCE"),
+            78 => Some("REDUCING"),
+            79 => Some("REGEN_SNIPER"),
+            80 => Some("REPEL"),
+            81 => Some("REPELLING"),
+            82 => Some("RESURRECTION"),
+            83 => Some("REVERSE"),
+            84 => Some("REWIND"),
+            85 => Some("ROBO_SCANNER"),
+            86 => Some("SHADOW"),
+            87 => Some("SHATTER"),
+            88 => Some("SHIELD"),
+            89 => Some("SHIFT"),
+            90 => Some("SHRIEK"),
+            91 => Some("SLASH"),
+            92 => Some("SLIPPERY"),
+            93 => Some("SLOWING"),
+            94 => Some("SNIPER"),
+            95 => Some("SNOWBALL"),
+            96 => Some("SPARK"),
+            97 => Some("SPARKING"),
+            98 => Some("SPEED_SNIPER"),
+            99 => Some("STALACTITE"),
+            100 => Some("STICKY_COAT"),
+            101 => Some("STOMP"),
+            102 => Some("STREAM"),
+            103 => Some("SUGAR_RUSH"),
+            104 => Some("SUMMONER"),
+            105 => Some("SUPERNOVA"),
+            106 => Some("SWEET_TOOTH"),
+            107 => Some("TOXIC"),
+            108 => Some("TREE"),
+            109 => Some("TRISNIPER"),
+            110 => Some("UMBREL"),
+            111 => Some("UNDEAD_INFECTION"),
+            112 => Some("VENGEANCE"),
+            113 => Some("VIGOR"),
+            114 => Some("VOIDBORNE"),
+            115 => Some("VOID_DRAIN"),
+            116 => Some("VOID_SNIPER"),
+            117 => Some("VOID_SWARM"),
+            118 => Some("WARP"),
+            119 => Some("WILDFIRE"),
+            120 => Some("WIND_SNIPER"),
+            121 => Some("WITHERING"),
+            122 => Some("WORMHOLE"),
+            _ => None,
+        }
+    }
 }
 pub mod chat_message_style {
     pub const MESSAGE_STYLE_DEV: i32 = 0;
@@ -143,17 +273,52 @@ pub mod chat_message_style {
     pub const MESSAGE_STYLE_SR_MOD: i32 = 10;
     pub const MESSAGE_STYLE_STREAMER: i32 = 11;
     pub const MESSAGE_STYLE_YOUTUBER: i32 = 12;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("MESSAGE_STYLE_DEV"),
+            1 => Some("MESSAGE_STYLE_HEAD_MOD"),
+            2 => Some("MESSAGE_STYLE_JR_MOD"),
+            3 => Some("MESSAGE_STYLE_MOD"),
+            4 => Some("MESSAGE_STYLE_NORMAL"),
+            5 => Some("MESSAGE_STYLE_PRIVATE_MESSAGE"),
+            6 => Some("MESSAGE_STYLE_REMOVED"),
+            7 => Some("MESSAGE_STYLE_SERVER_IMPORTANT"),
+            8 => Some("MESSAGE_STYLE_SERVER_INFO"),
+            9 => Some("MESSAGE_STYLE_SERVER_WARNING"),
+            10 => Some("MESSAGE_STYLE_SR_MOD"),
+            11 => Some("MESSAGE_STYLE_STREAMER"),
+            12 => Some("MESSAGE_STYLE_YOUTUBER"),
+            _ => None,
+        }
+    }
 }
 pub mod connection_type {
     pub const ERRORED_CONNECTION: i32 = 0;
     pub const NORMAL_CONNECTION: i32 = 1;
     pub const RESTORED_CONNECTION: i32 = 2;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("ERRORED_CONNECTION"),
+            1 => Some("NORMAL_CONNECTION"),
+            2 => Some("RESTORED_CONNECTION"),
+            _ => None,
+        }
+    }
 }
 pub mod display_energy_bars {
     pub const ALL: i32 = 0;
     pub const NONE: i32 = 3;
     pub const OTHERS: i32 = 2;
     pub const YOURS: i32 = 1;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("ALL"),
+            3 => Some("NONE"),
+            2 => Some("OTHERS"),
+            1 => Some("YOURS"),
+            _ => None,
+        }
+    }
 }
 pub mod effect_type {
     pub const ATONEMENT_EFFECT: i32 = 0;
@@ -230,6 +395,85 @@ pub mod effect_type {
     pub const VOID_DRAIN_EFFECT: i32 = 71;
     pub const WILDFIRE_EFFECT: i32 = 72;
     pub const WITHERING_EFFECT: i32 = 73;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("ATONEMENT_EFFECT"),
+            1 => Some("ATTRACT_EFFECT"),
+            2 => Some("BLOCKING_EFFECT"),
+            3 => Some("CHARGE_EFFECT"),
+            4 => Some("DECAY_EFFECT"),
+            5 => Some("DISABLING_EFFECT"),
+            6 => Some("DISTORT_EFFECT"),
+            7 => Some("DRAINING_EFFECT"),
+            8 => Some("EARTHQUAKE_EFFECT"),
+            9 => Some("ENEMY_BARRIER_EFFECT"),
+            10 => Some("ENEMY_BLOCKING_EFFECT"),
+            11 => Some("ENEMY_BOSS_EFFECT"),
+            12 => Some("ENEMY_CYBOT_EFFECT"),
+            13 => Some("ENEMY_CYBOT_SHIELD_EFFECT"),
+            14 => Some("ENEMY_DISABLING_EFFECT"),
+            15 => Some("ENEMY_DISARMING_EFFECT"),
+            16 => Some("ENEMY_DRAINING_EFFECT"),
+            17 => Some("ENEMY_ENLARGING_EFFECT"),
+            18 => Some("ENEMY_EXPERIENCE_DRAIN_EFFECT"),
+            19 => Some("ENEMY_FLAMING_EFFECT"),
+            20 => Some("ENEMY_FREEZING_EFFECT"),
+            21 => Some("ENEMY_GRAVITY_EFFECT"),
+            22 => Some("ENEMY_LAVA_EFFECT"),
+            23 => Some("ENEMY_MAGNETIC_NULLIFICATION_EFFECT"),
+            24 => Some("ENEMY_MAGNETIC_REDUCTION_EFFECT"),
+            25 => Some("ENEMY_QUICKSAND_EFFECT"),
+            26 => Some("ENEMY_RADAR_EFFECT"),
+            27 => Some("ENEMY_REDUCING_EFFECT"),
+            28 => Some("ENEMY_REPELLING_EFFECT"),
+            29 => Some("ENEMY_SLIPPERY_EFFECT"),
+            30 => Some("ENEMY_SLOWING_EFFECT"),
+            31 => Some("ENEMY_TOXIC_EFFECT"),
+            32 => Some("ENEMY_VOID_DRAIN_EFFECT"),
+            33 => Some("ENEMY_WITHERING_EFFECT"),
+            34 => Some("ENERGIZE_EFFECT"),
+            35 => Some("ENLARGING_EFFECT"),
+            36 => Some("EXPERIENCE_DRAIN_EFFECT"),
+            37 => Some("FIRE_TRAIL_EFFECT"),
+            38 => Some("FLASHLIGHT_EFFECT"),
+            39 => Some("FLOW_EFFECT"),
+            40 => Some("FREEZING_EFFECT"),
+            41 => Some("GRAVEKEEPER_EFFECT"),
+            42 => Some("GRAVITY_EFFECT"),
+            43 => Some("HARDEN_EFFECT"),
+            44 => Some("ICTOS_EFFECT"),
+            45 => Some("LANTERN_EFFECT"),
+            46 => Some("LAVA_EFFECT"),
+            47 => Some("LIGHTNING_CHARGE_EFFECT"),
+            48 => Some("MAGNETIC_NULLIFICATION_EFFECT"),
+            49 => Some("MAGNETIC_REDUCTION_EFFECT"),
+            50 => Some("MUTATIORB_REVIVE_EFFECT"),
+            51 => Some("NETWORK_CONTROL_EFFECT"),
+            52 => Some("ORBIT_EFFECT"),
+            53 => Some("PARALYSIS_EFFECT"),
+            54 => Some("PARRY_EFFECT"),
+            55 => Some("QUICKSAND_EFFECT"),
+            56 => Some("RADAR_EFFECT"),
+            57 => Some("REDUCE_EFFECT"),
+            58 => Some("REDUCING_EFFECT"),
+            59 => Some("REPELLING_EFFECT"),
+            60 => Some("REWIND_EFFECT"),
+            61 => Some("SHATTER_EFFECT"),
+            62 => Some("SHIELD_EFFECT"),
+            63 => Some("SHRIEK_EFFECT"),
+            64 => Some("SLIPPERY_EFFECT"),
+            65 => Some("SLOWING_EFFECT"),
+            66 => Some("STICKY_COAT_EFFECT"),
+            67 => Some("STOMP_EFFECT"),
+            68 => Some("SUGAR_RUSH_EFFECT"),
+            69 => Some("SUPERNOVA_EFFECT"),
+            70 => Some("TOXIC_EFFECT"),
+            71 => Some("VOID_DRAIN_EFFECT"),
+            72 => Some("WILDFIRE_EFFECT"),
+            73 => Some("WITHERING_EFFECT"),
+            _ => None,
+        }
+    }
 }
 pub mod enemy_outlines {
     pub const DISABLED: i32 = 0;
@@ -237,6 +481,16 @@ pub mod enemy_outlines {
     pub const ENABLED_DARK: i32 = 2;
     pub const ENABLED_LIGHT: i32 = 3;
     pub const ENABLED_SMART: i32 = 4;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("DISABLED"),
+            1 => Some("ENABLED"),
+            2 => Some("ENABLED_DARK"),
+            3 => Some("ENABLED_LIGHT"),
+            4 => Some("ENABLED_SMART"),
+            _ => None,
+        }
+    }
 }
 pub mod entity_type {
     pub const AIBOT_ENEMY: i32 = 0;
@@ -491,6 +745,263 @@ pub mod entity_type {
     pub const ZIGZAG_SWITCH_ENEMY: i32 = 248;
     pub const ZONING_ENEMY: i32 = 249;
     pub const ZONING_SWITCH_ENEMY: i32 = 250;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("AIBOT_ENEMY"),
+            1 => Some("AIBOT_PROJECTILE"),
+            2 => Some("AMULET_ITEM"),
+            3 => Some("BARRIER_DOME"),
+            4 => Some("BARRIER_ENEMY"),
+            5 => Some("BLACK_HOLE_PROJECTILE"),
+            6 => Some("BLIND_ENEMY"),
+            7 => Some("BLOCKING_ENEMY"),
+            8 => Some("BLOOM_PROJECTILE"),
+            9 => Some("CACTUS_ENEMY"),
+            10 => Some("CHARGING_ENEMY"),
+            11 => Some("CONFECTIONER_ENEMY"),
+            12 => Some("CONFECTIONER_SWITCH_ENEMY"),
+            13 => Some("CORROSIVE_ENEMY"),
+            14 => Some("CORROSIVE_SNIPER_ENEMY"),
+            15 => Some("CORROSIVE_SNIPER_PROJECTILE"),
+            16 => Some("CRUMBLE_PROJECTILE"),
+            17 => Some("CRUMBLING_ENEMY"),
+            18 => Some("CRYSTAL_BEAM"),
+            19 => Some("CRYSTAL_GHOST_ENEMY"),
+            20 => Some("CRYSTAL_GIANT_ENEMY"),
+            21 => Some("CRYSTAL_ITEM"),
+            22 => Some("CRYSTAL_PROJECTILE"),
+            23 => Some("CRYSTAL_WALL_ENEMY"),
+            24 => Some("CYBOT_ENEMY"),
+            25 => Some("CYBOT_RING_PROJECTILE"),
+            26 => Some("CYCLING_ENEMY"),
+            27 => Some("DABOT_ENEMY"),
+            28 => Some("DABOT_PROJECTILE"),
+            29 => Some("DASHER_ENEMY"),
+            30 => Some("DASHER_SWITCH_ENEMY"),
+            31 => Some("DISABLING_ENEMY"),
+            32 => Some("DISABLING_GHOST_ENEMY"),
+            33 => Some("DISARMING_ENEMY"),
+            34 => Some("DORITO_ENEMY"),
+            35 => Some("DORITO_SWITCH_ENEMY"),
+            36 => Some("DRAINING_ENEMY"),
+            37 => Some("DRIPPING_ENEMY"),
+            38 => Some("EABOT_ENEMY"),
+            39 => Some("EABOT_PROJECTILE"),
+            40 => Some("ECHELON_PROJECTILE"),
+            41 => Some("ELBOT_ENEMY"),
+            42 => Some("ELBOT_PROJECTILE"),
+            43 => Some("ELECTRICAL_ENEMY"),
+            44 => Some("ELECTRICAL_ENEMY_PROJECTILE"),
+            45 => Some("ENERGIZE_PROJECTILE"),
+            46 => Some("ENFORCING_ENEMY"),
+            47 => Some("ENFORCING_PROJECTILE"),
+            48 => Some("ENLARGING_ENEMY"),
+            49 => Some("EXPERIENCE_DRAIN_ENEMY"),
+            50 => Some("EXPLODIORB_ITEM"),
+            51 => Some("FACTORB_EXPLOSION"),
+            52 => Some("FIBOT_ENEMY"),
+            53 => Some("FIBOT_PROJECTILE"),
+            54 => Some("FIREFLY_ENEMY"),
+            55 => Some("FIRE_TRAIL_ENEMY"),
+            56 => Some("FLAMING_ENEMY"),
+            57 => Some("FLASHLIGHT_ITEM"),
+            58 => Some("FLOWER_ENEMY"),
+            59 => Some("FLOWER_PROJECTILE"),
+            60 => Some("FORCE_SNIPER_A_ENEMY"),
+            61 => Some("FORCE_SNIPER_A_PROJECTILE"),
+            62 => Some("FORCE_SNIPER_B_ENEMY"),
+            63 => Some("FORCE_SNIPER_B_PROJECTILE"),
+            64 => Some("FREEZING_ENEMY"),
+            65 => Some("FROST_GIANT_ENEMY"),
+            66 => Some("FROST_GIANT_ICE_PROJECTILE"),
+            67 => Some("GLOWY_ENEMY"),
+            68 => Some("GRASS_ENEMY"),
+            70 => Some("GRAVE_PROJECTILE"),
+            71 => Some("GRAVITY_ENEMY"),
+            72 => Some("GRAVITY_GHOST_ENEMY"),
+            69 => Some("GROWING_ENEMY"),
+            73 => Some("HOMING_ENEMY"),
+            74 => Some("HOMING_SWITCH_ENEMY"),
+            75 => Some("ICBOT_ENEMY"),
+            76 => Some("ICE_GHOST_ENEMY"),
+            77 => Some("ICE_SNIPER_ENEMY"),
+            78 => Some("ICE_SNIPER_PROJECTILE"),
+            79 => Some("ICICLE_ENEMY"),
+            80 => Some("ICTOS_PROJECTILE"),
+            81 => Some("IMAGE_BACKGROUND"),
+            82 => Some("IMMUNE_ENEMY"),
+            83 => Some("INCINERATE_PROJECTILE"),
+            84 => Some("INFECTIOUS_ENEMY"),
+            85 => Some("INFINITY_ENEMY"),
+            86 => Some("INFINITY_SWITCH_ENEMY"),
+            87 => Some("LATCH_PROJECTILE"),
+            88 => Some("LAVA_ENEMY"),
+            89 => Some("LEAD_SNIPER_ENEMY"),
+            90 => Some("LEAD_SNIPER_PROJECTILE"),
+            91 => Some("LEAF_PROJECTILE"),
+            92 => Some("LIBOT_ENEMY"),
+            93 => Some("LIBOT_PROJECTILE"),
+            94 => Some("LIGHTNING_PROJECTILE"),
+            95 => Some("LIGHT_REGION"),
+            96 => Some("LIQUID_ENEMY"),
+            97 => Some("LOST_SOUL_ENEMY"),
+            98 => Some("LOTUS_FLOWER_ENEMY"),
+            99 => Some("LUNGING_ENEMY"),
+            100 => Some("LURCHING_ENEMY"),
+            101 => Some("MAGNETIC_NULLIFICATION_ENEMY"),
+            102 => Some("MAGNETIC_REDUCTION_ENEMY"),
+            103 => Some("MEBOT_ENEMY"),
+            104 => Some("MINIMIZE_PROJECTILE"),
+            105 => Some("MIST_ENEMY"),
+            106 => Some("MULTISNIPER_ENEMY"),
+            107 => Some("MULTISNIPER_PROJECTILE"),
+            108 => Some("MUTATING_ENEMY"),
+            109 => Some("NEGATIVE_MAGNETIC_GHOST_ENEMY"),
+            110 => Some("NEGATIVE_MAGNETIC_SNIPER_ENEMY"),
+            111 => Some("NEGATIVE_MAGNETIC_SNIPER_PROJECTILE"),
+            112 => Some("NETWORK_ERROR_ENEMY"),
+            113 => Some("NINJA_STAR_SNIPER_ENEMY"),
+            114 => Some("NINJA_STAR_SNIPER_PROJECTILE"),
+            115 => Some("NORMAL_ENEMY"),
+            116 => Some("OBSCURE_PROJECTILE"),
+            117 => Some("ORBIT_PROJECTILE"),
+            118 => Some("OSCILLATING_ENEMY"),
+            119 => Some("OSCILLATING_SWITCH_ENEMY"),
+            120 => Some("PARTICLE_GENERATOR"),
+            121 => Some("PELLET"),
+            122 => Some("PENNY_ENEMY"),
+            123 => Some("PENNY_SWITCH_ENEMY"),
+            124 => Some("PETRIFY_PROJECTILE"),
+            125 => Some("PHANTOM_ENEMY"),
+            126 => Some("PLAYER"),
+            127 => Some("PLBOT_ENEMY"),
+            128 => Some("POISON_GHOST_ENEMY"),
+            129 => Some("POISON_SNIPER_ENEMY"),
+            130 => Some("POISON_SNIPER_PROJECTILE"),
+            131 => Some("POLLINATE_PROJECTILE"),
+            132 => Some("POSITIVE_MAGNETIC_GHOST_ENEMY"),
+            133 => Some("POSITIVE_MAGNETIC_SNIPER_ENEMY"),
+            134 => Some("POSITIVE_MAGNETIC_SNIPER_PROJECTILE"),
+            135 => Some("POWERED_ENEMY"),
+            136 => Some("PREDICTION_SNIPER_ENEMY"),
+            137 => Some("PREDICTION_SNIPER_PROJECTILE"),
+            138 => Some("PUMPKIN_ENEMY"),
+            139 => Some("QUICKSAND_ENEMY"),
+            140 => Some("RADAR_ENEMY"),
+            141 => Some("RADAR_PROJECTILE"),
+            142 => Some("RADIATING_BULLETS_ENEMY"),
+            143 => Some("RADIATING_BULLETS_PROJECTILE"),
+            144 => Some("RADIOACTIVE_GLOOP_PROJECTILE"),
+            145 => Some("REANIMATE_PROJECTILE"),
+            146 => Some("REDUCING_ENEMY"),
+            147 => Some("REGEN_GHOST_ENEMY"),
+            148 => Some("REGEN_SNIPER_ENEMY"),
+            149 => Some("REGEN_SNIPER_PROJECTILE"),
+            150 => Some("REPELLING_ENEMY"),
+            151 => Some("REPELLING_GHOST_ENEMY"),
+            152 => Some("RESIDUE_ENEMY"),
+            153 => Some("REVERSE_PROJECTILE"),
+            154 => Some("RING_SNIPER_ENEMY"),
+            155 => Some("RING_SNIPER_PROJECTILE"),
+            156 => Some("ROBO_SCANNER_CORROSIVE_SNIPER_PROJECTILE"),
+            251 => Some("ROBO_SCANNER_CRYSTAL_BEAM"),
+            157 => Some("ROBO_SCANNER_ENFORCING_PROJECTILE"),
+            158 => Some("ROBO_SCANNER_FIRE_TRAIL_PROJECTILE"),
+            159 => Some("ROBO_SCANNER_FLOWER_PROJECTILE"),
+            160 => Some("ROBO_SCANNER_FORCE_A_PROJECTILE"),
+            161 => Some("ROBO_SCANNER_FORCE_B_PROJECTILE"),
+            162 => Some("ROBO_SCANNER_FROST_GIANT_ICE_PROJECTILE"),
+            163 => Some("ROBO_SCANNER_ICE_SNIPER_PROJECTILE"),
+            164 => Some("ROBO_SCANNER_LEAD_SNIPER_PROJECTILE"),
+            165 => Some("ROBO_SCANNER_LEAF_PROJECTILE"),
+            166 => Some("ROBO_SCANNER_MULTISNIPER_PROJECTILE"),
+            167 => Some("ROBO_SCANNER_NEGATIVE_SNIPER_PROJECTILE"),
+            168 => Some("ROBO_SCANNER_NINJA_STAR_SNIPER_PROJECTILE"),
+            169 => Some("ROBO_SCANNER_POISON_SNIPER_PROJECTILE"),
+            170 => Some("ROBO_SCANNER_POSITIVE_SNIPER_PROJECTILE"),
+            171 => Some("ROBO_SCANNER_PREDICTION_SNIPER_PROJECTILE"),
+            172 => Some("ROBO_SCANNER_RADAR_PROJECTILE"),
+            173 => Some("ROBO_SCANNER_RADIATING_BULLETS_PROJECTILE"),
+            174 => Some("ROBO_SCANNER_REGEN_SNIPER_PROJECTILE"),
+            175 => Some("ROBO_SCANNER_RESIDUE"),
+            176 => Some("ROBO_SCANNER_SNIPER_PROJECTILE"),
+            177 => Some("ROBO_SCANNER_SOUR_CANDY_ITEM"),
+            178 => Some("ROBO_SCANNER_SPARKING_PROJECTILE"),
+            179 => Some("ROBO_SCANNER_SPEED_SNIPER_PROJECTILE"),
+            180 => Some("ROBO_SCANNER_STALACTITE_PROJECTILE"),
+            181 => Some("ROBO_SCANNER_SUMMONER_BLIND_ENEMY"),
+            182 => Some("ROBO_SCANNER_TRISNIPER_PROJECTILE"),
+            183 => Some("ROBO_SCANNER_VOID_SNIPER_PROJECTILE"),
+            184 => Some("ROBO_SCANNER_VOID_SWARM_PROJECTILE"),
+            185 => Some("ROBO_SCANNER_WIND_SNIPER_PROJECTILE"),
+            186 => Some("SANDROCK_ENEMY"),
+            187 => Some("SAND_ENEMY"),
+            188 => Some("SEEDLING_ENEMY"),
+            189 => Some("SEEDLING_PROJECTILE"),
+            190 => Some("SHADOW_PROJECTILE"),
+            191 => Some("SIZING_ENEMY"),
+            192 => Some("SLASHER_ENEMY"),
+            193 => Some("SLIPPERY_ENEMY"),
+            194 => Some("SLOWING_ENEMY"),
+            195 => Some("SNIPER_ENEMY"),
+            196 => Some("SNIPER_PROJECTILE"),
+            197 => Some("SNOWBALL_PROJECTILE"),
+            198 => Some("SNOWMAN_ENEMY"),
+            199 => Some("SOUR_CANDY_ITEM"),
+            200 => Some("SPARKING_ENEMY"),
+            201 => Some("SPARKING_ENEMY_PROJECTILE"),
+            202 => Some("SPARK_PROJECTILE"),
+            203 => Some("SPEED_GHOST_ENEMY"),
+            204 => Some("SPEED_SNIPER_ENEMY"),
+            205 => Some("SPEED_SNIPER_PROJECTILE"),
+            206 => Some("SPIRAL_ENEMY"),
+            207 => Some("SPIRAL_SWITCH_ENEMY"),
+            208 => Some("STALACTITE_ENEMY"),
+            209 => Some("STALACTITE_ENEMY_PROJECTILE"),
+            210 => Some("STAR_ENEMY"),
+            211 => Some("STATIC_ENEMY"),
+            212 => Some("STREAM_PATH"),
+            213 => Some("STUMBLING_ENEMY"),
+            214 => Some("SUMMONER_ENEMY"),
+            215 => Some("SUPERSTAR_ENEMY"),
+            216 => Some("SWEET_TOOTH_ITEM"),
+            217 => Some("SWITCH_ENEMY"),
+            218 => Some("TELEPORTING_ENEMY"),
+            219 => Some("THUNDERBOLT_ENEMY"),
+            220 => Some("TORCH"),
+            221 => Some("TOXIC_ENEMY"),
+            222 => Some("TREE_ENEMY"),
+            223 => Some("TRISNIPER_ENEMY"),
+            224 => Some("TRISNIPER_PROJECTILE"),
+            225 => Some("TURNING_ENEMY"),
+            226 => Some("UMBREL_PROJECTILE"),
+            227 => Some("VENGEANCE_PROJECTILE"),
+            228 => Some("VENGEFUL_SOUL_ENEMY"),
+            229 => Some("VOIDBORNE_DUMMY"),
+            230 => Some("VOID_CRAWLER_ENEMY"),
+            231 => Some("VOID_DRAIN_ENEMY"),
+            232 => Some("VOID_SNIPER_ENEMY"),
+            233 => Some("VOID_SNIPER_PROJECTILE"),
+            234 => Some("VOID_SWARM_ENEMY"),
+            235 => Some("VOID_SWARM_PROJECTILE"),
+            236 => Some("WABOT_ENEMY"),
+            237 => Some("WABOT_PROJECTILE"),
+            238 => Some("WACKY_WALL_ENEMY"),
+            239 => Some("WALL"),
+            240 => Some("WALL_ENEMY"),
+            241 => Some("WAVY_ENEMY"),
+            242 => Some("WAVY_SWITCH_ENEMY"),
+            243 => Some("WIND_GHOST_ENEMY"),
+            244 => Some("WIND_SNIPER_ENEMY"),
+            245 => Some("WIND_SNIPER_PROJECTILE"),
+            246 => Some("WITHERING_ENEMY"),
+            247 => Some("ZIGZAG_ENEMY"),
+            248 => Some("ZIGZAG_SWITCH_ENEMY"),
+            249 => Some("ZONING_ENEMY"),
+            250 => Some("ZONING_SWITCH_ENEMY"),
+            _ => None,
+        }
+    }
 }
 pub mod hero_selection {
     pub const HERO_SELECTION_AURORA: i32 = 0;
@@ -526,6 +1037,44 @@ pub mod hero_selection {
     pub const HERO_SELECTION_VEYDRIS: i32 = 30;
     pub const HERO_SELECTION_VIOLA: i32 = 31;
     pub const UNDEFINED_HEROSELECTION: i32 = 32;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("HERO_SELECTION_AURORA"),
+            1 => Some("HERO_SELECTION_BOLDROCK"),
+            2 => Some("HERO_SELECTION_BRUTE"),
+            3 => Some("HERO_SELECTION_CANDY"),
+            4 => Some("HERO_SELECTION_CENT"),
+            5 => Some("HERO_SELECTION_CHRONO"),
+            6 => Some("HERO_SELECTION_CYBOT"),
+            7 => Some("HERO_SELECTION_DEMONA"),
+            8 => Some("HERO_SELECTION_ECHELON"),
+            9 => Some("HERO_SELECTION_EUCLID"),
+            10 => Some("HERO_SELECTION_FACTORB"),
+            11 => Some("HERO_SELECTION_GHOUL"),
+            12 => Some("HERO_SELECTION_GLOB"),
+            13 => Some("HERO_SELECTION_IGNIS"),
+            14 => Some("HERO_SELECTION_JOLT"),
+            15 => Some("HERO_SELECTION_JOTUNN"),
+            16 => Some("HERO_SELECTION_LEONO"),
+            17 => Some("HERO_SELECTION_MAGMAX"),
+            18 => Some("HERO_SELECTION_MAGNO"),
+            19 => Some("HERO_SELECTION_MIRAGE"),
+            20 => Some("HERO_SELECTION_MORFE"),
+            21 => Some("HERO_SELECTION_MORTUUS"),
+            22 => Some("HERO_SELECTION_NECRO"),
+            23 => Some("HERO_SELECTION_NEXUS"),
+            24 => Some("HERO_SELECTION_RAMESES"),
+            25 => Some("HERO_SELECTION_REAPER"),
+            26 => Some("HERO_SELECTION_RIME"),
+            27 => Some("HERO_SELECTION_SHADE"),
+            28 => Some("HERO_SELECTION_STELLA"),
+            29 => Some("HERO_SELECTION_STHENO"),
+            30 => Some("HERO_SELECTION_VEYDRIS"),
+            31 => Some("HERO_SELECTION_VIOLA"),
+            32 => Some("UNDEFINED_HEROSELECTION"),
+            _ => None,
+        }
+    }
 }
 pub mod hero_type {
     pub const AURORA: i32 = 0;
@@ -560,11 +1109,56 @@ pub mod hero_type {
     pub const STHENO: i32 = 29;
     pub const VEYDRIS: i32 = 30;
     pub const VIOLA: i32 = 31;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("AURORA"),
+            1 => Some("BOLDROCK"),
+            2 => Some("BRUTE"),
+            3 => Some("CANDY"),
+            4 => Some("CENT"),
+            5 => Some("CHRONO"),
+            6 => Some("CYBOT"),
+            7 => Some("DEMONA"),
+            8 => Some("ECHELON"),
+            9 => Some("EUCLID"),
+            10 => Some("FACTORB"),
+            11 => Some("GHOUL"),
+            12 => Some("GLOB"),
+            13 => Some("IGNIS"),
+            14 => Some("JOLT"),
+            15 => Some("JOTUNN"),
+            16 => Some("LEONO"),
+            17 => Some("MAGMAX"),
+            18 => Some("MAGNO"),
+            19 => Some("MIRAGE"),
+            20 => Some("MORFE"),
+            21 => Some("MORTUUS"),
+            22 => Some("NECRO"),
+            23 => Some("NEXUS"),
+            24 => Some("RAMESES"),
+            25 => Some("REAPER"),
+            26 => Some("RIME"),
+            27 => Some("SHADE"),
+            28 => Some("STELLA"),
+            29 => Some("STHENO"),
+            30 => Some("VEYDRIS"),
+            31 => Some("VIOLA"),
+            _ => None,
+        }
+    }
 }
 pub mod key_event {
     pub const KEY_DOWN: i32 = 0;
     pub const KEY_UP: i32 = 1;
     pub const UNDEFINED_KEY: i32 = 2;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("KEY_DOWN"),
+            1 => Some("KEY_UP"),
+            2 => Some("UNDEFINED_KEY"),
+            _ => None,
+        }
+    }
 }
 pub mod key_type {
     pub const ABILITY_ONE_KEY: i32 = 1;
@@ -588,15 +1182,56 @@ pub mod key_type {
     pub const UPGRADE_SPEED_KEY: i32 = 18;
     pub const UP_KEY: i32 = 19;
     pub const W_KEY: i32 = 20;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            1 => Some("ABILITY_ONE_KEY"),
+            2 => Some("ABILITY_THREE_KEY"),
+            3 => Some("ABILITY_TWO_KEY"),
+            4 => Some("ACTION_KEY"),
+            5 => Some("A_KEY"),
+            6 => Some("DOWN_KEY"),
+            7 => Some("D_KEY"),
+            0 => Some("ENABLE_MOUSE_KEY"),
+            8 => Some("FOCUS_KEY"),
+            9 => Some("LEFT_KEY"),
+            10 => Some("RIGHT_KEY"),
+            11 => Some("S_KEY"),
+            12 => Some("UNDEFINED_KEYTYPE"),
+            13 => Some("UPGRADE_ABILITY_ONE_KEY"),
+            14 => Some("UPGRADE_ABILITY_THREE_KEY"),
+            15 => Some("UPGRADE_ABILITY_TWO_KEY"),
+            16 => Some("UPGRADE_ENERGY_REGEN_KEY"),
+            17 => Some("UPGRADE_MAX_ENERGY_KEY"),
+            18 => Some("UPGRADE_SPEED_KEY"),
+            19 => Some("UP_KEY"),
+            20 => Some("W_KEY"),
+            _ => None,
+        }
+    }
 }
 pub mod leaderboard_heroes_display {
     pub const OFF: i32 = 0;
     pub const TEXT: i32 = 2;
     pub const VISUAL: i32 = 1;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("OFF"),
+            2 => Some("TEXT"),
+            1 => Some("VISUAL"),
+            _ => None,
+        }
+    }
 }
 pub mod lighting_mode {
     pub const CLASSIC: i32 = 0;
     pub const ENHANCED: i32 = 1;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("CLASSIC"),
+            1 => Some("ENHANCED"),
+            _ => None,
+        }
+    }
 }
 pub mod mod_tools_action_data_type {
     pub const ACTION_TYPE_BAN: i32 = 3;
@@ -608,6 +1243,20 @@ pub mod mod_tools_action_data_type {
     pub const ACTION_TYPE_UNBAN: i32 = 4;
     pub const ACTION_TYPE_UNKNOWN: i32 = 8;
     pub const ACTION_TYPE_UNMUTE: i32 = 1;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            3 => Some("ACTION_TYPE_BAN"),
+            7 => Some("ACTION_TYPE_DELETED_MESSAGES"),
+            6 => Some("ACTION_TYPE_IP_BAN"),
+            5 => Some("ACTION_TYPE_IP_MUTE"),
+            2 => Some("ACTION_TYPE_KICK"),
+            0 => Some("ACTION_TYPE_MUTE"),
+            4 => Some("ACTION_TYPE_UNBAN"),
+            8 => Some("ACTION_TYPE_UNKNOWN"),
+            1 => Some("ACTION_TYPE_UNMUTE"),
+            _ => None,
+        }
+    }
 }
 pub mod mod_tools_action_type {
     pub const BAN: i32 = 5;
@@ -619,10 +1268,31 @@ pub mod mod_tools_action_type {
     pub const KICK_NEW_PLAYERS: i32 = 4;
     pub const MUTE: i32 = 1;
     pub const UNDEFINED_ACTION_TYPE: i32 = 0;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            5 => Some("BAN"),
+            8 => Some("DELETE_MESSAGES"),
+            7 => Some("IP_BAN"),
+            6 => Some("IP_MUTE"),
+            2 => Some("KICK"),
+            3 => Some("KICK_GUESTS"),
+            4 => Some("KICK_NEW_PLAYERS"),
+            1 => Some("MUTE"),
+            0 => Some("UNDEFINED_ACTION_TYPE"),
+            _ => None,
+        }
+    }
 }
 pub mod mod_tools_response_type {
     pub const MOD_TOOLS_RESPONSE_MISSING: i32 = 1;
     pub const MOD_TOOLS_RESPONSE_NORMAL: i32 = 0;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            1 => Some("MOD_TOOLS_RESPONSE_MISSING"),
+            0 => Some("MOD_TOOLS_RESPONSE_NORMAL"),
+            _ => None,
+        }
+    }
 }
 pub mod particle_style {
     pub const PARTICLE_STYLE_NONE: i32 = 0;
@@ -631,6 +1301,17 @@ pub mod particle_style {
     pub const PARTICLE_STYLE_SHIFT: i32 = 3;
     pub const PARTICLE_STYLE_SUPERNOVA: i32 = 4;
     pub const PARTICLE_STYLE_WILDFIRE: i32 = 5;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("PARTICLE_STYLE_NONE"),
+            1 => Some("PARTICLE_STYLE_RESURRECTION_DOWNED"),
+            2 => Some("PARTICLE_STYLE_RESURRECTION_PELLET"),
+            3 => Some("PARTICLE_STYLE_SHIFT"),
+            4 => Some("PARTICLE_STYLE_SUPERNOVA"),
+            5 => Some("PARTICLE_STYLE_WILDFIRE"),
+            _ => None,
+        }
+    }
 }
 pub mod texture_type {
     pub const BAGUETTE_TEXTURE: i32 = 0;
@@ -639,12 +1320,32 @@ pub mod texture_type {
     pub const LEAVES_TEXTURE: i32 = 3;
     pub const NORMAL_TEXTURE: i32 = 4;
     pub const WOODEN_TEXTURE: i32 = 5;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("BAGUETTE_TEXTURE"),
+            1 => Some("ELECTRIC_FIELD_TEXTURE"),
+            2 => Some("ICE_TEXTURE"),
+            3 => Some("LEAVES_TEXTURE"),
+            4 => Some("NORMAL_TEXTURE"),
+            5 => Some("WOODEN_TEXTURE"),
+            _ => None,
+        }
+    }
 }
 pub mod tile_mode {
     pub const NO_TILES: i32 = 1;
     pub const NO_TILES_DARK: i32 = 3;
     pub const TILES: i32 = 0;
     pub const TILES_DARK: i32 = 2;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            1 => Some("NO_TILES"),
+            3 => Some("NO_TILES_DARK"),
+            0 => Some("TILES"),
+            2 => Some("TILES_DARK"),
+            _ => None,
+        }
+    }
 }
 pub mod zone_type {
     pub const ACTIVE_ZONE: i32 = 0;
@@ -654,6 +1355,18 @@ pub mod zone_type {
     pub const SAFE_ZONE: i32 = 4;
     pub const TELEPORT_ZONE: i32 = 5;
     pub const VICTORY_ZONE: i32 = 6;
+    pub fn name(value: i32) -> Option<&'static str> {
+        match value {
+            0 => Some("ACTIVE_ZONE"),
+            1 => Some("DUMMY_ZONE"),
+            2 => Some("EXIT_ZONE"),
+            3 => Some("REMOVAL_ZONE"),
+            4 => Some("SAFE_ZONE"),
+            5 => Some("TELEPORT_ZONE"),
+            6 => Some("VICTORY_ZONE"),
+            _ => None,
+        }
+    }
 }
 pub mod settings {
     pub mod display_energy_bars {
@@ -661,6 +1374,15 @@ pub mod settings {
         pub const NONE: i32 = 3;
         pub const OTHERS: i32 = 2;
         pub const YOURS: i32 = 1;
+        pub fn name(value: i32) -> Option<&'static str> {
+            match value {
+                0 => Some("ALL"),
+                3 => Some("NONE"),
+                2 => Some("OTHERS"),
+                1 => Some("YOURS"),
+                _ => None,
+            }
+        }
     }
     pub mod enemy_outlines {
         pub const DISABLED: i32 = 0;
@@ -668,23 +1390,74 @@ pub mod settings {
         pub const ENABLED_DARK: i32 = 2;
         pub const ENABLED_LIGHT: i32 = 3;
         pub const ENABLED_SMART: i32 = 4;
+        pub fn name(value: i32) -> Option<&'static str> {
+            match value {
+                0 => Some("DISABLED"),
+                1 => Some("ENABLED"),
+                2 => Some("ENABLED_DARK"),
+                3 => Some("ENABLED_LIGHT"),
+                4 => Some("ENABLED_SMART"),
+                _ => None,
+            }
+        }
     }
     pub mod leaderboard_heroes_display {
         pub const OFF: i32 = 0;
         pub const TEXT: i32 = 2;
         pub const VISUAL: i32 = 1;
+        pub fn name(value: i32) -> Option<&'static str> {
+            match value {
+                0 => Some("OFF"),
+                2 => Some("TEXT"),
+                1 => Some("VISUAL"),
+                _ => None,
+            }
+        }
     }
     pub mod lighting_mode {
         pub const CLASSIC: i32 = 0;
         pub const ENHANCED: i32 = 1;
+        pub fn name(value: i32) -> Option<&'static str> {
+            match value {
+                0 => Some("CLASSIC"),
+                1 => Some("ENHANCED"),
+                _ => None,
+            }
+        }
     }
     pub mod tile_mode {
         pub const NO_TILES: i32 = 1;
         pub const NO_TILES_DARK: i32 = 3;
         pub const TILES: i32 = 0;
         pub const TILES_DARK: i32 = 2;
+        pub fn name(value: i32) -> Option<&'static str> {
+            match value {
+                1 => Some("NO_TILES"),
+                3 => Some("NO_TILES_DARK"),
+                0 => Some("TILES"),
+                2 => Some("TILES_DARK"),
+                _ => None,
+            }
+        }
     }
 }
+#[derive(Clone, Copy, Debug)]
+pub enum FieldValue<'a> {
+    I32(i32),
+    U32(u32),
+    F32(f32),
+    Bool(bool),
+    Str(&'a str),
+    Enum {
+        value: i32,
+        name: Option<&'static str>,
+    },
+    F32Slice(&'a [f32]),
+    Ability(&'a Ability),
+    Effects(&'a [Effect]),
+    Zones(&'a [Zone]),
+}
+
 #[derive(Clone, Default, Debug, PartialEq)]
 pub struct Ability {
     presence: [u64; 1],
@@ -722,6 +1495,51 @@ impl Ability {
     pub fn set(&mut self, field: usize) {
         if matches!(field, 1..=11) {
             self.presence[field / 64] |= 1u64 << (field % 64);
+        }
+    }
+    /// Visit every explicitly present field, preserving zero/false/empty values.
+    pub fn visit_present(&self, mut visit: impl FnMut(&'static str, FieldValue<'_>)) {
+        if self.has(1) {
+            visit(
+                "ability_type",
+                FieldValue::Enum {
+                    value: self.ability_type,
+                    name: ability_type::name(self.ability_type),
+                },
+            );
+        }
+        if self.has(2) {
+            visit("name", FieldValue::Str(&self.name));
+        }
+        if self.has(3) {
+            visit("description", FieldValue::Str(&self.description));
+        }
+        if self.has(4) {
+            visit("energy_cost", FieldValue::F32(self.energy_cost));
+        }
+        if self.has(5) {
+            visit("total_cooldown", FieldValue::F32(self.total_cooldown));
+        }
+        if self.has(6) {
+            visit("cooldown", FieldValue::F32(self.cooldown));
+        }
+        if self.has(7) {
+            visit("locked", FieldValue::Bool(self.locked));
+        }
+        if self.has(8) {
+            visit("level", FieldValue::I32(self.level));
+        }
+        if self.has(9) {
+            visit("max_level", FieldValue::I32(self.max_level));
+        }
+        if self.has(10) {
+            visit("disabled", FieldValue::Bool(self.disabled));
+        }
+        if self.has(11) {
+            visit(
+                "is_pellet_ability",
+                FieldValue::Bool(self.is_pellet_ability),
+            );
         }
     }
     /// Replace present scalar/list fields and recursively merge present messages.
@@ -922,6 +1740,51 @@ impl Area {
     pub fn set(&mut self, field: usize) {
         if matches!(field, 1..=14) {
             self.presence[field / 64] |= 1u64 << (field % 64);
+        }
+    }
+    /// Visit every explicitly present field, preserving zero/false/empty values.
+    pub fn visit_present(&self, mut visit: impl FnMut(&'static str, FieldValue<'_>)) {
+        if self.has(1) {
+            visit("index", FieldValue::I32(self.index));
+        }
+        if self.has(2) {
+            visit("number", FieldValue::I32(self.number));
+        }
+        if self.has(3) {
+            visit("name", FieldValue::Str(&self.name));
+        }
+        if self.has(4) {
+            visit("x", FieldValue::I32(self.x));
+        }
+        if self.has(5) {
+            visit("y", FieldValue::I32(self.y));
+        }
+        if self.has(6) {
+            visit("width", FieldValue::I32(self.width));
+        }
+        if self.has(7) {
+            visit("height", FieldValue::I32(self.height));
+        }
+        if self.has(8) {
+            visit("zones", FieldValue::Zones(&self.zones));
+        }
+        if self.has(9) {
+            visit("region_name", FieldValue::Str(&self.region_name));
+        }
+        if self.has(10) {
+            visit("boss_area", FieldValue::Bool(self.boss_area));
+        }
+        if self.has(11) {
+            visit("victory_area", FieldValue::Bool(self.victory_area));
+        }
+        if self.has(12) {
+            visit("lighting", FieldValue::F32(self.lighting));
+        }
+        if self.has(13) {
+            visit("snow", FieldValue::F32(self.snow));
+        }
+        if self.has(14) {
+            visit("sakura_leaves", FieldValue::F32(self.sakura_leaves));
         }
     }
     /// Replace present scalar/list fields and recursively merge present messages.
@@ -1825,6 +2688,33 @@ impl Effect {
             self.presence[field / 64] |= 1u64 << (field % 64);
         }
     }
+    /// Visit every explicitly present field, preserving zero/false/empty values.
+    pub fn visit_present(&self, mut visit: impl FnMut(&'static str, FieldValue<'_>)) {
+        if self.has(1) {
+            visit("id", FieldValue::I32(self.id));
+        }
+        if self.has(2) {
+            visit("removed", FieldValue::Bool(self.removed));
+        }
+        if self.has(3) {
+            visit(
+                "effect_type",
+                FieldValue::Enum {
+                    value: self.effect_type,
+                    name: effect_type::name(self.effect_type),
+                },
+            );
+        }
+        if self.has(4) {
+            visit("radius", FieldValue::F32(self.radius));
+        }
+        if self.has(5) {
+            visit("input_angle", FieldValue::F32(self.input_angle));
+        }
+        if self.has(6) {
+            visit("strength", FieldValue::F32(self.strength));
+        }
+    }
     /// Replace present scalar/list fields and recursively merge present messages.
     pub fn merge(&mut self, delta: Self) {
         let presence = delta.presence;
@@ -2567,6 +3457,1263 @@ impl Entity {
     pub fn set(&mut self, field: usize) {
         if matches!(field, 1..=316) {
             self.presence[field / 64] |= 1u64 << (field % 64);
+        }
+    }
+    /// Visit every explicitly present field, preserving zero/false/empty values.
+    pub fn visit_present(&self, mut visit: impl FnMut(&'static str, FieldValue<'_>)) {
+        if self.has(1) {
+            visit("id", FieldValue::I32(self.id));
+        }
+        if self.has(2) {
+            visit(
+                "entity_type",
+                FieldValue::Enum {
+                    value: self.entity_type,
+                    name: entity_type::name(self.entity_type),
+                },
+            );
+        }
+        if self.has(3) {
+            visit("removed", FieldValue::Bool(self.removed));
+        }
+        if self.has(4) {
+            visit("x", FieldValue::F32(self.x));
+        }
+        if self.has(5) {
+            visit("y", FieldValue::F32(self.y));
+        }
+        if self.has(6) {
+            visit("radius", FieldValue::F32(self.radius));
+        }
+        if self.has(7) {
+            visit("width", FieldValue::F32(self.width));
+        }
+        if self.has(8) {
+            visit("height", FieldValue::F32(self.height));
+        }
+        if self.has(9) {
+            visit("duration", FieldValue::F32(self.duration));
+        }
+        if self.has(10) {
+            visit(
+                "distance_travelled",
+                FieldValue::F32(self.distance_travelled),
+            );
+        }
+        if self.has(11) {
+            visit("strength", FieldValue::F32(self.strength));
+        }
+        if self.has(12) {
+            visit("orb_type", FieldValue::I32(self.orb_type));
+        }
+        if self.has(13) {
+            visit("name", FieldValue::Str(&self.name));
+        }
+        if self.has(14) {
+            visit("alpha", FieldValue::F32(self.alpha));
+        }
+        if self.has(15) {
+            visit("speed", FieldValue::F32(self.speed));
+        }
+        if self.has(16) {
+            visit("level", FieldValue::I32(self.level));
+        }
+        if self.has(17) {
+            visit("experience", FieldValue::F32(self.experience));
+        }
+        if self.has(18) {
+            visit(
+                "previous_level_experience",
+                FieldValue::F32(self.previous_level_experience),
+            );
+        }
+        if self.has(19) {
+            visit(
+                "next_level_experience",
+                FieldValue::F32(self.next_level_experience),
+            );
+        }
+        if self.has(20) {
+            visit("upgrade_points", FieldValue::I32(self.upgrade_points));
+        }
+        if self.has(21) {
+            visit("energy", FieldValue::F32(self.energy));
+        }
+        if self.has(22) {
+            visit("max_energy", FieldValue::I32(self.max_energy));
+        }
+        if self.has(23) {
+            visit("energy_regen", FieldValue::F32(self.energy_regen));
+        }
+        if self.has(24) {
+            visit("death_timer", FieldValue::F32(self.death_timer));
+        }
+        if self.has(25) {
+            visit("death_timer_total", FieldValue::F32(self.death_timer_total));
+        }
+        if self.has(26) {
+            visit(
+                "hero_type",
+                FieldValue::Enum {
+                    value: self.hero_type,
+                    name: hero_type::name(self.hero_type),
+                },
+            );
+        }
+        if self.has(27)
+            && let Some(v) = self.ability_one.as_deref()
+        {
+            visit("ability_one", FieldValue::Ability(v));
+        }
+        if self.has(28)
+            && let Some(v) = self.ability_two.as_deref()
+        {
+            visit("ability_two", FieldValue::Ability(v));
+        }
+        if self.has(29)
+            && let Some(v) = self.ability_three.as_deref()
+        {
+            visit("ability_three", FieldValue::Ability(v));
+        }
+        if self.has(30) {
+            visit("night_activated", FieldValue::Bool(self.night_activated));
+        }
+        if self.has(31) {
+            visit("effects", FieldValue::Effects(&self.effects));
+        }
+        if self.has(32) {
+            visit("is_harmless", FieldValue::Bool(self.is_harmless));
+        }
+        if self.has(33) {
+            visit(
+                "region_highest_area_achieved",
+                FieldValue::I32(self.region_highest_area_achieved),
+            );
+        }
+        if self.has(34) {
+            visit("win_count", FieldValue::I32(self.win_count));
+        }
+        if self.has(35) {
+            visit("rescued_count", FieldValue::I32(self.rescued_count));
+        }
+        if self.has(36) {
+            visit("survival_time", FieldValue::I32(self.survival_time));
+        }
+        if self.has(37) {
+            visit("active_time", FieldValue::I32(self.active_time));
+        }
+        if self.has(38) {
+            visit("trial_time", FieldValue::I32(self.trial_time));
+        }
+        if self.has(39) {
+            visit("hat_name", FieldValue::Str(&self.hat_name));
+        }
+        if self.has(40) {
+            visit("body_name", FieldValue::Str(&self.body_name));
+        }
+        if self.has(41) {
+            visit("gem_name", FieldValue::Str(&self.gem_name));
+        }
+        if self.has(42) {
+            visit("is_iced", FieldValue::Bool(self.is_iced));
+        }
+        if self.has(43) {
+            visit("iced_time", FieldValue::F32(self.iced_time));
+        }
+        if self.has(44) {
+            visit("iced_time_left", FieldValue::F32(self.iced_time_left));
+        }
+        if self.has(45) {
+            visit("is_snowballed", FieldValue::Bool(self.is_snowballed));
+        }
+        if self.has(46) {
+            visit("snowballed_time", FieldValue::F32(self.snowballed_time));
+        }
+        if self.has(47) {
+            visit(
+                "snowballed_time_left",
+                FieldValue::F32(self.snowballed_time_left),
+            );
+        }
+        if self.has(48) {
+            visit("is_departed", FieldValue::Bool(self.is_departed));
+        }
+        if self.has(49) {
+            visit("is_bandaged", FieldValue::Bool(self.is_bandaged));
+        }
+        if self.has(50) {
+            visit("is_unbandaging", FieldValue::Bool(self.is_unbandaging));
+        }
+        if self.has(51) {
+            visit("fusion_activated", FieldValue::Bool(self.fusion_activated));
+        }
+        if self.has(52) {
+            visit("mortar_time", FieldValue::F32(self.mortar_time));
+        }
+        if self.has(53) {
+            visit("mortar_activated", FieldValue::Bool(self.mortar_activated));
+        }
+        if self.has(54) {
+            visit("electrocuted", FieldValue::Bool(self.electrocuted));
+        }
+        if self.has(55) {
+            visit(
+                "electrocuted_time_left",
+                FieldValue::F32(self.electrocuted_time_left),
+            );
+        }
+        if self.has(56) {
+            visit("in_fear", FieldValue::Bool(self.in_fear));
+        }
+        if self.has(57) {
+            visit("area_number", FieldValue::I32(self.area_number));
+        }
+        if self.has(58) {
+            visit("area_name", FieldValue::Str(&self.area_name));
+        }
+        if self.has(59) {
+            visit("region_name", FieldValue::Str(&self.region_name));
+        }
+        if self.has(60) {
+            visit("boss_area", FieldValue::Bool(self.boss_area));
+        }
+        if self.has(61) {
+            visit("victory_area", FieldValue::Bool(self.victory_area));
+        }
+        if self.has(62) {
+            visit("rescueable", FieldValue::Bool(self.rescueable));
+        }
+        if self.has(63) {
+            visit("decayed", FieldValue::Bool(self.decayed));
+        }
+        if self.has(64) {
+            visit("shatter_time", FieldValue::F32(self.shatter_time));
+        }
+        if self.has(65) {
+            visit(
+                "sugar_rush_activated",
+                FieldValue::Bool(self.sugar_rush_activated),
+            );
+        }
+        if self.has(66) {
+            visit(
+                "sweet_tooth_consumed",
+                FieldValue::Bool(self.sweet_tooth_consumed),
+            );
+        }
+        if self.has(67) {
+            visit("is_obscured", FieldValue::Bool(self.is_obscured));
+        }
+        if self.has(68) {
+            visit("is_poisoned", FieldValue::Bool(self.is_poisoned));
+        }
+        if self.has(69) {
+            visit("poisoned_time", FieldValue::F32(self.poisoned_time));
+        }
+        if self.has(70) {
+            visit(
+                "poisoned_time_left",
+                FieldValue::F32(self.poisoned_time_left),
+            );
+        }
+        if self.has(71) {
+            visit(
+                "crumbled_invulnerability",
+                FieldValue::Bool(self.crumbled_invulnerability),
+            );
+        }
+        if self.has(72) {
+            visit(
+                "crumbled_time_left",
+                FieldValue::F32(self.crumbled_time_left),
+            );
+        }
+        if self.has(73) {
+            visit("shaken", FieldValue::Bool(self.shaken));
+        }
+        if self.has(74) {
+            visit("shaken_immune", FieldValue::Bool(self.shaken_immune));
+        }
+        if self.has(75) {
+            visit("healing_time", FieldValue::F32(self.healing_time));
+        }
+        if self.has(76) {
+            visit(
+                "is_sticky_coat_activated",
+                FieldValue::Bool(self.is_sticky_coat_activated),
+            );
+        }
+        if self.has(77) {
+            visit("can_cling", FieldValue::Bool(self.can_cling));
+        }
+        if self.has(78) {
+            visit("burning", FieldValue::Bool(self.burning));
+        }
+        if self.has(79) {
+            visit(
+                "shadowed_invulnerability",
+                FieldValue::Bool(self.shadowed_invulnerability),
+            );
+        }
+        if self.has(80) {
+            visit("shadowed_time", FieldValue::F32(self.shadowed_time));
+        }
+        if self.has(81) {
+            visit(
+                "shadowed_time_left",
+                FieldValue::F32(self.shadowed_time_left),
+            );
+        }
+        if self.has(82) {
+            visit("is_wormhole", FieldValue::Bool(self.is_wormhole));
+        }
+        if self.has(83) {
+            visit(
+                "wormhole_time_left",
+                FieldValue::F32(self.wormhole_time_left),
+            );
+        }
+        if self.has(84) {
+            visit("is_destroyed", FieldValue::Bool(self.is_destroyed));
+        }
+        if self.has(85) {
+            visit("grass_time", FieldValue::F32(self.grass_time));
+        }
+        if self.has(86) {
+            visit("grass_harmless", FieldValue::Bool(self.grass_harmless));
+        }
+        if self.has(87) {
+            visit(
+                "sticky_coat_disabled",
+                FieldValue::Bool(self.sticky_coat_disabled),
+            );
+        }
+        if self.has(88) {
+            visit("brightness", FieldValue::F32(self.brightness));
+        }
+        if self.has(89) {
+            visit(
+                "electrify_interval",
+                FieldValue::F32(self.electrify_interval),
+            );
+        }
+        if self.has(90) {
+            visit("is_stone", FieldValue::Bool(self.is_stone));
+        }
+        if self.has(91) {
+            visit("gained_immunity", FieldValue::Bool(self.gained_immunity));
+        }
+        if self.has(92) {
+            visit("robo_scanner_id", FieldValue::F32(self.robo_scanner_id));
+        }
+        if self.has(93) {
+            visit("energized", FieldValue::Bool(self.energized));
+        }
+        if self.has(94) {
+            visit("has_wind_debuff", FieldValue::Bool(self.has_wind_debuff));
+        }
+        if self.has(95) {
+            visit("has_water_debuff", FieldValue::Bool(self.has_water_debuff));
+        }
+        if self.has(96) {
+            visit("has_fire_debuff", FieldValue::Bool(self.has_fire_debuff));
+        }
+        if self.has(97) {
+            visit("has_earth_debuff", FieldValue::Bool(self.has_earth_debuff));
+        }
+        if self.has(98) {
+            visit("cybot_defeated", FieldValue::Bool(self.cybot_defeated));
+        }
+        if self.has(99) {
+            visit(
+                "cybot_hard_mode_defeated",
+                FieldValue::Bool(self.cybot_hard_mode_defeated),
+            );
+        }
+        if self.has(100) {
+            visit("aibot_defeated", FieldValue::Bool(self.aibot_defeated));
+        }
+        if self.has(101) {
+            visit("wabot_defeated", FieldValue::Bool(self.wabot_defeated));
+        }
+        if self.has(102) {
+            visit("fibot_defeated", FieldValue::Bool(self.fibot_defeated));
+        }
+        if self.has(103) {
+            visit("eabot_defeated", FieldValue::Bool(self.eabot_defeated));
+        }
+        if self.has(104) {
+            visit("icbot_defeated", FieldValue::Bool(self.icbot_defeated));
+        }
+        if self.has(105) {
+            visit("elbot_defeated", FieldValue::Bool(self.elbot_defeated));
+        }
+        if self.has(106) {
+            visit("mebot_defeated", FieldValue::Bool(self.mebot_defeated));
+        }
+        if self.has(107) {
+            visit("plbot_defeated", FieldValue::Bool(self.plbot_defeated));
+        }
+        if self.has(108) {
+            visit("libot_defeated", FieldValue::Bool(self.libot_defeated));
+        }
+        if self.has(109) {
+            visit("dabot_defeated", FieldValue::Bool(self.dabot_defeated));
+        }
+        if self.has(110) {
+            visit(
+                "haunted_halls_victory",
+                FieldValue::Bool(self.haunted_halls_victory),
+            );
+        }
+        if self.has(111) {
+            visit("reduced", FieldValue::Bool(self.reduced));
+        }
+        if self.has(112) {
+            visit("is_repelling", FieldValue::Bool(self.is_repelling));
+        }
+        if self.has(113) {
+            visit("image_name", FieldValue::Str(&self.image_name));
+        }
+        if self.has(114) {
+            visit("color_change", FieldValue::I32(self.color_change));
+        }
+        if self.has(115) {
+            visit("health", FieldValue::F32(self.health));
+        }
+        if self.has(116) {
+            visit("max_health", FieldValue::F32(self.max_health));
+        }
+        if self.has(117) {
+            visit(
+                "texture",
+                FieldValue::Enum {
+                    value: self.texture,
+                    name: texture_type::name(self.texture),
+                },
+            );
+        }
+        if self.has(118) {
+            visit(
+                "player_interactions",
+                FieldValue::I32(self.player_interactions),
+            );
+        }
+        if self.has(119) {
+            visit("visual_radius", FieldValue::F32(self.visual_radius));
+        }
+        if self.has(120) {
+            visit(
+                "under_libot_effect",
+                FieldValue::Bool(self.under_libot_effect),
+            );
+        }
+        if self.has(121) {
+            visit(
+                "under_dabot_effect",
+                FieldValue::Bool(self.under_dabot_effect),
+            );
+        }
+        if self.has(122) {
+            visit("provoked", FieldValue::Bool(self.provoked));
+        }
+        if self.has(123) {
+            visit("lead_time", FieldValue::F32(self.lead_time));
+        }
+        if self.has(124) {
+            visit("petrified", FieldValue::Bool(self.petrified));
+        }
+        if self.has(125) {
+            visit(
+                "ictos_invulnerability",
+                FieldValue::Bool(self.ictos_invulnerability),
+            );
+        }
+        if self.has(126) {
+            visit(
+                "continuous_revive",
+                FieldValue::Bool(self.continuous_revive),
+            );
+        }
+        if self.has(127) {
+            visit(
+                "continuous_revive_time",
+                FieldValue::F32(self.continuous_revive_time),
+            );
+        }
+        if self.has(128) {
+            visit(
+                "continuous_revive_time_left",
+                FieldValue::F32(self.continuous_revive_time_left),
+            );
+        }
+        if self.has(129) {
+            visit("release_time", FieldValue::F32(self.release_time));
+        }
+        if self.has(130) {
+            visit("stored_pellets", FieldValue::I32(self.stored_pellets));
+        }
+        if self.has(131) {
+            visit(
+                "mutatiorb_buff_speed_boost",
+                FieldValue::Bool(self.mutatiorb_buff_speed_boost),
+            );
+        }
+        if self.has(132) {
+            visit(
+                "mutatiorb_buff_cooldown_reduction",
+                FieldValue::Bool(self.mutatiorb_buff_cooldown_reduction),
+            );
+        }
+        if self.has(133) {
+            visit(
+                "mutatiorb_buff_effects_reduction",
+                FieldValue::Bool(self.mutatiorb_buff_effects_reduction),
+            );
+        }
+        if self.has(134) {
+            visit(
+                "mutatiorb_buff_slower_death_timer",
+                FieldValue::Bool(self.mutatiorb_buff_slower_death_timer),
+            );
+        }
+        if self.has(135) {
+            visit(
+                "mutatiorb_buff_experience_gain",
+                FieldValue::Bool(self.mutatiorb_buff_experience_gain),
+            );
+        }
+        if self.has(136) {
+            visit(
+                "has_radioactive_gloop",
+                FieldValue::Bool(self.has_radioactive_gloop),
+            );
+        }
+        if self.has(137) {
+            visit(
+                "mutatiorb_buff_front_shield",
+                FieldValue::Bool(self.mutatiorb_buff_front_shield),
+            );
+        }
+        if self.has(138) {
+            visit("shield_angle", FieldValue::F32(self.shield_angle));
+        }
+        if self.has(139) {
+            visit("mutatiorb_buffed", FieldValue::Bool(self.mutatiorb_buffed));
+        }
+        if self.has(140) {
+            visit("is_clinging", FieldValue::Bool(self.is_clinging));
+        }
+        if self.has(141) {
+            visit("inactive", FieldValue::Bool(self.inactive));
+        }
+        if self.has(142) {
+            visit("dashes", FieldValue::F32(self.dashes));
+        }
+        if self.has(143) {
+            visit(
+                "sour_candy_consumed",
+                FieldValue::Bool(self.sour_candy_consumed),
+            );
+        }
+        if self.has(144) {
+            visit("ability_removed", FieldValue::Bool(self.ability_removed));
+        }
+        if self.has(145) {
+            visit(
+                "has_undead_infection",
+                FieldValue::Bool(self.has_undead_infection),
+            );
+        }
+        if self.has(146) {
+            visit("harmless_time", FieldValue::F32(self.harmless_time));
+        }
+        if self.has(147) {
+            visit("flaming_time_left", FieldValue::F32(self.flaming_time_left));
+        }
+        if self.has(148) {
+            visit("can_gain_energy", FieldValue::Bool(self.can_gain_energy));
+        }
+        if self.has(149) {
+            visit("growing_time_left", FieldValue::F32(self.growing_time_left));
+        }
+        if self.has(150) {
+            visit(
+                "growing_time_total",
+                FieldValue::F32(self.growing_time_total),
+            );
+        }
+        if self.has(151) {
+            visit(
+                "is_ember_invulnerable",
+                FieldValue::Bool(self.is_ember_invulnerable),
+            );
+        }
+        if self.has(152) {
+            visit("switch_time", FieldValue::F32(self.switch_time));
+        }
+        if self.has(153) {
+            visit(
+                "switched_harmless",
+                FieldValue::Bool(self.switched_harmless),
+            );
+        }
+        if self.has(154) {
+            visit("fading", FieldValue::Bool(self.fading));
+        }
+        if self.has(155) {
+            visit("fade_in_time", FieldValue::F32(self.fade_in_time));
+        }
+        if self.has(156) {
+            visit("parry_activated", FieldValue::Bool(self.parry_activated));
+        }
+        if self.has(157) {
+            visit("parried", FieldValue::Bool(self.parried));
+        }
+        if self.has(158) {
+            visit("slash_break", FieldValue::F32(self.slash_break));
+        }
+        if self.has(159) {
+            visit(
+                "network_control_time",
+                FieldValue::F32(self.network_control_time),
+            );
+        }
+        if self.has(160) {
+            visit("is_burning", FieldValue::Bool(self.is_burning));
+        }
+        if self.has(161) {
+            visit("is_burning_time", FieldValue::F32(self.is_burning_time));
+        }
+        if self.has(162) {
+            visit("is_umbreled", FieldValue::Bool(self.is_umbreled));
+        }
+        if self.has(163) {
+            visit("umbreled_time", FieldValue::F32(self.umbreled_time));
+        }
+        if self.has(164) {
+            visit("hidden", FieldValue::Bool(self.hidden));
+        }
+        if self.has(165) {
+            visit("lotus_brightness", FieldValue::F32(self.lotus_brightness));
+        }
+        if self.has(166) {
+            visit("star_visibility", FieldValue::F32(self.star_visibility));
+        }
+        if self.has(167) {
+            visit("on_wall", FieldValue::Bool(self.on_wall));
+        }
+        if self.has(168) {
+            visit("slashing", FieldValue::Bool(self.slashing));
+        }
+        if self.has(169) {
+            visit("slash_time", FieldValue::F32(self.slash_time));
+        }
+        if self.has(170) {
+            visit("grass_fade_time", FieldValue::F32(self.grass_fade_time));
+        }
+        if self.has(171) {
+            visit("fade_out_time", FieldValue::F32(self.fade_out_time));
+        }
+        if self.has(172) {
+            visit("frozen_time", FieldValue::F32(self.frozen_time));
+        }
+        if self.has(173) {
+            visit("frozen_time_left", FieldValue::F32(self.frozen_time_left));
+        }
+        if self.has(174) {
+            visit("poison_time", FieldValue::F32(self.poison_time));
+        }
+        if self.has(175) {
+            visit("poison_time_left", FieldValue::F32(self.poison_time_left));
+        }
+        if self.has(176) {
+            visit("lava_time", FieldValue::F32(self.lava_time));
+        }
+        if self.has(177) {
+            visit("lava_time_left", FieldValue::F32(self.lava_time_left));
+        }
+        if self.has(178) {
+            visit("sugar_rush_time", FieldValue::F32(self.sugar_rush_time));
+        }
+        if self.has(179) {
+            visit(
+                "sugar_rush_time_left",
+                FieldValue::F32(self.sugar_rush_time_left),
+            );
+        }
+        if self.has(180) {
+            visit("stomped_stun_time", FieldValue::F32(self.stomped_stun_time));
+        }
+        if self.has(181) {
+            visit("vengeance_time", FieldValue::F32(self.vengeance_time));
+        }
+        if self.has(182) {
+            visit(
+                "vengeance_time_left",
+                FieldValue::F32(self.vengeance_time_left),
+            );
+        }
+        if self.has(183) {
+            visit("vengeance_frozen", FieldValue::Bool(self.vengeance_frozen));
+        }
+        if self.has(184) {
+            visit("spark_time", FieldValue::F32(self.spark_time));
+        }
+        if self.has(185) {
+            visit("spark_time_left", FieldValue::F32(self.spark_time_left));
+        }
+        if self.has(186) {
+            visit("lightning_time", FieldValue::F32(self.lightning_time));
+        }
+        if self.has(187) {
+            visit(
+                "lightning_time_left",
+                FieldValue::F32(self.lightning_time_left),
+            );
+        }
+        if self.has(188) {
+            visit("total_speed", FieldValue::F32(self.total_speed));
+        }
+        if self.has(189) {
+            visit(
+                "total_energy_regen",
+                FieldValue::F32(self.total_energy_regen),
+            );
+        }
+        if self.has(190) {
+            visit("in_stream_path", FieldValue::Bool(self.in_stream_path));
+        }
+        if self.has(191) {
+            visit("is_invulnerable", FieldValue::Bool(self.is_invulnerable));
+        }
+        if self.has(192) {
+            visit(
+                "ability_helper_time",
+                FieldValue::F32(self.ability_helper_time),
+            );
+        }
+        if self.has(193) {
+            visit(
+                "ability_helper_type",
+                FieldValue::I32(self.ability_helper_type),
+            );
+        }
+        if self.has(194) {
+            visit("explodiorb_time", FieldValue::F32(self.explodiorb_time));
+        }
+        if self.has(195) {
+            visit("depart_time_left", FieldValue::F32(self.depart_time_left));
+        }
+        if self.has(196) {
+            visit("powered", FieldValue::Bool(self.powered));
+        }
+        if self.has(197) {
+            visit("powered_time", FieldValue::F32(self.powered_time));
+        }
+        if self.has(198) {
+            visit(
+                "powered_time_interval",
+                FieldValue::F32(self.powered_time_interval),
+            );
+        }
+        if self.has(199) {
+            visit(
+                "voidborne_invulnerable",
+                FieldValue::Bool(self.voidborne_invulnerable),
+            );
+        }
+        if self.has(200) {
+            visit(
+                "voidborne_invulnerable_time",
+                FieldValue::F32(self.voidborne_invulnerable_time),
+            );
+        }
+        if self.has(201) {
+            visit(
+                "voidborne_invulnerable_time_left",
+                FieldValue::F32(self.voidborne_invulnerable_time_left),
+            );
+        }
+        if self.has(202) {
+            visit(
+                "void_drain_time_left",
+                FieldValue::F32(self.void_drain_time_left),
+            );
+        }
+        if self.has(203) {
+            visit("orbiting_duration", FieldValue::F32(self.orbiting_duration));
+        }
+        if self.has(204) {
+            visit("void_time", FieldValue::F32(self.void_time));
+        }
+        if self.has(205) {
+            visit(
+                "lava_gaining_energy",
+                FieldValue::Bool(self.lava_gaining_energy),
+            );
+        }
+        if self.has(206) {
+            visit(
+                "undead_infection_revived_time",
+                FieldValue::F32(self.undead_infection_revived_time),
+            );
+        }
+        if self.has(207) {
+            visit(
+                "ignore_revival_abilities",
+                FieldValue::Bool(self.ignore_revival_abilities),
+            );
+        }
+        if self.has(208) {
+            visit("is_freezing", FieldValue::Bool(self.is_freezing));
+        }
+        if self.has(209) {
+            visit(
+                "slash_targeted_time",
+                FieldValue::F32(self.slash_targeted_time),
+            );
+        }
+        if self.has(210) {
+            visit(
+                "slash_targeted_time_left",
+                FieldValue::F32(self.slash_targeted_time_left),
+            );
+        }
+        if self.has(211) {
+            visit(
+                "broken_resistance_multiplier",
+                FieldValue::F32(self.broken_resistance_multiplier),
+            );
+        }
+        if self.has(212) {
+            visit(
+                "particle_style",
+                FieldValue::Enum {
+                    value: self.particle_style,
+                    name: particle_style::name(self.particle_style),
+                },
+            );
+        }
+        if self.has(213) {
+            visit("square", FieldValue::Bool(self.square));
+        }
+        if self.has(214) {
+            visit("no_outlines", FieldValue::Bool(self.no_outlines));
+        }
+        if self.has(215) {
+            visit("crystal", FieldValue::Bool(self.crystal));
+        }
+        if self.has(216) {
+            visit("ghost", FieldValue::Bool(self.ghost));
+        }
+        if self.has(217) {
+            visit("is_ghost_copy", FieldValue::Bool(self.is_ghost_copy));
+        }
+        if self.has(218) {
+            visit(
+                "beam_segment_count",
+                FieldValue::I32(self.beam_segment_count),
+            );
+        }
+        if self.has(219) {
+            visit("beam_thickness", FieldValue::F32(self.beam_thickness));
+        }
+        if self.has(220) {
+            visit(
+                "beam_life_time_left",
+                FieldValue::F32(self.beam_life_time_left),
+            );
+        }
+        if self.has(221) {
+            visit(
+                "beam_life_time_total",
+                FieldValue::F32(self.beam_life_time_total),
+            );
+        }
+        if self.has(222) {
+            visit("beam_seed", FieldValue::I32(self.beam_seed));
+        }
+        if self.has(223) {
+            visit(
+                "beam_harmful_time_left",
+                FieldValue::F32(self.beam_harmful_time_left),
+            );
+        }
+        if self.has(224) {
+            visit(
+                "beam_harmful_delay",
+                FieldValue::F32(self.beam_harmful_delay),
+            );
+        }
+        if self.has(225) {
+            visit(
+                "beam_harmful_fade_time_left",
+                FieldValue::F32(self.beam_harmful_fade_time_left),
+            );
+        }
+        if self.has(226) {
+            visit(
+                "beam_harmful_fade_time_total",
+                FieldValue::F32(self.beam_harmful_fade_time_total),
+            );
+        }
+        if self.has(227) {
+            visit(
+                "crystal_wall_count",
+                FieldValue::I32(self.crystal_wall_count),
+            );
+        }
+        if self.has(228) {
+            visit(
+                "crystal_wall_growth_total",
+                FieldValue::F32(self.crystal_wall_growth_total),
+            );
+        }
+        if self.has(229) {
+            visit(
+                "crystal_wall_growth_left",
+                FieldValue::F32(self.crystal_wall_growth_left),
+            );
+        }
+        if self.has(230) {
+            visit(
+                "crystal_wall_growth_duration",
+                FieldValue::F32(self.crystal_wall_growth_duration),
+            );
+        }
+        if self.has(231) {
+            visit(
+                "crystal_wall_harmful_delay",
+                FieldValue::F32(self.crystal_wall_harmful_delay),
+            );
+        }
+        if self.has(232) {
+            visit(
+                "crystal_wall_harmful_fade_time",
+                FieldValue::F32(self.crystal_wall_harmful_fade_time),
+            );
+        }
+        if self.has(233) {
+            visit("crystal_wall_seed", FieldValue::I32(self.crystal_wall_seed));
+        }
+        if self.has(234) {
+            visit("beam_points", FieldValue::F32Slice(&self.beam_points));
+        }
+        if self.has(235) {
+            visit(
+                "crystal_wall_nodes",
+                FieldValue::F32Slice(&self.crystal_wall_nodes),
+            );
+        }
+        if self.has(236) {
+            visit("beam_homing", FieldValue::Bool(self.beam_homing));
+        }
+        if self.has(237) {
+            visit("homing", FieldValue::Bool(self.homing));
+        }
+        if self.has(238) {
+            visit("velocity_x", FieldValue::F32(self.velocity_x));
+        }
+        if self.has(239) {
+            visit("velocity_y", FieldValue::F32(self.velocity_y));
+        }
+        if self.has(240) {
+            visit(
+                "effects_multiplier",
+                FieldValue::F32(self.effects_multiplier),
+            );
+        }
+        if self.has(241) {
+            visit(
+                "sweet_tooth_stat_boost",
+                FieldValue::F32(self.sweet_tooth_stat_boost),
+            );
+        }
+        if self.has(242) {
+            visit(
+                "sweet_tooth_consumed_time",
+                FieldValue::F32(self.sweet_tooth_consumed_time),
+            );
+        }
+        if self.has(243) {
+            visit(
+                "sour_candy_stat_reduction",
+                FieldValue::F32(self.sour_candy_stat_reduction),
+            );
+        }
+        if self.has(244) {
+            visit(
+                "sour_candy_consumed_time",
+                FieldValue::F32(self.sour_candy_consumed_time),
+            );
+        }
+        if self.has(245) {
+            visit(
+                "stream_path_speed_boost",
+                FieldValue::F32(self.stream_path_speed_boost),
+            );
+        }
+        if self.has(246) {
+            visit(
+                "sticky_coat_total_players",
+                FieldValue::I32(self.sticky_coat_total_players),
+            );
+        }
+        if self.has(247) {
+            visit("is_bandaging", FieldValue::Bool(self.is_bandaging));
+        }
+        if self.has(248) {
+            visit(
+                "bandaging_time_left",
+                FieldValue::F32(self.bandaging_time_left),
+            );
+        }
+        if self.has(249) {
+            visit("night_time", FieldValue::F32(self.night_time));
+        }
+        if self.has(250) {
+            visit("earthquake_time", FieldValue::F32(self.earthquake_time));
+        }
+        if self.has(251) {
+            visit("time_preparing", FieldValue::F32(self.time_preparing));
+        }
+        if self.has(252) {
+            visit("time_dashing", FieldValue::F32(self.time_dashing));
+        }
+        if self.has(253) {
+            visit(
+                "time_since_last_dash",
+                FieldValue::F32(self.time_since_last_dash),
+            );
+        }
+        if self.has(254) {
+            visit("dash_speed", FieldValue::F32(self.dash_speed));
+        }
+        if self.has(255) {
+            visit("lunge_timer", FieldValue::F32(self.lunge_timer));
+        }
+        if self.has(256) {
+            visit("time_during_lunge", FieldValue::F32(self.time_during_lunge));
+        }
+        if self.has(257) {
+            visit(
+                "lunge_cooldown_timer",
+                FieldValue::F32(self.lunge_cooldown_timer),
+            );
+        }
+        if self.has(258) {
+            visit("lunge_speed", FieldValue::F32(self.lunge_speed));
+        }
+        if self.has(259) {
+            visit("sizing_multiplier", FieldValue::F32(self.sizing_multiplier));
+        }
+        if self.has(260) {
+            visit("growing", FieldValue::Bool(self.growing));
+        }
+        if self.has(261) {
+            visit("wall_hit", FieldValue::Bool(self.wall_hit));
+        }
+        if self.has(262) {
+            visit("wall_time_left", FieldValue::F32(self.wall_time_left));
+        }
+        if self.has(263) {
+            visit(
+                "snowman_radius_multiplier",
+                FieldValue::F32(self.snowman_radius_multiplier),
+            );
+        }
+        if self.has(264) {
+            visit("pause_time", FieldValue::F32(self.pause_time));
+        }
+        if self.has(265) {
+            visit("pause_interval", FieldValue::F32(self.pause_interval));
+        }
+        if self.has(266) {
+            visit("teleport_distance", FieldValue::F32(self.teleport_distance));
+        }
+        if self.has(267) {
+            visit("is_orbiting", FieldValue::Bool(self.is_orbiting));
+        }
+        if self.has(268) {
+            visit(
+                "orbiting_time_left",
+                FieldValue::F32(self.orbiting_time_left),
+            );
+        }
+        if self.has(269) {
+            visit(
+                "pumpkin_activation_timer",
+                FieldValue::F32(self.pumpkin_activation_timer),
+            );
+        }
+        if self.has(270) {
+            visit(
+                "pumpkin_activated",
+                FieldValue::Bool(self.pumpkin_activated),
+            );
+        }
+        if self.has(271) {
+            visit("movement_time", FieldValue::F32(self.movement_time));
+        }
+        if self.has(272) {
+            visit("has_pollinated", FieldValue::Bool(self.has_pollinated));
+        }
+        if self.has(273) {
+            visit(
+                "pollinate_control_type",
+                FieldValue::I32(self.pollinate_control_type),
+            );
+        }
+        if self.has(274) {
+            visit("source_entity_id", FieldValue::I32(self.source_entity_id));
+        }
+        if self.has(275) {
+            visit(
+                "player_detection_radius",
+                FieldValue::F32(self.player_detection_radius),
+            );
+        }
+        if self.has(276) {
+            visit("activated", FieldValue::Bool(self.activated));
+        }
+        if self.has(277) {
+            visit("home_range", FieldValue::F32(self.home_range));
+        }
+        if self.has(278) {
+            visit("increment", FieldValue::F32(self.increment));
+        }
+        if self.has(279) {
+            visit("reverse", FieldValue::Bool(self.reverse));
+        }
+        if self.has(280) {
+            visit("grow_time_left", FieldValue::F32(self.grow_time_left));
+        }
+        if self.has(281) {
+            visit("stall_time_left", FieldValue::F32(self.stall_time_left));
+        }
+        if self.has(282) {
+            visit("time_lurching", FieldValue::F32(self.time_lurching));
+        }
+        if self.has(283) {
+            visit(
+                "sizing_upper_bound",
+                FieldValue::F32(self.sizing_upper_bound),
+            );
+        }
+        if self.has(284) {
+            visit(
+                "purgatory_target_area",
+                FieldValue::I32(self.purgatory_target_area),
+            );
+        }
+        if self.has(285) {
+            visit("voidborne_count", FieldValue::I32(self.voidborne_count));
+        }
+        if self.has(286) {
+            visit("voidborne_active", FieldValue::Bool(self.voidborne_active));
+        }
+        if self.has(287) {
+            visit("void_locked", FieldValue::Bool(self.void_locked));
+        }
+        if self.has(288) {
+            visit(
+                "research_lab_discovered",
+                FieldValue::Bool(self.research_lab_discovered),
+            );
+        }
+        if self.has(289) {
+            visit("cent_input_ready", FieldValue::Bool(self.cent_input_ready));
+        }
+        if self.has(290) {
+            visit(
+                "cent_accelerating",
+                FieldValue::Bool(self.cent_accelerating),
+            );
+        }
+        if self.has(291) {
+            visit("cent_distance", FieldValue::F32(self.cent_distance));
+        }
+        if self.has(292) {
+            visit("cent_saved_angle", FieldValue::F32(self.cent_saved_angle));
+        }
+        if self.has(293) {
+            visit("fusion_time", FieldValue::F32(self.fusion_time));
+        }
+        if self.has(294) {
+            visit("turn_dir", FieldValue::I32(self.turn_dir));
+        }
+        if self.has(295) {
+            visit("base_speed", FieldValue::F32(self.base_speed));
+        }
+        if self.has(296) {
+            visit("maximum_speed", FieldValue::F32(self.maximum_speed));
+        }
+        if self.has(297) {
+            visit("minimum_speed", FieldValue::F32(self.minimum_speed));
+        }
+        if self.has(298) {
+            visit("angle_increment", FieldValue::F32(self.angle_increment));
+        }
+        if self.has(299) {
+            visit("angle_add", FieldValue::Bool(self.angle_add));
+        }
+        if self.has(300) {
+            visit("switch_add", FieldValue::Bool(self.switch_add));
+        }
+        if self.has(301) {
+            visit("turn_coin", FieldValue::F32(self.turn_coin));
+        }
+        if self.has(302) {
+            visit("wave_time", FieldValue::F32(self.wave_time));
+        }
+        if self.has(303) {
+            visit("angle", FieldValue::F32(self.angle));
+        }
+        if self.has(304) {
+            visit("zig_time", FieldValue::F32(self.zig_time));
+        }
+        if self.has(305) {
+            visit("osc_time", FieldValue::F32(self.osc_time));
+        }
+        if self.has(306) {
+            visit("zone_time", FieldValue::F32(self.zone_time));
+        }
+        if self.has(307) {
+            visit("tree_shaking", FieldValue::Bool(self.tree_shaking));
+        }
+        if self.has(308) {
+            visit(
+                "tree_time_since_shake",
+                FieldValue::F32(self.tree_time_since_shake),
+            );
+        }
+        if self.has(309) {
+            visit("tree_shake_time", FieldValue::F32(self.tree_shake_time));
+        }
+        if self.has(310) {
+            visit("tree_energy", FieldValue::F32(self.tree_energy));
+        }
+        if self.has(311) {
+            visit("projectile_angle", FieldValue::F32(self.projectile_angle));
+        }
+        if self.has(312) {
+            visit("turn_direction", FieldValue::I32(self.turn_direction));
+        }
+        if self.has(313) {
+            visit("speed_multiplier", FieldValue::F32(self.speed_multiplier));
+        }
+        if self.has(314) {
+            visit("radius_multiplier", FieldValue::F32(self.radius_multiplier));
+        }
+        if self.has(315) {
+            visit(
+                "earthquake_strength_speed",
+                FieldValue::F32(self.earthquake_strength_speed),
+            );
+        }
+        if self.has(316) {
+            visit("is_enlarging", FieldValue::Bool(self.is_enlarging));
         }
     }
     /// Plain debug rows for server-provided properties, including explicit defaults.
@@ -8952,6 +11099,57 @@ impl Zone {
     pub fn set(&mut self, field: usize) {
         if matches!(field, 1..=12) {
             self.presence[field / 64] |= 1u64 << (field % 64);
+        }
+    }
+    /// Visit every explicitly present field, preserving zero/false/empty values.
+    pub fn visit_present(&self, mut visit: impl FnMut(&'static str, FieldValue<'_>)) {
+        if self.has(1) {
+            visit("x", FieldValue::I32(self.x));
+        }
+        if self.has(2) {
+            visit("y", FieldValue::I32(self.y));
+        }
+        if self.has(3) {
+            visit("width", FieldValue::I32(self.width));
+        }
+        if self.has(4) {
+            visit("height", FieldValue::I32(self.height));
+        }
+        if self.has(5) {
+            visit(
+                "type",
+                FieldValue::Enum {
+                    value: self.r#type,
+                    name: zone_type::name(self.r#type),
+                },
+            );
+        }
+        if self.has(6) {
+            visit("background_color", FieldValue::U32(self.background_color));
+        }
+        if self.has(7) {
+            visit(
+                "texture",
+                FieldValue::Enum {
+                    value: self.texture,
+                    name: texture_type::name(self.texture),
+                },
+            );
+        }
+        if self.has(8) {
+            visit("friction", FieldValue::F32(self.friction));
+        }
+        if self.has(9) {
+            visit("minimum_speed", FieldValue::F32(self.minimum_speed));
+        }
+        if self.has(10) {
+            visit("maximum_speed", FieldValue::F32(self.maximum_speed));
+        }
+        if self.has(11) {
+            visit("translate_x", FieldValue::I32(self.translate_x));
+        }
+        if self.has(12) {
+            visit("translate_y", FieldValue::I32(self.translate_y));
         }
     }
     /// Replace present scalar/list fields and recursively merge present messages.

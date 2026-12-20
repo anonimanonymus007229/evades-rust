@@ -163,6 +163,17 @@ impl GameSession {
         was_closing
     }
     pub fn apply_packet(&mut self, bytes: &[u8], now: f64) -> Result<PacketOutcome, &'static str> {
+        self.apply_packet_observed(bytes, now, |_, _| (), |(), _, _| {})
+    }
+    /// Same as `apply_packet`, but invokes hooks immediately before and after
+    /// `World::apply` without double-decoding frames or leaking prediction state.
+    pub fn apply_packet_observed<T>(
+        &mut self,
+        bytes: &[u8],
+        now: f64,
+        before_apply: impl FnOnce(&World, &proto::Frame) -> T,
+        after_apply: impl FnOnce(T, &World, &proto::Frame),
+    ) -> Result<PacketOutcome, &'static str> {
         if !self.handshake {
             let cp = proto::decode_connection_payload(bytes)
                 .map_err(|_| "Invalid game handshake. Play again to reconnect, or log out.")?;
@@ -186,7 +197,9 @@ impl GameSession {
             truncate_utf8(&mut m.sender, 128);
             truncate_utf8(&mut m.text, 4096);
         }
+        let state = before_apply(&self.world, &f);
         self.world.apply(&mut f);
+        after_apply(state, &self.world, &f);
         self.prediction.observe(&f, &mut self.world, now);
         Ok(PacketOutcome::Frame)
     }

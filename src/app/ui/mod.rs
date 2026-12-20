@@ -164,10 +164,45 @@ impl App {
             self.binding_capture = None;
         }
         if self.console_open {
+            let mut open = self.console_open;
             egui::Window::new("Log Console — F1")
-                .open(&mut self.console_open)
+                .open(&mut open)
                 .default_size([760., 350.])
                 .show(&ctx, |ui| {
+                    ui.horizontal(|ui| {
+                        let mut enabled = self.capture.enabled;
+                        if ui.checkbox(&mut enabled, "Capture").changed() {
+                            self.set_capture_enabled(enabled, now);
+                        }
+                        if self.capture.enabled {
+                            let s = self.capture.stats();
+                            let dropped = if s.dropped > 0 {
+                                format!(" · {} dropped", s.dropped)
+                            } else {
+                                String::new()
+                            };
+                            ui.label(
+                                RichText::new(format!(
+                                    "REC · {} frames · {} inputs · {:.1} KB{dropped}",
+                                    s.frames,
+                                    s.inputs,
+                                    s.bytes as f64 / 1024.0
+                                ))
+                                .color(Color32::from_rgb(255, 96, 96)),
+                            );
+                            if ui.button("Discard").clicked() {
+                                self.capture.discard();
+                                self.log("Capture discarded.");
+                            }
+                        } else if let Some(path) = &self.capture.last_saved {
+                            ui.small(format!("Last saved: {}", path.display()));
+                        }
+                    });
+                    ui.small(format!(
+                        "Capture saves JSONL to {} when disabled (inputs, local player, entities, abilities, effects, area/zones; excludes chat, names, credentials).",
+                        self.paths.directory.join("captures").display()
+                    ));
+                    ui.separator();
                     egui::ScrollArea::vertical()
                         .stick_to_bottom(true)
                         .show(ui, |ui| {
@@ -176,6 +211,7 @@ impl App {
                             }
                         });
                 });
+            self.console_open = open;
         }
         if self.phase == Phase::Playing && self.session.world.own().is_none() {
             ui.painter().text(

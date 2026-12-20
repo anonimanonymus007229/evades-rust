@@ -7,9 +7,26 @@ impl App {
         sequenced: bool,
         now: f64,
     ) -> bool {
+        let capture_input = if sequenced && self.capture.enabled {
+            Some((
+                self.session.prediction.sent_input().clone(),
+                payload.clone(),
+            ))
+        } else {
+            None
+        };
         match self.session.transmit(payload, sequenced, now) {
             Ok(()) => {
                 if sequenced {
+                    if let Some((prev, sent)) = capture_input {
+                        self.capture.record_input(
+                            &self.session.world,
+                            &sent,
+                            &prev,
+                            self.session.sequence(),
+                            now,
+                        );
+                    }
                     self.input.commands.sent();
                 }
                 true

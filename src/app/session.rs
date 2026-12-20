@@ -14,6 +14,8 @@ impl App {
         }
     }
     pub(in crate::app) fn clear_run(&mut self) {
+        let now = self.now();
+        self.capture.session_reset("clear_run", now);
         self.session.reset();
         self.input.release_all();
         self.ever_spawned = false;
@@ -121,7 +123,21 @@ impl App {
                 NetEvent::Disconnected(reason) => self.connection_lost(reason, now),
                 NetEvent::Packet(bytes) => {
                     let was_ready = self.session.handshake;
-                    match self.session.apply_packet(&bytes, now) {
+                    let packet_outcome = if was_ready && self.capture.enabled {
+                        let capture = &mut self.capture;
+                        let ping_before = self.session.ping_ms;
+                        self.session.apply_packet_observed(
+                            &bytes,
+                            now,
+                            capture::Capture::begin_frame,
+                            |pending, world, frame| {
+                                capture.finish_frame(pending, world, frame, ping_before, now);
+                            },
+                        )
+                    } else {
+                        self.session.apply_packet(&bytes, now)
+                    };
+                    match packet_outcome {
                         Ok(crate::game::session::PacketOutcome::Ready { username, settings }) => {
                             self.account_name = username;
                             if !self.local_settings {
@@ -184,6 +200,7 @@ impl App {
         }
     }
     pub(in crate::app) fn connection_lost(&mut self, reason: String, now: f64) {
+        self.capture.session_reset("connection_lost", now);
         let was_closing = self.session.disconnected();
         self.active_session_cache_dir = None;
         self.logout_pending = false;

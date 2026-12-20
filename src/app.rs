@@ -23,6 +23,7 @@ use std::{
 };
 
 mod accounts;
+mod capture;
 mod gameplay;
 mod session;
 mod state;
@@ -58,6 +59,7 @@ pub struct App {
     last_ui_frame: Option<u64>,
     status: String,
     logs: VecDeque<String>,
+    capture: capture::Capture,
     ever_spawned: bool,
     absent_since: Option<f64>,
     summary: Summary,
@@ -159,6 +161,7 @@ impl App {
             last_ui_frame: None,
             status: "Not connected".into(),
             logs: VecDeque::with_capacity(256),
+            capture: capture::Capture::default(),
             ever_spawned: false,
             absent_since: None,
             summary: Summary::default(),
@@ -234,6 +237,39 @@ impl App {
         }
         self.logs.push_back(text);
     }
+
+    pub(in crate::app) fn set_capture_enabled(&mut self, enabled: bool, now: f64) {
+        if enabled == self.capture.enabled {
+            return;
+        }
+        if enabled {
+            self.capture
+                .start(&self.session.world, self.session.ping_ms, now);
+            self.log(format!(
+                "Capture started. Will save JSONL to {} when disabled.",
+                self.paths.directory.join("captures").display()
+            ));
+        } else {
+            let dir = self.paths.directory.join("captures");
+            match self.capture.stop_and_save(&dir, now, "user_disabled") {
+                Ok(Some(saved)) => {
+                    self.log(format!(
+                        "Capture saved: {} ({} frames, {} inputs, {} spawns, {} deltas, {} removes, {:.1} KB, {} dropped)",
+                        saved.path.display(),
+                        saved.stats.frames,
+                        saved.stats.inputs,
+                        saved.stats.spawns,
+                        saved.stats.deltas,
+                        saved.stats.removes,
+                        saved.stats.bytes as f64 / 1024.0,
+                        saved.stats.dropped,
+                    ));
+                }
+                Ok(None) => self.log("Capture stopped (nothing recorded)."),
+                Err(e) => self.log(format!("Capture save failed: {e}")),
+            }
+        }
+    }
 }
 
 impl eframe::App for App {
@@ -261,6 +297,10 @@ impl eframe::App for App {
         self.draw_ui(ui);
     }
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        if self.capture.enabled && self.capture.has_data() {
+            let dir = self.paths.directory.join("captures");
+            let _ = self.capture.stop_and_save(&dir, self.now(), "app_exit");
+        }
         self.save_config();
         self.session.pending_auth = None;
         self.session.transport = None;
