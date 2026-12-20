@@ -2683,7 +2683,7 @@ impl Simulation {
                 }
             }
             if shot.state.entity_type == entity_type::LEAF_PROJECTILE {
-                let a = shot.velocity[1].atan2(shot.velocity[0]) + 0.02;
+                let a = shot.velocity[1].atan2(shot.velocity[0]) + crate::enemy_behavior::LEAF_TURN;
                 let speed = shot.velocity[0].hypot(shot.velocity[1]);
                 shot.velocity = [a.cos() * speed, a.sin() * speed];
             }

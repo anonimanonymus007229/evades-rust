@@ -728,6 +728,21 @@ impl Behavior {
         if self.kind == e::STAR_ENEMY {
             return;
         }
+        if self.kind == e::TREE_ENEMY {
+            let (sin, cos) = self.angle.sin_cos();
+            let new_cos = if old_velocity[0] * motion.vx < 0. {
+                -cos
+            } else {
+                cos
+            };
+            let new_sin = if old_velocity[1] * motion.vy < 0. {
+                -sin
+            } else {
+                sin
+            };
+            self.angle = new_sin.atan2(new_cos);
+            return;
+        }
         self.angle = motion.vy.atan2(motion.vx);
         match self.kind {
             e::HOMING_ENEMY | e::HOMING_SWITCH_ENEMY => self.homing_home = self.angle,
@@ -950,18 +965,19 @@ impl Behavior {
             e::SNIPER_ENEMY => (e::SNIPER_PROJECTILE, 5., motion.radius / 2., 420),
 
             e::TREE_ENEMY => {
-                if self.age % 264 != 0 {
+                if self.burst_left == 0 {
                     return Vec::new();
                 }
-                let n = 2 + self.age / 264 % 7;
+                self.burst_left = 0;
+                let n = 2 + (self.age / 265) % 7;
                 return (0..n)
                     .map(|i| Shot {
                         kind: e::LEAF_PROJECTILE,
                         position: [motion.x, motion.y],
                         angle: i as f32 * std::f32::consts::TAU / n as f32,
-                        speed: 3.,
-                        radius: 12.,
-                        life: 120,
+                        speed: LEAF_SPEED,
+                        radius: LEAF_RADIUS,
+                        life: LEAF_LIFETIME_TICKS,
                     })
                     .collect();
             }
@@ -1284,13 +1300,25 @@ impl Behavior {
                 });
             }
             e::TREE_ENEMY => {
-                let ms = self.age as f32 * 1000. / 60.;
-                let factor = if self.age % 264 >= 240 {
-                    (ms / 20.).sin()
-                } else {
-                    (ms / 200.).sin().max(0.)
-                };
+                let dt_ms = 1000. / 60.;
+                self.mutating_ms += dt_ms;
+                let shaking = self.special_phase != 0;
+                let factor = tree_speed_factor(self.mutating_ms, shaking);
                 self.velocity(motion, self.base_speed * factor);
+                if shaking {
+                    self.special_timer += dt_ms;
+                    if self.special_timer >= TREE_SHAKE_DURATION_MS - 1e-3 {
+                        self.special_phase = 0;
+                        self.special_timer = 0.;
+                        self.burst_left = 1;
+                    }
+                } else {
+                    self.special_timer += dt_ms;
+                    if self.special_timer > TREE_WAIT_MS + 0.5 {
+                        self.special_phase = 1;
+                        self.special_timer = 0.;
+                    }
+                }
             }
             e::CRUMBLING_ENEMY => {
                 self.pause = self.pause.saturating_sub(1);
@@ -1511,6 +1539,92 @@ impl Behavior {
             _ => {}
         }
         self.age = self.age.wrapping_add(1);
+    }
+}
+
+/// Tree enemy and leaf projectile constants measured from a manual 60 Hz
+/// Haunted Halls Area 1 capture (4044 ticks across 2 trees, 93 full leaf tracks).
+pub const TREE_MOVEMENT_DIVISOR_MS: f32 = 200.0;
+pub const TREE_SHAKE_DIVISOR_MS: f32 = 20.0;
+pub const TREE_WAIT_MS: f32 = 4000.0;
+pub const TREE_SHAKE_DURATION_MS: f32 = 400.0;
+pub const LEAF_SPEED: f32 = 3.0;
+pub const LEAF_RADIUS: f32 = 12.0;
+pub const LEAF_TURN: f32 = 0.025;
+pub const LEAF_LIFETIME_TICKS: u32 = 101;
+
+/// Speed multiplier for a `TREE_ENEMY` tick evaluated before its phase flip.
+pub fn tree_speed_factor(movement_time_ms: f32, shaking: bool) -> f32 {
+    if shaking {
+        (movement_time_ms / TREE_SHAKE_DIVISOR_MS).sin()
+    } else {
+        (movement_time_ms / TREE_MOVEMENT_DIVISOR_MS).sin().max(0.0)
+    }
+}
+
+/// Pure single-tick state machine for `TREE_ENEMY` matching the measured
+/// authoritative order: advance `movement_time`, evaluate velocity with the
+/// prior `shaking` flag, advance the active timer and flip past its threshold,
+/// then move and reflect against `bounds`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TreeState {
+    pub x: f32,
+    pub y: f32,
+    pub radius: f32,
+    pub angle: f32,
+    pub base_speed: f32,
+    pub movement_time_ms: f32,
+    pub shaking: bool,
+    pub shake_time_ms: f32,
+    pub time_since_shake_ms: f32,
+    pub vx: f32,
+    pub vy: f32,
+}
+
+impl TreeState {
+    /// Step one tick at `tick_rate` Hz. Returns `true` when shaking ends and
+    /// the server releases a burst of leaves (count 2..=8 and start angle are
+    /// not determined by this state machine).
+    pub fn step(&mut self, tick_rate: f32, bounds: crate::enemy_motion::Bounds) -> bool {
+        let dt_ms = 1000.0 / tick_rate;
+        self.movement_time_ms += dt_ms;
+        let factor = tree_speed_factor(self.movement_time_ms, self.shaking);
+        let (sin, cos) = self.angle.sin_cos();
+        self.vx = cos * self.base_speed * factor;
+        self.vy = sin * self.base_speed * factor;
+        let mut released_leaves = false;
+        if self.shaking {
+            self.shake_time_ms += dt_ms;
+            if self.shake_time_ms >= TREE_SHAKE_DURATION_MS - 1e-3 {
+                self.shaking = false;
+                self.shake_time_ms = 0.0;
+                self.time_since_shake_ms = 0.0;
+                released_leaves = true;
+            }
+        } else {
+            self.time_since_shake_ms += dt_ms;
+            if self.time_since_shake_ms > TREE_WAIT_MS + 0.5 {
+                self.shaking = true;
+                self.time_since_shake_ms = 0.0;
+                self.shake_time_ms = 0.0;
+            }
+        }
+        let old_vx = self.vx;
+        let old_vy = self.vy;
+        let mut sim = SimEntity::new(self.x, self.y, self.vx, self.vy, self.radius, e::TREE_ENEMY);
+        sim.tick_normal(bounds);
+        self.x = sim.x;
+        self.y = sim.y;
+        self.vx = sim.vx;
+        self.vy = sim.vy;
+        let flip_x = old_vx * sim.vx < 0.0;
+        let flip_y = old_vy * sim.vy < 0.0;
+        if flip_x || flip_y {
+            let new_cos = if flip_x { -cos } else { cos };
+            let new_sin = if flip_y { -sin } else { sin };
+            self.angle = new_sin.atan2(new_cos);
+        }
+        released_leaves
     }
 }
 
@@ -1790,5 +1904,66 @@ mod authored_cycle_tests {
             behavior.prepare(&mut motion, &[]);
         }
         assert!((behavior.alpha().unwrap() - 0.5).abs() < 0.0001);
+    }
+
+    #[test]
+    fn tree_behavior_matches_tree_state_and_emits_leaves_after_24_shake_ticks() {
+        let bounds = crate::enemy_motion::Bounds {
+            left: 2272.,
+            top: 1440.,
+            right: 4832.,
+            bottom: 1920.,
+        };
+        let angle = 119_f32.to_radians();
+        let (sin, cos) = angle.sin_cos();
+        let mut motion = SimEntity::new(
+            4561.473_6,
+            1616.270_3,
+            cos * 2.,
+            sin * 2.,
+            45.,
+            e::TREE_ENEMY,
+        );
+        let mut behavior = Behavior::new(e::TREE_ENEMY, motion).unwrap();
+        behavior.angle = angle;
+        behavior.mutating_ms = 6050.;
+        behavior.special_phase = 1;
+        behavior.special_timer = 0.;
+        let mut state = TreeState {
+            x: motion.x,
+            y: motion.y,
+            radius: motion.radius,
+            angle,
+            base_speed: 2.,
+            movement_time_ms: 6050.,
+            shaking: true,
+            shake_time_ms: 0.,
+            time_since_shake_ms: 0.,
+            vx: 0.,
+            vy: 0.,
+        };
+        for tick in 1..=265 {
+            behavior.prepare(&mut motion, &[]);
+            let old = [motion.vx, motion.vy];
+            motion.tick_normal(bounds);
+            behavior.reflected(&motion, old, &[]);
+            let shots = behavior.shots(&motion, &[]);
+            let released = state.step(60., bounds);
+            assert!((motion.x - state.x).abs() < 1e-4, "tick {tick} x");
+            assert!((motion.y - state.y).abs() < 1e-4, "tick {tick} y");
+            assert!((motion.vx - state.vx).abs() < 1e-5, "tick {tick} vx");
+            assert!((motion.vy - state.vy).abs() < 1e-5, "tick {tick} vy");
+            assert_eq!(!shots.is_empty(), released, "tick {tick} release");
+            if released {
+                assert_eq!(tick, 24);
+                assert_eq!(shots[0].kind, e::LEAF_PROJECTILE);
+                assert_eq!(shots[0].speed, LEAF_SPEED);
+                assert_eq!(shots[0].radius, LEAF_RADIUS);
+                assert_eq!(shots[0].life, LEAF_LIFETIME_TICKS);
+            }
+        }
+        assert!(state.shaking, "241 non-shake ticks follow shake end");
+        // Verify heading is never flipped by negative shake velocity.
+        assert!((behavior.angle - angle).abs() < 1e-5);
     }
 }
