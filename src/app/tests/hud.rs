@@ -604,3 +604,255 @@ fn hud_shift_click_keeps_same_upgrade_mapping_and_menu_blocks_upgrade() {
     assert!(no_points.keys.is_empty()); // A non-upgradable ability is never a cast button.
     flush_textures(&ctx);
 }
+
+#[test]
+fn stats_upgrades_use_first_letters_bound_keys_and_config_steps() {
+    let mut world = World::default();
+    let mut cfg = Config::default();
+    assert!(collect_upgrades(&world, &cfg).is_none());
+
+    let mut e = proto::Entity::default();
+    e.id = 7;
+    e.entity_type = proto::entity_type::PLAYER;
+    e.speed = 225.;
+    e.max_energy = 55;
+    e.energy_regen = 1.6; // 3 * 0.2 above default 1.0 (tests float rounding).
+    e.upgrade_points = 4;
+    for f in [
+        proto::Entity::FIELD_ID,
+        proto::Entity::FIELD_ENTITY_TYPE,
+        proto::Entity::FIELD_SPEED,
+        proto::Entity::FIELD_MAX_ENERGY,
+        proto::Entity::FIELD_ENERGY_REGEN,
+        proto::Entity::FIELD_UPGRADE_POINTS,
+        proto::Entity::FIELD_ABILITY_ONE,
+        proto::Entity::FIELD_ABILITY_TWO,
+    ] {
+        e.set(f);
+    }
+    let make_ability = |level, max_level| {
+        let mut a = proto::Ability::default();
+        a.level = level;
+        a.max_level = max_level;
+        a.set(proto::Ability::FIELD_LEVEL);
+        a.set(proto::Ability::FIELD_MAX_LEVEL);
+        Box::new(a)
+    };
+    e.ability_one = Some(make_ability(3, 5));
+    e.ability_two = Some(make_ability(5, 5));
+    e.ability_three = Some(Box::default()); // No nested fields set: excluded.
+
+    let mut frame = proto::Frame {
+        has_self_id: true,
+        self_id: 7,
+        entities: vec![e],
+        ..Default::default()
+    };
+    world.apply(&mut frame);
+
+    let upgrades = collect_upgrades(&world, &cfg).unwrap();
+    assert_eq!(upgrades.points, 4);
+    assert_eq!(
+        upgrades.items,
+        vec![
+            UpgradeItem {
+                label: "S".into(),
+                title: "Speed".into(),
+                level: 5,
+                max_level: 24,
+                is_ability: false,
+            },
+            UpgradeItem {
+                label: "E".into(),
+                title: "Max Energy".into(),
+                level: 5,
+                max_level: 54,
+                is_ability: false,
+            },
+            UpgradeItem {
+                label: "R".into(),
+                title: "Energy Regen".into(),
+                level: 3,
+                max_level: 30,
+                is_ability: false,
+            },
+            UpgradeItem {
+                label: "1".into(),
+                title: "Ability 1".into(),
+                level: 3,
+                max_level: 5,
+                is_ability: true,
+            },
+            UpgradeItem {
+                label: "2".into(),
+                title: "Ability 2".into(),
+                level: 5,
+                max_level: 5,
+                is_ability: true,
+            },
+        ]
+    );
+
+    // Custom keybindings + third ability + maxed stats.
+    cfg.loadout = 1;
+    cfg.bindings[1].get_mut("Ability One").unwrap().keys = [None, None];
+    cfg.bindings[1].get_mut("Ability Two").unwrap().keys = [Some("Q".into()), None];
+    cfg.bindings[1].get_mut("Ability Three").unwrap().keys = [Some("F".into()), None];
+    let own = &mut world.entities[0].state;
+    own.speed = 510.;
+    own.max_energy = 300;
+    own.energy_regen = 7.;
+    own.ability_three = Some(make_ability(2, 5));
+    own.set(proto::Entity::FIELD_ABILITY_THREE);
+    let maxed = collect_upgrades(&world, &cfg).unwrap();
+    assert_eq!(
+        maxed
+            .items
+            .iter()
+            .map(|i| (i.label.as_str(), i.level, i.max_level))
+            .collect::<Vec<_>>(),
+        vec![
+            ("S", 24, 24),
+            ("E", 54, 54),
+            ("R", 30, 30),
+            ("A1", 3, 5),
+            ("Q", 5, 5),
+            ("F", 2, 5),
+        ]
+    );
+}
+
+#[test]
+fn stats_window_renders_compactly_with_checkboxes_and_upgrades() {
+    let (mut app, ctx, _dir) = synthetic_app();
+    let mut frame = eframe::Frame::_new_kittest();
+    ctx.options_mut(|options| options.warn_on_id_clash = true);
+    hud_test_populate(&mut app);
+    app.stats.open = true;
+
+    for (phase, show_stats, show_upgrades) in [
+        (Phase::Playing, false, false),
+        (Phase::Playing, true, false),
+        (Phase::Playing, false, true),
+        (Phase::Results, true, true),
+    ] {
+        app.phase = phase;
+        app.stats.show_stats = show_stats;
+        app.stats.show_upgrades = show_upgrades;
+        let mut output = ctx.run_ui(menu_input(1280., 720.), |ui| {
+            eframe::App::ui(&mut app, ui, &mut frame)
+        });
+        output.textures_delta.clear();
+        assert!(
+            !output.shapes.iter().any(|s| id_clash_in_shape(&s.shape)),
+            "Stats widget ID clash at show_stats={show_stats}, show_upgrades={show_upgrades}"
+        );
+        if phase == Phase::Playing && show_upgrades {
+            let dot_y = output.shapes.iter().find_map(|s| match &s.shape {
+                egui::Shape::Circle(c) if (c.radius - 4.).abs() < 0.01 => Some(c.center.y),
+                _ => None,
+            });
+            let tile_y = output.shapes.iter().find_map(|s| match &s.shape {
+                egui::Shape::Rect(r) if (r.rect.height() - 34.).abs() < 0.01 => {
+                    Some(r.rect.center().y)
+                }
+                _ => None,
+            });
+            let (Some(dot_y), Some(tile_y)) = (dot_y, tile_y) else {
+                panic!("expected hero dot and upgrade tile shapes");
+            };
+            assert!(
+                (dot_y - tile_y).abs() < 0.01,
+                "hero dot y={dot_y} must match tile center y={tile_y}"
+            );
+        }
+    }
+    assert!(app.session.transport.is_none());
+    flush_textures(&ctx);
+}
+
+#[test]
+fn stats_tracker_counts_downs_and_reads_rescues_and_survival() {
+    let mut world = World::default();
+    let mut tracker = SessionStatsTracker::default();
+    assert!(tracker.snapshot(&world).is_none());
+
+    let mut e = proto::Entity::default();
+    e.id = 7;
+    e.entity_type = proto::entity_type::PLAYER;
+    e.death_timer = -1.;
+    e.rescued_count = 3;
+    e.survival_time = 252;
+    for f in [
+        proto::Entity::FIELD_ID,
+        proto::Entity::FIELD_ENTITY_TYPE,
+        proto::Entity::FIELD_DEATH_TIMER,
+        proto::Entity::FIELD_RESCUED_COUNT,
+        proto::Entity::FIELD_SURVIVAL_TIME,
+    ] {
+        e.set(f);
+    }
+    let mut frame = proto::Frame {
+        has_self_id: true,
+        self_id: 7,
+        entities: vec![e],
+        ..Default::default()
+    };
+    world.apply(&mut frame);
+    tracker.observe(&world);
+    assert_eq!(
+        tracker.snapshot(&world),
+        Some(SessionStats {
+            rescues: 3,
+            survival: 252,
+            downs: 0,
+        })
+    );
+
+    // Entering downed state counts once, staying downed does not double-count.
+    world.entities[0].state.death_timer = 9.5;
+    tracker.observe(&world);
+    world.entities[0].state.death_timer = 4.2;
+    tracker.observe(&world);
+    assert_eq!(tracker.snapshot(&world).unwrap().downs, 1);
+
+    // Revive and get downed again -> 2.
+    world.entities[0].state.death_timer = -1.;
+    tracker.observe(&world);
+    world.entities[0].state.death_timer = 10.;
+    tracker.observe(&world);
+    assert_eq!(tracker.snapshot(&world).unwrap().downs, 2);
+
+    // New entity ID starts a fresh counter.
+    let mut e2 = proto::Entity::default();
+    e2.id = 8;
+    e2.entity_type = proto::entity_type::PLAYER;
+    e2.death_timer = -1.;
+    for f in [
+        proto::Entity::FIELD_ID,
+        proto::Entity::FIELD_ENTITY_TYPE,
+        proto::Entity::FIELD_DEATH_TIMER,
+    ] {
+        e2.set(f);
+    }
+    let mut frame2 = proto::Frame {
+        has_self_id: true,
+        self_id: 8,
+        entities: vec![e2],
+        ..Default::default()
+    };
+    world.apply(&mut frame2);
+    tracker.observe(&world);
+    assert_eq!(tracker.snapshot(&world).unwrap().downs, 0);
+
+    // Reconnecting/spawning already downed counts as 1 down.
+    tracker.reset();
+    let idx = world.entities.iter().position(|x| x.state.id == 8).unwrap();
+    world.entities[idx].state.death_timer = 6.;
+    tracker.observe(&world);
+    assert_eq!(tracker.snapshot(&world).unwrap().downs, 1);
+
+    assert_eq!(stats_compact_duration(42), "0:42");
+    assert_eq!(stats_compact_duration(252), "4:12");
+    assert_eq!(stats_compact_duration(3725), "1:02:05");
+}

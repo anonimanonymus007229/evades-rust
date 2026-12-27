@@ -85,6 +85,7 @@ pub struct App {
     selected_server_label: String,
     settings_open: bool,
     console_open: bool,
+    stats: ui::StatsPanel,
     search: String,
     tab: String,
     settings_dirty: bool,
@@ -187,6 +188,7 @@ impl App {
             selected_server_label: String::new(),
             settings_open: false,
             console_open: false,
+            stats: ui::StatsPanel::default(),
             search: String::new(),
             tab: "Gameplay".into(),
             settings_dirty: false,
@@ -282,6 +284,11 @@ impl eframe::App for App {
         }
         self.session.tick(self.frame_dt);
         self.update_summary(now);
+        if self.phase == Phase::Playing {
+            self.stats.tracker.observe(&self.session.world);
+        } else if matches!(self.phase, Phase::Login | Phase::Heroes) {
+            self.stats.tracker.reset();
+        }
         let focused = ctx.input(|i| i.focused);
         if self.focused && !focused {
             self.input.release_all();

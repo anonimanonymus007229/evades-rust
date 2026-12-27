@@ -140,6 +140,7 @@ impl App {
         self.reconnect_attempts = 0;
         self.session.prediction.reset();
         self.summary = Summary::default();
+        self.stats.tracker.reset();
         self.run_start = self.now();
         self.input.release_all();
     }

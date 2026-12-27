@@ -7,6 +7,7 @@ mod hud_text;
 mod login;
 mod results;
 mod settings;
+mod stats;
 mod widgets;
 
 #[cfg(test)]
@@ -18,6 +19,7 @@ pub(super) use hud_text::*;
 pub(super) use login::*;
 #[cfg(test)]
 pub(super) use settings::*;
+pub(super) use stats::*;
 pub(super) use widgets::*;
 
 impl App {
@@ -135,6 +137,10 @@ impl App {
                             self.console_open = !self.console_open;
                             self.input.release_all();
                         }
+                        if ui.button("Stats").clicked() {
+                            self.stats.open = !self.stats.open;
+                            self.input.release_all();
+                        }
                         if self.phase != Phase::Login && ui.button("Log out").clicked() {
                             self.logout();
                         }
@@ -212,6 +218,9 @@ impl App {
                         });
                 });
             self.console_open = open;
+        }
+        if self.stats.open && matches!(self.phase, Phase::Playing | Phase::Results) {
+            self.stats_ui(&ctx, canvas);
         }
         if self.phase == Phase::Playing && self.session.world.own().is_none() {
             ui.painter().text(
