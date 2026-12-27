@@ -856,3 +856,84 @@ fn stats_tracker_counts_downs_and_reads_rescues_and_survival() {
     assert_eq!(stats_compact_duration(252), "4:12");
     assert_eq!(stats_compact_duration(3725), "1:02:05");
 }
+
+#[test]
+fn hud_hero_name_and_circle_are_centered_in_identity_column() {
+    let (mut app, ctx, _dir) = synthetic_app();
+    hud_test_populate(&mut app);
+    let mut output = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(hud_rect(0., 0., 1280., 720.)),
+            ..Default::default()
+        },
+        |_| app.hud_hero_bar(&ctx),
+    );
+    output.textures_delta.clear();
+    let g = HudGeometry::new(egui::vec2(1600., 900.), 3);
+    let scale = 0.8;
+    let expected_x = (g.card.left() + 68.) * scale;
+    let hero = app.catalog.hero(17).unwrap();
+    let hero_color = assets::color(hero.fill);
+    let circle_rect = output
+        .shapes
+        .iter()
+        .find_map(|s| match &s.shape {
+            egui::Shape::Mesh(m)
+                if m.vertices.len() == 4 && m.vertices.iter().all(|v| v.color == hero_color) =>
+            {
+                let (min_x, max_x, min_y, max_y) = m.vertices.iter().fold(
+                    (
+                        f32::INFINITY,
+                        f32::NEG_INFINITY,
+                        f32::INFINITY,
+                        f32::NEG_INFINITY,
+                    ),
+                    |(x0, x1, y0, y1), v| (x0.min(v.pos.x), x1.max(v.pos.x), y0.min(v.pos.y), y1.max(v.pos.y)),
+                );
+                (((max_x - min_x) - 36. * scale).abs() < 1.).then_some(egui::Rect::from_min_max(
+                    egui::pos2(min_x, min_y),
+                    egui::pos2(max_x, max_y),
+                ))
+            }
+            _ => None,
+        })
+        .expect("hero circle quad");
+    assert!(
+        (circle_rect.center().x - expected_x).abs() < 0.05,
+        "hero circle center x={} must match identity column center {expected_x}",
+        circle_rect.center().x
+    );
+    let name_text = output
+        .shapes
+        .iter()
+        .find_map(|s| match &s.shape {
+            egui::Shape::Text(t) if t.galley.text() == hero.name.as_str() => Some(t),
+            _ => None,
+        })
+        .expect("hero name text shape");
+    let name_center_x = name_text.pos.x + name_text.galley.size().x * 0.5;
+    assert!(
+        (name_center_x - expected_x).abs() < 0.05,
+        "hero name center x={name_center_x} must match identity column center {expected_x}"
+    );
+    let level_text = output
+        .shapes
+        .iter()
+        .find_map(|s| match &s.shape {
+            egui::Shape::Text(t)
+                if t.galley.text() == "1" && circle_rect.contains(t.pos) =>
+            {
+                Some(t)
+            }
+            _ => None,
+        })
+        .expect("hero level text shape");
+    let level_center = level_text.pos + level_text.galley.size() * 0.5;
+    assert!(
+        (level_center.x - circle_rect.center().x).abs() < 0.5
+            && (level_center.y - circle_rect.center().y).abs() < 0.5,
+        "level center {level_center:?} must match circle center {:?}",
+        circle_rect.center()
+    );
+    flush_textures(&ctx);
+}

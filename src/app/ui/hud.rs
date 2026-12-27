@@ -79,20 +79,22 @@ impl App {
                 }
                 h.fill(card, hud_rgba(12, 13, 17, 232));
                 h.edge(card, 1., hud_rgba(54, 58, 70, 255));
-                h.text(hero_name, x + 16., y + 12., hero_color, false);
-                let token = egui::pos2(x + 35., y + 38. + lh);
+                let identity_x = x + 68.;
+                let identity_top = geometry.stat_top();
+                h.text(hero_name, identity_x, identity_top, hero_color, true);
+                let token = egui::pos2(identity_x, identity_top + lh + 28.);
                 h.circle(token, 18., hero_color, true);
                 let level = if e.has(proto::Entity::FIELD_LEVEL) {
                     e.level
                 } else {
                     defaults.level
                 };
-                h.text(
+                h.painter.text(
+                    h.point(token),
+                    Align2::CENTER_CENTER,
                     level.to_string(),
-                    token.x,
-                    token.y - lh * 0.5,
+                    h.font.clone(),
                     hud_rgba(18, 18, 22, 255),
-                    true,
                 );
                 h.fill(
                     hud_rect(x + 136., y + 12., 1., card.height() - 24.),
