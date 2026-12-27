@@ -83,12 +83,19 @@ pub(crate) struct Player {
 }
 impl Player {
     fn sync_void(&mut self) {
+        let was_invulnerable = self.state.is_invulnerable;
         self.state.void_time = self.void_ticks as f32 * 1000. / 60.;
         self.state.void_locked = self.void_pending;
+        self.state.is_invulnerable = self.void_ticks > 0;
         self.state.void_drain_time_left = self.void_drain_ticks as f32 * 1000. / 60.;
+        if was_invulnerable && !self.state.is_invulnerable {
+            self.state.total_speed = self.state.speed;
+            self.state.set(Entity::FIELD_TOTAL_SPEED);
+        }
         for f in [
             Entity::FIELD_VOID_TIME,
             Entity::FIELD_VOID_LOCKED,
+            Entity::FIELD_IS_INVULNERABLE,
             Entity::FIELD_VOID_DRAIN_TIME_LEFT,
         ] {
             self.state.set(f);
@@ -101,6 +108,14 @@ impl Player {
             self.harden = false;
             self.paralysis = false;
             self.casts = [false; 2];
+            self.state.effects.clear();
+            for a in [&mut self.state.ability_one, &mut self.state.ability_two]
+                .into_iter()
+                .flatten()
+            {
+                a.disabled = true;
+                a.set(crate::proto::Ability::FIELD_DISABLED);
+            }
             self.sync_void();
         }
     }
@@ -109,6 +124,8 @@ impl Player {
         self.void_pending = false;
         self.void_exiled = false;
         self.void_drain_ticks = 150;
+        self.state.total_speed = self.state.speed;
+        self.state.set(Entity::FIELD_TOTAL_SPEED);
         self.sync_void();
     }
 }
@@ -1734,6 +1751,8 @@ impl Simulation {
             if p.void_ticks > 0 {
                 movement_state.void_time = 0.;
                 movement_state.speed *= ((p.void_ticks as f32 - 588.) / 12.).clamp(0., 1.);
+                p.state.total_speed = movement_state.speed;
+                p.state.set(Entity::FIELD_TOTAL_SPEED);
                 p.motion.vx = 0.;
                 p.motion.vy = 0.;
             }
@@ -3300,6 +3319,12 @@ impl Simulation {
                 e.state.set(Entity::FIELD_SWITCH_TIME);
                 e.state.set(Entity::FIELD_SWITCHED_HARMLESS);
             }
+            if let Some((preparing, lurching)) = e.behavior.void_timers() {
+                e.state.time_preparing = preparing;
+                e.state.time_lurching = lurching;
+                e.state.set(Entity::FIELD_TIME_PREPARING);
+                e.state.set(Entity::FIELD_TIME_LURCHING);
+            }
             // Legacy Minimize changes radius and movement without the Reduced flag.
             e.state.reduced = false;
             e.state.vengeance_frozen = e.freeze_ticks > 0;
@@ -3421,15 +3446,32 @@ mod tests {
         s.step();
         assert!(s.is_alive(id));
         assert_eq!(s.players[&id].void_ticks, 600);
+        assert!(s.players[&id].state.is_invulnerable);
+        assert!(s.players[&id].state.effects.is_empty());
+        assert!(s.players[&id].state.ability_one.as_ref().unwrap().disabled);
+        assert!(s.players[&id].state.ability_two.as_ref().unwrap().disabled);
         s.enemies.clear();
-        for _ in 0..12 {
+        let base_speed = s.players[&id].state.speed;
+        let mut speeds = Vec::new();
+        for _ in 0..13 {
             s.step();
+            speeds.push(s.players[&id].state.total_speed);
         }
-        assert_eq!(s.players[&id].void_ticks, 588);
+        // Linear 12-tick deceleration (11/12..0/12) matching Ancient Abyss capture.
+        for (i, &spd) in speeds.iter().enumerate() {
+            let expected = base_speed * ((11_f32 - i as f32) / 12.).clamp(0., 1.);
+            assert!(
+                (spd - expected).abs() < 1e-4,
+                "tick {i}: speed {spd} != expected {expected}"
+            );
+        }
+        assert_eq!(s.players[&id].void_ticks, 587);
         s.spawn_player(hero_type::MAGMAX, "ally", [520., 500.])
             .unwrap();
         s.step();
         assert_eq!(s.players[&id].void_ticks, 0);
+        assert!(!s.players[&id].state.is_invulnerable);
+        assert_eq!(s.players[&id].state.total_speed, base_speed);
         assert!(s.is_alive(id));
     }
 

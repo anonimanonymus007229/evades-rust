@@ -52,6 +52,9 @@ pub struct Behavior {
     radar_ready: bool,
     void_home_range: f32,
     void_turn: f32,
+    void_home: f32,
+    void_preparing_ms: f32,
+    void_lurching_ms: f32,
     burst_left: u8,
     burst_delay: u8,
     jitter_rng: u32,
@@ -386,6 +389,9 @@ impl Behavior {
             radar_ready: false,
             void_home_range: 200.,
             void_turn: 1.5 / 60.,
+            void_home: motion.vy.atan2(motion.vx),
+            void_preparing_ms: 0.,
+            void_lurching_ms: 0.,
             burst_left: 0,
             burst_delay: 0,
             jitter_rng: 1,
@@ -638,6 +644,10 @@ impl Behavior {
                 | e::ZONING_SWITCH_ENEMY
         )
     }
+    pub fn void_timers(&self) -> Option<(f32, f32)> {
+        (self.kind == e::VOID_CRAWLER_ENEMY)
+            .then_some((self.void_preparing_ms, self.void_lurching_ms))
+    }
     pub fn alpha(&self) -> Option<f32> {
         matches!(
             self.kind,
@@ -746,6 +756,7 @@ impl Behavior {
         self.angle = motion.vy.atan2(motion.vx);
         match self.kind {
             e::HOMING_ENEMY | e::HOMING_SWITCH_ENEMY => self.homing_home = self.angle,
+            e::VOID_CRAWLER_ENEMY => self.void_home = self.angle,
             e::STALACTITE_ENEMY => {
                 self.angle = old_velocity[1].atan2(old_velocity[0]) + std::f32::consts::PI;
                 self.pause = 30;
@@ -1214,23 +1225,17 @@ impl Behavior {
                 }
             }
             e::VOID_CRAWLER_ENEMY => {
-                if let Some((_, a)) = Self::nearest(motion, targets, self.void_home_range) {
-                    let delta = (a - self.angle).sin().atan2((a - self.angle).cos());
-                    self.angle += delta.clamp(-self.void_turn, self.void_turn);
+                let phase = self.age % VOID_CRAWLER_PERIOD;
+                let (scale, preparing_ms, lurching_ms) = void_crawler_cycle(self.base_speed, phase);
+                if phase >= 20 {
+                    let target = Self::nearest(motion, targets, self.void_home_range)
+                        .map(|(_, angle)| angle);
+                    self.angle =
+                        void_crawler_heading(self.angle, self.void_home, target, self.void_turn);
                 }
-                let phase = self.age % 37;
-                let scale = if phase < 18 {
-                    0.25
-                } else if phase < 36 {
-                    if phase == 18 {
-                        1.
-                    } else {
-                        1. - (((phase - 17) as f32) / 18.).powi(5)
-                    }
-                } else {
-                    0.
-                };
-                self.velocity(motion, self.base_speed * scale);
+                self.void_preparing_ms = preparing_ms;
+                self.void_lurching_ms = lurching_ms;
+                self.velocity(motion, scale);
             }
             e::CACTUS_ENEMY => {
                 self.sizing = (self.sizing + 0.0425 / 60. * (21. - self.sizing * 20.)).min(1.);
@@ -1638,6 +1643,42 @@ pub const DASHER_PERIOD: u32 = 270;
 /// the resting heading uses a full-step deadband in both directions.
 /// Multiplayer selection and reverse variants remain unverified.
 pub const HOMING_TURN: f32 = 0.025;
+pub const VOID_CRAWLER_PERIOD: u32 = 37;
+/// Matches observed Void Crawler (type 230) 60 Hz cycle (37 server ticks):
+/// 18 lurching ticks (16.67..300 ms), 2 zero-speed transition ticks,
+/// and 17 preparing ticks (33.33..300 ms at 0.25x base speed).
+pub fn void_crawler_cycle(base_speed: f32, phase: u32) -> (f32, f32, f32) {
+    let phase = phase % VOID_CRAWLER_PERIOD;
+    let dt_ms = 1000. / 60.;
+    match phase {
+        0 => (base_speed, 0., dt_ms),
+        1..=16 => {
+            let lurch_ms = (phase + 1) as f32 * dt_ms;
+            let scale = 1. - (lurch_ms / 300.).powi(5);
+            (base_speed * scale, 0., lurch_ms)
+        }
+        17 => (0., 0., 300.),
+        18 => (0., 0., 0.),
+        19 => (0., dt_ms, 0.),
+        _ => (base_speed * 0.25, (phase - 18) as f32 * dt_ms, 0.),
+    }
+}
+/// Matches observed Void Crawler steering during preparing phase:
+/// homes toward the nearest detectable target, or steps back toward its
+/// resting heading (post-reflection) until within one turn increment.
+pub fn void_crawler_heading(current: f32, home: f32, target: Option<f32>, turn: f32) -> f32 {
+    if let Some(a) = target {
+        let delta = (a - current).sin().atan2((a - current).cos());
+        current + delta.clamp(-turn, turn)
+    } else {
+        let delta = (home - current).sin().atan2((home - current).cos());
+        if delta.abs() > turn + 1e-6 {
+            current + delta.signum() * turn
+        } else {
+            current
+        }
+    }
+}
 pub fn homing_heading(current: f32, home: f32, target: Option<f32>, reverse: bool) -> f32 {
     let desired = target.map_or(home, |a| {
         a + if reverse { std::f32::consts::PI } else { 0. }
@@ -1965,5 +2006,68 @@ mod authored_cycle_tests {
         assert!(state.shaking, "241 non-shake ticks follow shake end");
         // Verify heading is never flipped by negative shake velocity.
         assert!((behavior.angle - angle).abs() < 1e-5);
+    }
+    #[test]
+    fn void_crawler_matches_ancient_abyss_capture_cycle_and_recovery() {
+        // Reduced from manual 60 Hz Ancient Abyss area 2 capture (entity 127 & 567).
+        let observed_speeds: [f32; 22] = [
+            2.500_000_0,
+            2.499_957_6,
+            2.499_678_5,
+            2.498_645_2,
+            2.495_865_5,
+            2.489_711_8,
+            2.477_763_6,
+            2.456_646_2,
+            2.421_875_1,
+            2.367_694_6,
+            2.286_920_9,
+            2.170_781_9,
+            2.008_759_4,
+            1.788_429_9,
+            1.495_306_1,
+            1.112_677_7,
+            0.621_452_9,
+            0.0,
+            0.0,
+            0.0,
+            0.625,
+            0.625,
+        ];
+        for (phase, &expected) in observed_speeds.iter().enumerate() {
+            let (speed, tp, tl) = void_crawler_cycle(2.5, phase as u32);
+            assert!(
+                (speed - expected).abs() < 2e-6,
+                "phase {phase}: speed {speed} != {expected}"
+            );
+            if phase <= 17 {
+                assert_eq!(tp, 0.);
+                assert!((tl - (phase + 1) as f32 * 1000. / 60.).abs() < 1e-4);
+            } else if phase == 18 {
+                assert_eq!((tp, tl), (0., 0.));
+            } else {
+                assert!((tp - (phase - 18) as f32 * 1000. / 60.).abs() < 1e-4);
+                assert_eq!(tl, 0.);
+            }
+        }
+        assert_eq!(void_crawler_cycle(2.5, 36).0, 0.625);
+        assert!((void_crawler_cycle(2.5, 36).1 - 300.).abs() < 1e-4);
+        assert_eq!(void_crawler_cycle(2.5, 37), void_crawler_cycle(2.5, 0));
+
+        // Crawler 567 post-wall-reflection heading recovery:
+        // homed +0.025/tick for 6 ticks, then recovered -0.025/tick for 5 ticks
+        // and stopped at home + 0.025 (full turn deadband).
+        let home = std::f32::consts::PI - 111_f32.to_radians();
+        let mut angle = home;
+        for _ in 0..6 {
+            angle = void_crawler_heading(angle, home, Some(-2.8_f32), 0.025);
+        }
+        assert!((angle - (home + 6. * 0.025)).abs() < 1e-5);
+        for _ in 0..5 {
+            angle = void_crawler_heading(angle, home, None, 0.025);
+        }
+        assert!((angle - (home + 0.025)).abs() < 1e-5);
+        let settled = void_crawler_heading(angle, home, None, 0.025);
+        assert!((settled - (home + 0.025)).abs() < 1e-5);
     }
 }
