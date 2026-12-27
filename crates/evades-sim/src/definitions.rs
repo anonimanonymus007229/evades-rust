@@ -72,6 +72,7 @@ pub const SUPPORTED_HEROES: &[(i32, &str)] = &[
     (hero_type::RIME, "Rime"),
     (hero_type::MORFE, "Morfe"),
     (hero_type::SHADE, "Shade"),
+    (hero_type::LEONO, "Leono"),
 ];
 pub fn supported_slots(hero: i32) -> Option<[(i32, &'static str); 2]> {
     Some(match hero {
@@ -90,6 +91,10 @@ pub fn supported_slots(hero: i32) -> Option<[(i32, &'static str); 2]> {
         hero_type::MAGMAX => [
             (ability_type::FLOW, "Flow"),
             (ability_type::HARDEN, "Harden"),
+        ],
+        hero_type::LEONO => [
+            (ability_type::PARRY, "Parry"),
+            (ability_type::SLASH, "Slash"),
         ],
         _ => return None,
     })

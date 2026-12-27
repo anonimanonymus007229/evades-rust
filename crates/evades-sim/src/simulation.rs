@@ -1,7 +1,7 @@
 //! Deterministic single-area simulation. Unsupported spawn rules
 //! are rejected rather than silently substituted. No transport or wall clock.
 use crate::{
-    abilities::{morfe, vengeance},
+    abilities::{leono, morfe, vengeance},
     definitions,
     enemy_behavior::{self, Behavior, Target},
     enemy_motion::{Bounds, SimEntity},
@@ -63,6 +63,8 @@ pub(crate) struct Player {
     harden: bool,
     paralysis: bool,
     barrier: bool,
+    parry: leono::ParryState,
+    slash: Option<leono::SlashState>,
 
     magnetic_polarity: f64,
     reduced_radius: f32,
@@ -86,7 +88,7 @@ impl Player {
         let was_invulnerable = self.state.is_invulnerable;
         self.state.void_time = self.void_ticks as f32 * 1000. / 60.;
         self.state.void_locked = self.void_pending;
-        self.state.is_invulnerable = self.void_ticks > 0;
+        self.state.is_invulnerable = self.void_ticks > 0 || self.slash.is_some();
         self.state.void_drain_time_left = self.void_drain_ticks as f32 * 1000. / 60.;
         if was_invulnerable && !self.state.is_invulnerable {
             self.state.total_speed = self.state.speed;
@@ -107,6 +109,9 @@ impl Player {
             self.flow = false;
             self.harden = false;
             self.paralysis = false;
+            self.parry.clear();
+            self.slash = None;
+            self.sync_leono_fields();
             self.casts = [false; 2];
             self.state.effects.clear();
             for a in [&mut self.state.ability_one, &mut self.state.ability_two]
@@ -127,6 +132,34 @@ impl Player {
         self.state.total_speed = self.state.speed;
         self.state.set(Entity::FIELD_TOTAL_SPEED);
         self.sync_void();
+    }
+    fn sync_leono_fields(&mut self) {
+        self.state.parry_activated = self.parry.is_active();
+        self.state.parried = self.parry.parried;
+        self.state.slashing = self
+            .slash
+            .as_ref()
+            .is_some_and(leono::SlashState::is_dashing);
+        self.state.slash_break = self.slash.as_ref().map_or(0., |s| s.slash_break_ms);
+        self.state.is_invulnerable = self.void_ticks > 0 || self.slash.is_some();
+        for f in [
+            Entity::FIELD_PARRY_ACTIVATED,
+            Entity::FIELD_PARRIED,
+            Entity::FIELD_SLASHING,
+            Entity::FIELD_SLASH_BREAK,
+            Entity::FIELD_IS_INVULNERABLE,
+        ] {
+            self.state.set(f);
+        }
+    }
+    fn clear_abilities(&mut self) {
+        self.flow = false;
+        self.harden = false;
+        self.paralysis = false;
+        self.parry.clear();
+        self.slash = None;
+        self.state.effects.clear();
+        self.sync_leono_fields();
     }
 }
 fn void_enemy(kind: i32) -> bool {
@@ -154,6 +187,10 @@ struct Enemy {
     freeze_ticks: u32,
     paralysis_ticks: u32,
     night_harmless_ticks: u32,
+    leono_harmless_ticks: u32,
+    slash_freeze_ticks: u32,
+    slash_targeted_ticks: u32,
+    slash_targeted_total_ms: f32,
     crystal_wall: Option<crate::crystal::Wall>,
     crystal_emitter: Option<crate::crystal::Emitter>,
     advanced_sniper: Option<crate::advanced_sniper::Emitter>,
@@ -1000,6 +1037,8 @@ impl Simulation {
                 harden: false,
                 paralysis: false,
                 barrier: false,
+                parry: leono::ParryState::default(),
+                slash: None,
 
                 magnetic_polarity: 1.,
                 reduced_radius: 0.,
@@ -1109,6 +1148,10 @@ impl Simulation {
                 freeze_ticks: 0,
                 paralysis_ticks: 0,
                 night_harmless_ticks: 0,
+                leono_harmless_ticks: 0,
+                slash_freeze_ticks: 0,
+                slash_targeted_ticks: 0,
+                slash_targeted_total_ms: 0.,
                 crystal_wall: None,
                 crystal_emitter: None,
                 advanced_sniper: None,
@@ -1247,6 +1290,98 @@ impl Simulation {
         }
         p.input.apply(command);
         Ok(())
+    }
+    fn begin_slash_dash(
+        &mut self,
+        owner: EntityId,
+        origin: [f64; 2],
+        heading: f64,
+        second: bool,
+        prev_angle: f64,
+        allies_only: bool,
+    ) {
+        let mut candidates = Vec::new();
+        for (&eid, e) in &self.enemies {
+            let harmless = e.behavior.harmless()
+                || e.reverse_ticks > 0
+                || e.freeze_ticks > 0
+                || e.paralysis_ticks > 0
+                || e.night_harmless_ticks > 0
+                || e.leono_harmless_ticks > 0
+                || e.slash_freeze_ticks > 0;
+            candidates.push(leono::SlashCandidate {
+                id: eid,
+                position: [e.state.x as f64, e.state.y as f64],
+                radius: f64::from(e.state.radius),
+                is_enemy: true,
+                eligible: !e.behavior.immune() && !harmless && e.state.radius > 0.,
+            });
+        }
+        for (&pid, p) in &self.players {
+            if pid == owner {
+                continue;
+            }
+            candidates.push(leono::SlashCandidate {
+                id: pid,
+                position: [p.state.x as f64, p.state.y as f64],
+                radius: f64::from(p.state.radius),
+                is_enemy: false,
+                eligible: p.state.death_timer >= 0. && !p.void_pending,
+            });
+        }
+        let target = leono::select_target(
+            origin,
+            heading,
+            second,
+            prev_angle,
+            allies_only,
+            &candidates,
+        );
+        let mut start_near = false;
+        if let Some(t) = target
+            && t.is_enemy
+            && let Some(e) = self.enemies.get_mut(&t.id)
+        {
+            start_near = leono::target_near(
+                origin,
+                [e.state.x as f64, e.state.y as f64],
+                f64::from(e.state.radius),
+            );
+            let ticks = if start_near {
+                leono::SLASH_HIT_MARK_TICKS
+            } else {
+                leono::SLASH_FREEZE_TICKS
+            };
+            let ms = if start_near {
+                leono::SLASH_HIT_MARK_MS
+            } else {
+                leono::SLASH_TARGET_MARK_MS
+            };
+            e.slash_freeze_ticks = ticks;
+            e.slash_targeted_ticks = ticks;
+            e.slash_targeted_total_ms = ms;
+            if start_near {
+                e.leono_harmless_ticks = leono::HARMLESS_TICKS;
+            }
+            e.state.frozen_time = ms;
+            e.state.frozen_time_left = ms;
+            e.state.slash_targeted_time = ms;
+            e.state.slash_targeted_time_left = ms;
+            for f in [
+                Entity::FIELD_FROZEN_TIME,
+                Entity::FIELD_FROZEN_TIME_LEFT,
+                Entity::FIELD_SLASH_TARGETED_TIME,
+                Entity::FIELD_SLASH_TARGETED_TIME_LEFT,
+            ] {
+                e.state.set(f);
+            }
+        }
+        if let Some(p) = self.players.get_mut(&owner) {
+            let mut state = leono::SlashState::start_dash(second, heading, target);
+            state.target_hit = start_near;
+            p.slash = Some(state);
+            p.sync_leono_fields();
+        }
     }
     pub fn snapshot(&self, viewer: EntityId) -> Frame {
         let mut entities: Vec<_> = self
@@ -1402,6 +1537,8 @@ impl Simulation {
             }
         }
         let mut casts = Vec::new();
+        let mut slash_seconds = Vec::new();
+        let mut slash_hits = Vec::new();
         let spawn = self.default_spawn();
         for (&id, p) in &mut self.players {
             p.state.iced_time_left = (p.state.iced_time_left - 1000. / 60.).max(0.);
@@ -1481,10 +1618,7 @@ impl Simulation {
                     p.blocked_auras.clear();
                     p.state.ignore_revival_abilities = false;
                     p.state.set(Entity::FIELD_IGNORE_REVIVAL_ABILITIES);
-                    p.flow = false;
-                    p.harden = false;
-                    p.paralysis = false;
-                    p.state.effects.clear();
+                    p.clear_abilities();
                     p.state.night_time = 0.;
                     p.state.night_activated = false;
                     self.events.push(Event::Respawned(id));
@@ -1508,7 +1642,22 @@ impl Simulation {
                 p.harden = false;
                 p.flow = false;
             }
+            if p.parry.tick_upkeep() {
+                p.state.energy =
+                    (p.state.energy + leono::PARRY_ENERGY_REFUND).min(p.state.max_energy as f32);
+                for a in [&mut p.state.ability_one, &mut p.state.ability_two]
+                    .into_iter()
+                    .flatten()
+                {
+                    a.cooldown = (a.cooldown - leono::PARRY_COOLDOWN_REDUCTION).max(0.);
+                }
+            }
             p.state.effects.clear();
+            if p.parry.parried {
+                p.state
+                    .effects
+                    .push(effect(effect_type::PARRY_EFFECT, leono::PARRY_RADIUS));
+            }
             if p.flow {
                 p.state.effects.push(effect(effect_type::FLOW_EFFECT, 0.));
             }
@@ -1698,26 +1847,34 @@ impl Simulation {
                 p.flow = false;
                 p.harden = false;
                 p.paralysis = false;
+                p.parry.clear();
                 p.state.effects.clear();
             }
-            for a in [&mut p.state.ability_one, &mut p.state.ability_two]
+            for (i, a) in [&mut p.state.ability_one, &mut p.state.ability_two]
                 .into_iter()
-                .flatten()
+                .enumerate()
             {
-                a.disabled = disabled;
-                a.set(crate::proto::Ability::FIELD_DISABLED);
+                if let Some(a) = a.as_mut() {
+                    a.disabled = disabled
+                        || (i == 0
+                            && p.slash
+                                .as_ref()
+                                .is_some_and(|s| !s.second || s.steps_left > 1));
+                    a.set(crate::proto::Ability::FIELD_DISABLED);
+                }
             }
             let reducing = reducing && !enlarged;
             p.reduced_radius =
                 (p.reduced_radius + if reducing { 0.5 / 60. } else { -0.5 / 60. }).clamp(0., 1.);
-            if p.reduced_radius >= 1. - 1e-6 && !p.harden && !p.barrier && !p.state.night_activated
+            if p.reduced_radius >= 1. - 1e-6
+                && !p.harden
+                && !p.barrier
+                && !p.state.night_activated
+                && p.slash.is_none()
             {
                 p.reduced_radius = 0.;
                 p.state.death_timer = 10.;
-                p.flow = false;
-                p.harden = false;
-                p.paralysis = false;
-                p.state.effects.clear();
+                p.clear_abilities();
                 continue;
             }
             p.state.reduced = reducing;
@@ -1758,8 +1915,99 @@ impl Simulation {
             }
 
             let physics = MovementPhysics::authoritative(&world, &movement_state);
-            let mut next = physics.step(p.motion, &p.input, 0., 1.);
-            if p.state.lead_time > 0. && !p.harden && !p.state.is_iced && p.void_ticks == 0 {
+            let mut slash_handled = false;
+            let mut next = if let Some(mut slash) = p.slash.take() {
+                slash_handled = true;
+                let prev = [p.motion.x, p.motion.y];
+                let step = slash.step();
+                let stepped = if step.delta != [0., 0.] {
+                    let moved = physics
+                        .resolve_position(p.motion.x + step.delta[0], p.motion.y + step.delta[1]);
+                    if step.movement_unlocked {
+                        p.state.total_speed = p.state.speed;
+                        p.state.set(Entity::FIELD_TOTAL_SPEED);
+                        let mut walk = physics.step(moved, &p.input, 0., 1.);
+                        if walk.unsupported {
+                            moved
+                        } else {
+                            let dx = walk.x - moved.x;
+                            let dy = walk.y - moved.y;
+                            if dx.hypot(dy) > 1e-6 {
+                                p.facing = dy.atan2(dx) as f32;
+                            }
+                            walk.hit_x |= moved.hit_x;
+                            walk.hit_y |= moved.hit_y;
+                            walk
+                        }
+                    } else {
+                        moved
+                    }
+                } else if !slash.movement_locked {
+                    physics.step(p.motion, &p.input, 0., 1.)
+                } else {
+                    Motion {
+                        x: p.motion.x,
+                        y: p.motion.y,
+                        ..Motion::default()
+                    }
+                };
+                if slash.movement_locked {
+                    p.state.total_speed = 0.;
+                    p.state.set(Entity::FIELD_TOTAL_SPEED);
+                }
+                if step.delta != [0., 0.]
+                    && let Some(target_id) = slash.target_enemy
+                {
+                    slash_hits.push((
+                        id,
+                        target_id,
+                        prev,
+                        [stepped.x, stepped.y],
+                        f64::from(p.state.radius),
+                    ));
+                }
+                if step.finished {
+                    p.state.slash_break = slash.slash_break_ms;
+                    p.state.slashing = false;
+                    p.state.is_invulnerable = p.void_ticks > 0;
+                    if let Some(a) = p.state.ability_one.as_mut() {
+                        a.disabled = disabled;
+                        a.set(crate::proto::Ability::FIELD_DISABLED);
+                    }
+                    p.state.set(Entity::FIELD_SLASH_BREAK);
+                    p.state.set(Entity::FIELD_SLASHING);
+                    p.state.set(Entity::FIELD_IS_INVULNERABLE);
+                } else if step.start_second {
+                    let heading = p.input.heading();
+                    // Matches `math.atan2(input_heading.y, input_heading.x)` (0.0 when zero).
+                    let aim = heading[1].atan2(heading[0]);
+                    slash_seconds.push((
+                        id,
+                        [stepped.x, stepped.y],
+                        aim,
+                        slash.angle,
+                        p.input.down(key_type::ACTION_KEY),
+                    ));
+                    p.slash = Some(slash);
+                } else {
+                    if let Some(a) = p.state.ability_one.as_mut() {
+                        a.disabled = disabled || !slash.second || slash.steps_left > 1;
+                        a.set(crate::proto::Ability::FIELD_DISABLED);
+                    }
+                    p.slash = Some(slash);
+                    p.sync_leono_fields();
+                }
+                stepped
+            } else {
+                p.sync_leono_fields();
+                physics.step(p.motion, &p.input, 0., 1.)
+            };
+            if p.state.lead_time > 0.
+                && !p.harden
+                && !p.state.is_iced
+                && p.void_ticks == 0
+                && !slash_handled
+            {
                 let speed = physics.speed(&p.input, p.motion.x, p.motion.y, 0.);
                 let delta = p.lead_dash.tick(p.input.heading(), speed);
                 next = physics.resolve_position(p.motion.x + delta[0], p.motion.y + delta[1]);
@@ -1827,7 +2075,7 @@ impl Simulation {
                 }
                 let dx = next.x - p.motion.x;
                 let dy = next.y - p.motion.y;
-                if dx.hypot(dy) > 1e-6 {
+                if !slash_handled && dx.hypot(dy) > 1e-6 {
                     p.facing = dy.atan2(dx) as f32;
                 }
                 p.motion = next;
@@ -1853,10 +2101,13 @@ impl Simulation {
                     } else {
                         a.energy_cost
                     };
+                    let blocked_by_slash =
+                        a.ability_type == ability_type::SLASH && p.slash.is_some();
                     if p.casts[i]
                         && a.level > 0
                         && !a.locked
                         && !a.disabled
+                        && !blocked_by_slash
                         && a.cooldown == 0.
                         && p.state.energy >= cost
                     {
@@ -1864,11 +2115,18 @@ impl Simulation {
                         if !toggle {
                             a.cooldown = a.total_cooldown;
                         }
+                        let heading = p.input.heading();
+                        let cast_angle = if a.ability_type == ability_type::SLASH {
+                            // Matches `math.atan2(input_heading.y, input_heading.x)` (0.0 when zero).
+                            heading[1].atan2(heading[0]) as f32
+                        } else {
+                            p.facing
+                        };
                         casts.push((
                             id,
                             a.ability_type,
                             a.level,
-                            p.facing,
+                            cast_angle,
                             [p.state.x, p.state.y],
                         ));
                     }
@@ -1878,6 +2136,27 @@ impl Simulation {
         }
         for (owner, kind, level, angle, origin) in casts {
             self.events.push(Event::Cast(owner, kind));
+            if kind == ability_type::PARRY {
+                let p = self.players.get_mut(&owner).unwrap();
+                p.parry.activate();
+                p.sync_leono_fields();
+                continue;
+            }
+            if kind == ability_type::SLASH {
+                let allies_only = self
+                    .players
+                    .get(&owner)
+                    .is_some_and(|p| p.input.down(key_type::ACTION_KEY));
+                self.begin_slash_dash(
+                    owner,
+                    origin.map(f64::from),
+                    f64::from(angle),
+                    false,
+                    f64::from(angle),
+                    allies_only,
+                );
+                continue;
+            }
             if kind == ability_type::NIGHT {
                 let p = self.players.get_mut(&owner).unwrap();
                 p.state.night_activated = true;
@@ -1992,6 +2271,46 @@ impl Simulation {
                 }
             }
         }
+        for (owner, origin, heading, prev_angle, allies_only) in slash_seconds {
+            self.begin_slash_dash(owner, origin, heading, true, prev_angle, allies_only);
+        }
+        for (owner, target_id, _prev, curr, _player_radius) in slash_hits {
+            let Some(enemy) = self.enemies.get_mut(&target_id) else {
+                continue;
+            };
+            let near = leono::target_near(
+                curr,
+                [enemy.state.x as f64, enemy.state.y as f64],
+                f64::from(enemy.state.radius),
+            );
+            let was_near = self
+                .players
+                .get(&owner)
+                .and_then(|p| p.slash.as_ref())
+                .is_some_and(|s| s.target_hit);
+            if near {
+                enemy.leono_harmless_ticks = leono::HARMLESS_TICKS;
+                if !was_near {
+                    enemy.slash_targeted_ticks = leono::SLASH_HIT_MARK_TICKS;
+                    enemy.slash_targeted_total_ms = leono::SLASH_HIT_MARK_MS;
+                    enemy.slash_freeze_ticks = leono::SLASH_HIT_MARK_TICKS;
+                    self.events.push(Event::Hit(owner, target_id));
+                }
+                if let Some(p) = self.players.get_mut(&owner)
+                    && let Some(s) = p.slash.as_mut()
+                {
+                    s.target_hit = true;
+                }
+            } else if was_near {
+                enemy.slash_targeted_ticks = leono::SLASH_TARGET_MARK_TICKS;
+                enemy.slash_targeted_total_ms = leono::SLASH_TARGET_MARK_MS;
+                if let Some(p) = self.players.get_mut(&owner)
+                    && let Some(s) = p.slash.as_mut()
+                {
+                    s.target_hit = false;
+                }
+            }
+        }
         let targets: Vec<_> = self
             .players
             .values()
@@ -2097,6 +2416,8 @@ impl Simulation {
                     && !enemy.minimized.active()
                     && enemy.reverse_ticks == 0
                     && enemy.night_harmless_ticks == 0
+                    && enemy.leono_harmless_ticks == 0
+                    && enemy.slash_freeze_ticks == 0
                 {
                     if *timer == 0 {
                         let kinds = [
@@ -2180,9 +2501,13 @@ impl Simulation {
             enemy.slow_ticks = enemy.slow_ticks.saturating_sub(1);
             enemy.freeze_ticks = enemy.freeze_ticks.saturating_sub(1);
             enemy.night_harmless_ticks = enemy.night_harmless_ticks.saturating_sub(1);
+            enemy.leono_harmless_ticks = enemy.leono_harmless_ticks.saturating_sub(1);
+            enemy.slash_freeze_ticks = enemy.slash_freeze_ticks.saturating_sub(1);
+            enemy.slash_targeted_ticks = enemy.slash_targeted_ticks.saturating_sub(1);
             enemy.paralysis_ticks = enemy.paralysis_ticks.saturating_sub(1);
             enemy.behavior.advance_grass();
-            let frozen = enemy.freeze_ticks > 0 || enemy.paralysis_ticks > 0;
+            let frozen =
+                enemy.freeze_ticks > 0 || enemy.paralysis_ticks > 0 || enemy.slash_freeze_ticks > 0;
             if let Some(boss) = &mut enemy.boss {
                 let near = self.players.values().any(|p| {
                     p.state.death_timer < 0.
@@ -2479,11 +2804,13 @@ impl Simulation {
             }
         }
         for (_, attack) in boss_attacks {
-            if let Some(p) = self
-                .players
-                .values_mut()
-                .find(|p| p.state.death_timer < 0. && p.boss_debuff == 0 && !p.harden && !p.barrier)
-            {
+            if let Some(p) = self.players.values_mut().find(|p| {
+                p.state.death_timer < 0.
+                    && p.boss_debuff == 0
+                    && !p.harden
+                    && !p.barrier
+                    && p.slash.is_none()
+            }) {
                 p.boss_debuff = attack;
                 p.boss_saved_energy = p.state.energy;
                 p.state.energy = 0.;
@@ -2588,6 +2915,7 @@ impl Simulation {
                     && !p.harden
                     && !p.barrier
                     && !p.state.night_activated
+                    && p.slash.is_none()
                     && (p.state.x - shot.state.x).hypot(p.state.y - shot.state.y)
                         < p.state.radius + shot.state.radius
                 {
@@ -2602,6 +2930,7 @@ impl Simulation {
                 || p.void_pending
                 || p.harden
                 || p.barrier
+                || p.slash.is_some()
             {
                 continue;
             }
@@ -2784,8 +3113,9 @@ impl Simulation {
                 {
                     continue;
                 }
-                if (p.harden || p.barrier)
-                    && shot.state.entity_type != entity_type::CORROSIVE_SNIPER_PROJECTILE
+                if (p.harden || p.barrier || p.slash.is_some())
+                    && (p.slash.is_some()
+                        || shot.state.entity_type != entity_type::CORROSIVE_SNIPER_PROJECTILE)
                 {
                     continue;
                 }
@@ -2917,10 +3247,13 @@ impl Simulation {
                     && (p.state.x - pos[0]).hypot(p.state.y - pos[1])
                         < 85. + radius * 2.5 + p.state.radius
             });
-            let suppressed = source.freeze_ticks > 0 || source.paralysis_ticks > 0;
+            let suppressed = source.freeze_ticks > 0
+                || source.paralysis_ticks > 0
+                || source.slash_freeze_ticks > 0;
             let harmless = suppressed
                 || source.reverse_ticks > 0
                 || source.night_harmless_ticks > 0
+                || source.leono_harmless_ticks > 0
                 || source.behavior.harmless()
                 || radius < 1.;
             attachment.advance(
@@ -2946,6 +3279,7 @@ impl Simulation {
                     || p.barrier
                     || p.void_ticks > 0
                     || p.void_pending
+                    || p.slash.is_some()
                 {
                     continue;
                 }
@@ -3029,7 +3363,8 @@ impl Simulation {
                         || p.barrier
                         || p.state.night_activated
                         || p.void_ticks > 0
-                        || p.void_pending)
+                        || p.void_pending
+                        || p.slash.is_some())
                 {
                     continue;
                 }
@@ -3056,7 +3391,12 @@ impl Simulation {
         }
         for (source, id) in static_hits {
             if let Some(p) = self.players.get_mut(&id) {
-                if p.state.death_timer < 0. && !p.harden && !p.barrier && !p.state.night_activated {
+                if p.state.death_timer < 0.
+                    && !p.harden
+                    && !p.barrier
+                    && !p.state.night_activated
+                    && p.slash.is_none()
+                {
                     p.state.death_timer = 10.;
                 }
             }
@@ -3066,6 +3406,7 @@ impl Simulation {
             }
         }
         let mut reset_grass = false;
+        let mut parry_triggers = Vec::new();
         for (&id, p) in &mut self.players {
             if p.state.death_timer >= 0.
                 || p.void_ticks > 0
@@ -3089,6 +3430,20 @@ impl Simulation {
                 if e.state.entity_type == entity_type::BLIND_ENEMY
                     && p.motion.vx.hypot(p.motion.vy) <= 1e-6
                 {
+                    continue;
+                }
+                if p.slash.is_some() {
+                    if !e.behavior.immune()
+                        && !e.behavior.harmless()
+                        && e.reverse_ticks == 0
+                        && e.freeze_ticks == 0
+                        && e.paralysis_ticks == 0
+                        && e.night_harmless_ticks == 0
+                        && e.leono_harmless_ticks == 0
+                    {
+                        e.leono_harmless_ticks = leono::HARMLESS_TICKS;
+                        self.events.push(Event::Hit(id, enemy_id));
+                    }
                     continue;
                 }
                 if (p.harden || p.barrier) && e.state.entity_type != entity_type::CORROSIVE_ENEMY {
@@ -3189,8 +3544,18 @@ impl Simulation {
                     || e.freeze_ticks > 0
                     || e.paralysis_ticks > 0
                     || e.night_harmless_ticks > 0
+                    || e.leono_harmless_ticks > 0
                 {
                     continue;
+                }
+                if p.parry.is_active() {
+                    p.parry.trigger();
+                    p.state
+                        .effects
+                        .push(effect(effect_type::PARRY_EFFECT, leono::PARRY_RADIUS));
+                    p.sync_leono_fields();
+                    parry_triggers.push((id, [p.state.x, p.state.y], enemy_id));
+                    break;
                 }
                 if p.state.night_activated && e.state.entity_type != entity_type::CORROSIVE_ENEMY {
                     p.state.night_activated = false;
@@ -3207,13 +3572,22 @@ impl Simulation {
                     break;
                 }
                 p.state.death_timer = 10.;
-                p.flow = false;
-                p.harden = false;
-                p.paralysis = false;
-                p.state.effects.clear();
+                p.clear_abilities();
                 reset_grass |= e.behavior.grass_resets_on_hit();
                 self.events.push(Event::Downed(id, enemy_id));
                 break;
+            }
+        }
+        for (owner, pos, hit_enemy) in parry_triggers {
+            for (&eid, e) in &mut self.enemies {
+                if e.behavior.immune() {
+                    continue;
+                }
+                let radius = leono::PARRY_RADIUS + e.state.radius;
+                if eid == hit_enemy || (e.state.x - pos[0]).hypot(e.state.y - pos[1]) <= radius {
+                    e.leono_harmless_ticks = leono::HARMLESS_TICKS;
+                    self.events.push(Event::Hit(owner, eid));
+                }
             }
         }
         if reset_grass {
@@ -3306,7 +3680,8 @@ impl Simulation {
                 .reverse_ticks
                 .max(e.freeze_ticks)
                 .max(e.paralysis_ticks)
-                .max(e.night_harmless_ticks);
+                .max(e.night_harmless_ticks)
+                .max(e.leono_harmless_ticks);
             e.state.is_harmless = harmless > 0 || e.behavior.harmless();
             e.state.harmless_time = (harmless as f32 / 60.).max(if e.behavior.harmless() {
                 e.behavior.switch_time().unwrap_or(0.)
@@ -3329,9 +3704,17 @@ impl Simulation {
             e.state.reduced = false;
             e.state.vengeance_frozen = e.freeze_ticks > 0;
             e.state.vengeance_time_left = e.freeze_ticks.max(e.slow_ticks) as f32 * 1000. / 60.;
-            e.state.frozen_time_left = e.paralysis_ticks as f32 * 1000. / 60.;
+            e.state.frozen_time_left =
+                e.paralysis_ticks.max(e.slash_freeze_ticks) as f32 * 1000. / 60.;
+            e.state.slash_targeted_time = if e.slash_targeted_ticks > 0 {
+                e.slash_targeted_total_ms
+            } else {
+                0.
+            };
+            e.state.slash_targeted_time_left = e.slash_targeted_ticks as f32 * leono::DT_MS;
             for effect in &mut e.state.effects {
-                effect.removed = e.freeze_ticks > 0 || e.paralysis_ticks > 0;
+                effect.removed =
+                    e.freeze_ticks > 0 || e.paralysis_ticks > 0 || e.slash_freeze_ticks > 0;
             }
             for f in [
                 Entity::FIELD_IS_HARMLESS,
@@ -3340,6 +3723,8 @@ impl Simulation {
                 Entity::FIELD_VENGEANCE_FROZEN,
                 Entity::FIELD_VENGEANCE_TIME_LEFT,
                 Entity::FIELD_FROZEN_TIME_LEFT,
+                Entity::FIELD_SLASH_TARGETED_TIME,
+                Entity::FIELD_SLASH_TARGETED_TIME_LEFT,
             ] {
                 e.state.set(f);
             }
